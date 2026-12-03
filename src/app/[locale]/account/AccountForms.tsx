@@ -61,7 +61,6 @@ export function ProfileForm({ name, email }: { name: string; email: string }) {
         <input
           name="email"
           type="email"
-          required
           dir="ltr"
           autoComplete="email"
           defaultValue={email}

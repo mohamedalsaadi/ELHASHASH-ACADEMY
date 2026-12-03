@@ -67,14 +67,18 @@ export function SignUpForm({ groups, locale, next, parent }: { groups: GradeGrou
           className={field}
         />
       </label>
+      <div className={label}>
+        <Req>{t("phone")}</Req>
+        <PhoneField defaultValue={v?.phone} invalid={state?.error === "invalid_phone"} describedBy="signup-error" />
+        <span className="text-label">{t("phoneHint")}</span>
+      </div>
       <label className={label}>
-        <Req>{t("email")}</Req>
+        {t("email")}
         <input
           name="email"
           type="email"
           autoComplete="email"
           dir="ltr"
-          required
           defaultValue={v?.email}
           aria-invalid={state?.error === "invalid_email"}
           aria-describedby="signup-error"
@@ -82,11 +86,6 @@ export function SignUpForm({ groups, locale, next, parent }: { groups: GradeGrou
         />
         <span className="text-label">{t("emailHint")}</span>
       </label>
-      <div className={label}>
-        <Req>{t("phone")}</Req>
-        <PhoneField defaultValue={v?.phone} invalid={state?.error === "invalid_phone"} describedBy="signup-error" />
-        <span className="text-label">{t("phoneHint")}</span>
-      </div>
       {type === "STUDENT" ? (
         <>
           <CountryGrade groups={groups} defaultGradeId={v?.gradeId} invalid={state?.error === "invalid_grade"} describedBy="signup-error" />

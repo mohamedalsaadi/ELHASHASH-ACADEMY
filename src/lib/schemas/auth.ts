@@ -44,7 +44,8 @@ function studentRules(d: StudentFields, ctx: z.RefinementCtx) {
 export const signUpSchema = z
   .object({
     type: z.enum(["STUDENT", "PARENT"]).default("STUDENT"),
-    email: z.email().trim().toLowerCase(),
+    /// Optional: the phone is the account. An address is kept for receipts and password reset.
+    email: blankToUndefined(z.email().trim().toLowerCase().optional()),
     phone: phoneSchema,
     password: passwordSchema,
     name: z.string().trim().min(2).max(80),

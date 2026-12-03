@@ -24,7 +24,15 @@ Git history has the rest (`git log --oneline`).
   - The old plan ideas (monthly plan, "ways to learn") are hidden, not deleted.
   - Migrations stay additive. Keep the `2027-full-release` tag (`f0bf453`).
 
-## 2026-12-04: books, payout log and gateway fees (local main, unpushed)
+## 2026-12-05: email optional, terms allow WhatsApp promotions (phone gate dropped)
+
+- **Phone gate dropped.** The first version (2633e05) sent every signed-in person without a phone to `/complete-profile`. Main's newer profile flow (country, grade and birth date after sign-in, the phone asked at checkout, `src/lib/profile.ts`) won, so the gate and `profile-gate.ts` are gone. A phone is still required at password sign-up and before any purchase.
+- **Email optional.** Password sign-up (`signUpSchema`), the account profile form and `updateProfile` accept no email; the welcome and "already registered" mail go out only when one was given. Phone sign-up and the Google/Microsoft paths already worked this way. Password reset is still by email, so a person with no email resets through the WhatsApp code once WhatsApp is on.
+- **Terms.** New "Phone number and promotional messages" section in `/terms` (ar and en), a line in `/privacy`, and the sign-up tick text now names WhatsApp promotions. `TERMS_VERSION` and `PRIVACY_VERSION` are `2026-12-03`; `TERMS_EFFECTIVE` (start of that day, Dubai) is the cut-off, so every student or parent who accepted earlier, or never ticked, is asked once more. No migration: `termsAcceptedAt` is compared with the date.
+- Tests: signup schema cases. `tsc`, unit tests and `npm run build` clean. e2e seeds set `termsAcceptedAt`; the e2e suite was **not** run.
+- Open: no WhatsApp promotion sender exists yet (only code and guardian templates), and there is no stored "stop" flag; add both with the first campaign template. Bundling the promo consent into the terms tick is the owner's call; Meta and the UAE PDPL read a separate unticked box as stronger evidence. `/signin` still accepts an email for staff and old accounts. **Consent limit:** accounts whose `termsAcceptedAt` is before 2026-12-03 never accepted the promotion wording, so a later campaign must send only to accounts accepted on or after that date.
+
+## 2026-12-04: books, payout log and gateway fees (pushed 2026-12-05)
 
 - **Why.** The first real payout (Sayed, 1,820 AED) was worked out by hand: owed money was not gathered per teacher and course, a transfer left no record, and the gateway fee Ziina keeps was not counted anywhere.
 - **Model (migration `20261204100000_payout_books`, additive).** `PayoutTransfer` (one row per course a transfer settles, append-only, a mistake is a negative row), `GatewayCashout` (Ziina paying out to the bank), and `Order.gatewayFee` / `gatewayFeeSource`. Nothing is a stored balance: owed = sum of `LedgerEntry.instructorPayout` - sum of `PayoutTransfer.amount`; a gateway holds collected - fees - cash-outs; Dhirwa keeps platform share - gateway fees. Dhirwa covers the fee for now, so it never reduces the teacher.

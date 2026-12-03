@@ -41,6 +41,7 @@ const ar: Section[] = [
         <li>إتمام المدفوعات وإصدار الإيصالات.</li>
         <li>حماية الحساب وتطبيق سياسة الجهاز الواحد.</li>
         <li>الرد على الأسئلة والدعم، والوفاء بالالتزامات القانونية.</li>
+        <li>إرسال رسائل ترويجية على واتساب إلى رقم هاتفك (عروض ودورات جديدة) بموافقتك على الشروط، ويمكنك إيقافها في أي وقت بالرد «إيقاف».</li>
       </ul>
     ),
   },
@@ -155,6 +156,7 @@ const en: Section[] = [
         <li>To take payments and issue receipts.</li>
         <li>To protect accounts and enforce the one-device rule.</li>
         <li>To answer support questions and meet legal obligations.</li>
+        <li>To send promotional messages (offers, new courses) to your phone on WhatsApp, with your acceptance of the terms; reply &quot;STOP&quot; to end them at any time.</li>
       </ul>
     ),
   },

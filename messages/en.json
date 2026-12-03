@@ -815,7 +815,7 @@
     "completeSubmit": "Continue",
     "name": "Full name",
     "email": "Email",
-    "emailHint": "Receipts and lesson updates go here.",
+    "emailHint": "Optional. Receipts and lesson updates go here, and you can use it to reset your password.",
     "type": "Account type",
     "typeStudent": "Student",
     "typeParent": "Parent",
@@ -858,7 +858,7 @@
     },
     "teacherQ": "Are you a teacher who wants to join?",
     "teacherLink": "Register as a teacher",
-    "acceptTerms": "I have read and accept the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>."
+    "acceptTerms": "I have read and accept the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>, including that Dhirwa may send promotional messages to my phone on WhatsApp."
   },
   "guardianConfirm": {
     "title": "Guardian consent",

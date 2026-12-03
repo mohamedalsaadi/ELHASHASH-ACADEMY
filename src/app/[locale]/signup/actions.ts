@@ -94,7 +94,7 @@ export async function signUp(_: SignUpState, form: FormData): Promise<SignUpStat
                   : "password_too_short";
     return { error, values };
   }
-  const { email, phone, password, gradeId, type, guardianName, guardianPhone, guardianEmail, dateOfBirth } = parsed.data;
+  const { email = null, phone, password, gradeId, type, guardianName, guardianPhone, guardianEmail, dateOfBirth } = parsed.data;
   const isParent = type === "PARENT";
   const dob = dateOfBirth ? parseBirthDate(dateOfBirth) : null;
   const age = dob ? ageOn(dob) : null;
@@ -157,16 +157,18 @@ export async function signUp(_: SignUpState, form: FormData): Promise<SignUpStat
       // Never say which field was taken: that is an account-enumeration oracle. Tell the address
       // that was typed, and answer the form the same way a new signup would be answered.
       const ar = form.get("locale") === "en" ? false : true;
-      await sendMail({
-        to: email,
-        subject: ar ? "لديك حساب في ذروة" : "You already have a Dhirwa account",
-        html: emailLayout(
-          ar ? "لديك حساب في ذروة" : "You already have a Dhirwa account",
-          [ar ? "سجّل الدخول، أو استخدم «نسيت كلمة المرور» إن لم تتذكرها." : "Sign in, or use \"Forgot password\" if you do not remember it."],
-          { href: `${appUrl()}/${ar ? "ar" : "en"}/signin`, label: ar ? "تسجيل الدخول" : "Sign in" },
-          ar ? "ar" : "en",
-        ),
-      }).catch(() => {});
+      if (email) {
+        await sendMail({
+          to: email,
+          subject: ar ? "لديك حساب في ذروة" : "You already have a Dhirwa account",
+          html: emailLayout(
+            ar ? "لديك حساب في ذروة" : "You already have a Dhirwa account",
+            [ar ? "سجّل الدخول، أو استخدم «نسيت كلمة المرور» إن لم تتذكرها." : "Sign in, or use \"Forgot password\" if you do not remember it."],
+            { href: `${appUrl()}/${ar ? "ar" : "en"}/signin`, label: ar ? "تسجيل الدخول" : "Sign in" },
+            ar ? "ar" : "en",
+          ),
+        }).catch(() => {});
+      }
       return { error: "check_email", values };
     }
     throw e;
@@ -174,20 +176,23 @@ export async function signUp(_: SignUpState, form: FormData): Promise<SignUpStat
   await recordAttempt(key);
   await logEvent({ name: "signup_completed", userId, props: { role: isParent ? "PARENT" : "STUDENT", method: "password", src: await currentSrc() } });
 
-  const token = await issueToken(userId, "VERIFY", VERIFY_TTL);
   const ar = locale === "ar";
-  await sendMail({
-    to: email,
-    subject: ar ? "أهلًا بك في ذروة" : "Welcome to Dhirwa",
-    html: emailLayout(
-      ar ? "أهلًا بك في ذروة" : "Welcome to Dhirwa",
-      [
-        ar ? "تم إنشاء حسابك. أكّد بريدك حتى تصلك الإيصالات وتنبيهات الدروس." : "Your account is ready. Confirm your email so receipts and lesson updates reach you.",
-      ],
-      { href: `${appUrl()}/${locale}/verify/${token}`, label: ar ? "تأكيد البريد" : "Confirm email" },
-      ar ? "ar" : "en",
-    ),
-  });
+  // The phone is the account; the welcome and confirmation mail only goes to someone who gave an address.
+  if (email) {
+    const token = await issueToken(userId, "VERIFY", VERIFY_TTL);
+    await sendMail({
+      to: email,
+      subject: ar ? "أهلًا بك في ذروة" : "Welcome to Dhirwa",
+      html: emailLayout(
+        ar ? "أهلًا بك في ذروة" : "Welcome to Dhirwa",
+        [
+          ar ? "تم إنشاء حسابك. أكّد بريدك حتى تصلك الإيصالات وتنبيهات الدروس." : "Your account is ready. Confirm your email so receipts and lesson updates reach you.",
+        ],
+        { href: `${appUrl()}/${locale}/verify/${token}`, label: ar ? "تأكيد البريد" : "Confirm email" },
+        ar ? "ar" : "en",
+      ),
+    });
+  }
 
   if (!isParent && minor && guardianPhone && guardianToken) {
     await sendGuardianRequest({ childName: name, guardianPhone, guardianEmail, token: guardianToken, locale: ar ? "ar" : "en" });

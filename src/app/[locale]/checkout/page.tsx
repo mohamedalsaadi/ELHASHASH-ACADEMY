@@ -70,6 +70,7 @@ export default async function CheckoutPage({
     }
   }
 
+
   let result;
   try {
     result = skuIds.length ? await priceSkus(skuIds) : null;

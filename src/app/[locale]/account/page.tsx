@@ -9,6 +9,7 @@ import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Link } from "@/i18n/navigation";
 import { gradeGroups } from "@/lib/catalog";
 import { db } from "@/lib/db";
+import { requireProfile } from "@/lib/profile-gate";
 import { formatMoney } from "@/lib/format";
 import { appUrl } from "@/lib/mail";
 import { getOrCreateReferralCode } from "@/lib/referral";
@@ -37,6 +38,7 @@ export default async function AccountPage({
   setRequestLocale(locale);
   const session = await auth();
   if (!session?.user) redirect(`/${locale}/signin?next=${encodeURIComponent(`/${locale}/account`)}`);
+  await requireProfile(session.user.id, locale);
   const t = await getTranslations("account");
 
   const u = await db.user.findUnique({

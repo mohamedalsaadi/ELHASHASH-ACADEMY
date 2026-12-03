@@ -24,6 +24,23 @@ Git history has the rest (`git log --oneline`).
   - The old plan ideas (monthly plan, "ways to learn") are hidden, not deleted.
   - Migrations stay additive. Keep the `2027-full-release` tag (`f0bf453`).
 
+## 2026-12-03: phone is the account, email optional, terms allow WhatsApp promotions (local, unpushed)
+
+- **Phone required for everyone.** `src/lib/profile-gate.ts`: `missingProfile` lists what a signed-in person still owes (phone for every role, grade for a student, current terms for a student or parent) and `requireProfile` sends them to `/complete-profile`. Called from the student home, dashboard, account, checkout, lessons, parent, teacher and admin landing pages. The finish page and `completeProfile` action now ask only for what is missing (a phone already on file is kept and stays verified).
+- **Email optional.** Password sign-up (`signUpSchema`), the account profile form and `updateProfile` accept no email; the welcome and "already registered" mail go out only when one was given. Phone sign-up and the Google/Microsoft paths already worked this way. Password reset is still by email, so a person with no email resets through the WhatsApp code once WhatsApp is on.
+- **Terms.** New "Phone number and promotional messages" section in `/terms` (ar and en), a line in `/privacy`, and the sign-up tick text now names WhatsApp promotions. `TERMS_VERSION` and `PRIVACY_VERSION` are `2026-12-03`; `TERMS_EFFECTIVE` (start of that day, Dubai) is the cut-off, so every student or parent who accepted earlier, or never ticked, is asked once more. No migration: `termsAcceptedAt` is compared with the date.
+- Tests: `profile-gate.test.ts`, signup schema cases; unit 584 passed, `tsc` and `npm run build` clean. e2e seeds now set `termsAcceptedAt`; the e2e suite was **not** run.
+- Open: no WhatsApp promotion sender exists yet (only code and guardian templates), and there is no stored "stop" flag; add both with the first campaign template. Bundling the promo consent into the terms tick is the owner's call; Meta and the UAE PDPL read a separate unticked box as stronger evidence. `/signin` still accepts an email for staff and old accounts.
+
+## 2026-11-26: tutor scouting kit (private, not in git)
+
+- Owner chose to grow by recruiting the best-known UAE G12 tutors, one subject at a time, starting with a pilot of 3 to 5.
+- `marketing/scouting/` holds the scouting sheet (CSV), a week-by-week launch playbook, and an Arabic one-pager for
+  tutors (`pitch-ar.html`, rendered by `shot.mjs`). The folder is in `.git/info/exclude` because it holds sales figures
+  and contact names; keep it out of the public repo.
+- Open: the owner sets the ad budget per launch, and Sayed agrees before his course's figures go in the pitch
+  (until then send `pitch-ar-no-figures.png`).
+
 ## 2026-11-10: open-items sweep (CI, Sentry, VdoCipher lock, least-privilege migrations, e2e)
 
 - **CI was red on every push.** `npm ci` failed (lock written by npm 11, CI on Node 22 / npm 10), then the build failed prerendering `/sitemap.xml` with no database. Fixed: Node 24 in `.github/workflows/ci.yml`; `src/app/sitemap.ts` is `force-dynamic`. The check job passed in a clean worktree.

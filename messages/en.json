@@ -797,8 +797,11 @@
     "completeHint": "Add a phone number, your grade and your date of birth. If you are under 13, add a parent's WhatsApp number.",
     "name": "Full name",
     "email": "Email",
-    "emailHint": "Receipts and lesson updates go here.",
+    "emailHint": "Optional. Receipts and lesson updates go here, and you can use it to reset your password.",
     "type": "Account type",
+    "completePhoneHint": "Your phone number is your Dhirwa account. Add it to continue; you will sign in with it.",
+    "completeTermsHint": "We updated the terms and privacy policy to cover promotional messages on WhatsApp. Read and accept them to continue.",
+    "completeSubmit": "Continue",
     "typeStudent": "Student",
     "typeParent": "Parent",
     "parentHint": "A parent follows their children after linking them with a code from the student's account.",
@@ -838,7 +841,7 @@
     },
     "teacherQ": "Are you a teacher who wants to join?",
     "teacherLink": "Register as a teacher",
-    "acceptTerms": "I have read and accept the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>."
+    "acceptTerms": "I have read and accept the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>, including that Dhirwa may send promotional messages to my phone on WhatsApp."
   },
   "guardianConfirm": {
     "title": "Guardian consent",

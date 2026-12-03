@@ -44,7 +44,8 @@ function studentRules(d: StudentFields, ctx: z.RefinementCtx) {
 export const signUpSchema = z
   .object({
     type: z.enum(["STUDENT", "PARENT"]).default("STUDENT"),
-    email: z.email().trim().toLowerCase(),
+    /// Optional: the phone is the account. An address is kept for receipts and password reset.
+    email: blankToUndefined(z.email().trim().toLowerCase().optional()),
     phone: phoneSchema,
     password: passwordSchema,
     name: z.string().trim().min(2).max(80),
@@ -84,6 +85,12 @@ export const completeProfileSchema = z
     acceptTerms: z.coerce.boolean().refine((v) => v, "terms_required"),
   })
   .superRefine(studentRules);
+
+/** A person with a grade already on file who only owes a phone number and/or the current terms. The action decides whether the tick is due. */
+export const contactSchema = z.object({
+  phone: phoneSchema,
+  acceptTerms: z.coerce.boolean().default(false),
+});
 
 /** The last step of a phone sign-up: what a new account needs once WhatsApp has proved the number. */
 export const otpFinishSchema = z

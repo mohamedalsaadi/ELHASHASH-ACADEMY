@@ -1,6 +1,7 @@
 import { pick } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { notFound, redirect } from "next/navigation";
+import { requireProfile } from "@/lib/profile-gate";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cookies, headers } from "next/headers";
@@ -108,6 +109,7 @@ export default async function LessonPage({ params }: { params: Promise<{ locale:
   const ar = locale === "ar";
   const now = new Date();
   const early = await auth();
+  if (early?.user) await requireProfile(early.user.id, locale);
   // The owner and the course's teacher can open a draft course's lessons; everyone else only published ones.
   const visible = early?.user?.role === "ADMIN" ? {} : early?.user ? { OR: [{ published: true }, { instructorId: early.user.id }] } : { published: true };
 

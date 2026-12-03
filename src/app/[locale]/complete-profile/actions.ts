@@ -8,26 +8,51 @@ import { ageOn, MINOR_AGE, parseBirthDate } from "@/lib/age";
 import { guardianViaWhatsApp, sendGuardianRequest } from "@/lib/guardian";
 import { db } from "@/lib/db";
 import { PRIVACY_VERSION } from "@/lib/legal";
-import { completeProfileSchema } from "@/lib/schemas/auth";
+import { missingProfile } from "@/lib/profile-gate";
+import { completeProfileSchema, contactSchema } from "@/lib/schemas/auth";
 import { hashToken, newToken } from "@/lib/token-utils";
 
-/** Fills the fields a first Google sign-in could not collect: phone, grade, birth date and guardian. */
+const homeOf = (role: string, locale: string) =>
+  role === "PARENT" ? `/${locale}/parent` : role === "ADMIN" ? `/${locale}/admin` : role === "INSTRUCTOR" ? `/${locale}/teacher` : `/${locale}`;
+
+/**
+ * Fills what a signed-in person still owes: a phone number (everyone), grade, birth date and guardian (a student), and the
+ * current terms, which allow promotional WhatsApp messages (a student or parent). A Google sign-in starts with none of it.
+ */
 export async function completeProfile(form: FormData) {
   const locale = form.get("locale") === "en" ? "en" : "ar";
   const session = await auth();
   if (!session?.user) return redirect(`/${locale}/signin`);
   const user = await db.user.findUnique({
     where: { id: session.user.id },
-    select: { id: true, role: true, phone: true, gradeId: true, name: true },
+    select: { id: true, role: true, phone: true, gradeId: true, name: true, termsAcceptedAt: true },
   });
   if (!user) return redirect(`/${locale}/signin`);
-  if (user.role !== "STUDENT") {
-    const home = user.role === "PARENT" ? "parent" : user.role === "ADMIN" ? "admin" : "teacher";
-    return redirect(`/${locale}/${home}`);
-  }
-  if (user.phone && user.gradeId) return redirect(`/${locale}/dashboard`);
+  const missing = missingProfile(user);
+  if (missing.length === 0) return redirect(homeOf(user.role, locale));
 
-  const parsed = completeProfileSchema.safeParse(Object.fromEntries(form));
+  // A phone already on file stays as it is (and stays verified); the form only asks for one when it is missing.
+  const raw = { ...Object.fromEntries(form), ...(user.phone ? { phone: user.phone } : {}) };
+  if (!missing.includes("grade")) {
+    const c = contactSchema.safeParse(raw);
+    if (!c.success) return redirect(`/${locale}/complete-profile?error=invalid_phone`);
+    if (missing.includes("terms") && !c.data.acceptTerms) return redirect(`/${locale}/complete-profile?error=terms_required`);
+    try {
+      await db.user.update({
+        where: { id: user.id },
+        data: {
+          ...(user.phone ? {} : { phone: c.data.phone, phoneVerifiedAt: null }),
+          ...(missing.includes("terms") ? { termsAcceptedAt: new Date() } : {}),
+        },
+      });
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return redirect(`/${locale}/complete-profile?error=phone_taken`);
+      throw e;
+    }
+    return redirect(homeOf(user.role, locale));
+  }
+
+  const parsed = completeProfileSchema.safeParse(raw);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
     const code =
@@ -52,7 +77,10 @@ export async function completeProfile(form: FormData) {
   const tokenHash = token ? hashToken(token) : null;
   try {
     await db.$transaction(async (trx) => {
-      await trx.user.update({ where: { id: user.id }, data: { phone: d.phone, phoneVerifiedAt: null, gradeId: d.gradeId, dateOfBirth: dob, termsAcceptedAt: new Date() } });
+      await trx.user.update({
+        where: { id: user.id },
+        data: { ...(user.phone ? {} : { phone: d.phone, phoneVerifiedAt: null }), gradeId: d.gradeId, dateOfBirth: dob, termsAcceptedAt: new Date() },
+      });
       if (minor) {
         await trx.guardianConsent.upsert({
           where: { studentId: user.id },

@@ -2,6 +2,7 @@ import { setRequestLocale } from "next-intl/server";
 import { LegalPage, Mail, type Section } from "@/components/LegalPage";
 import { SellerLine } from "@/components/SellerLine";
 import { Link } from "@/i18n/navigation";
+import { TERMS_VERSION } from "@/lib/legal";
 import { alternates } from "@/lib/seo";
 
 export function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -28,6 +29,16 @@ const ar: Section[] = [
         <li>الحساب شخصي لطالب واحد، ويجب أن تكون بياناتك صحيحة.</li>
         <li>يمكن مشاهدة الفيديوهات على جهاز واحد في نفس الوقت. التشغيل على جهاز جديد يوقف الجهاز السابق.</li>
         <li>أنت مسؤول عن سرية كلمة المرور. إذا كان عمرك أقل من 13 عامًا فيجب أن يوافق ولي أمرك على الحساب. لا يجوز مشاهدة دروس الطالب من جهازين أو شبكتين في الوقت نفسه، وقد نحدّ عدد مرات التشغيل وعناوين IP لمنع مشاركة الحسابات.</li>
+      </ul>
+    ),
+  },
+  {
+    h: "رقم الهاتف والرسائل الترويجية",
+    body: (
+      <ul>
+        <li>رقم هاتفك هو حسابك في ذروة: تسجّل به وتدخل به، والبريد الإلكتروني اختياري. يجب أن يكون الرقم رقمك أو رقم ولي أمرك، وأن يبقى صحيحًا.</li>
+        <li>بموافقتك على هذه الشروط تسمح لذروة بأن ترسل إلى رقمك رسائل ترويجية على واتساب، مثل العروض والخصومات والدورات الجديدة والحصص المباشرة. وتصلك أيضًا رسائل الخدمة (رمز الدخول، التأكيدات، التنبيهات) وهي ليست ترويجية.</li>
+        <li>يمكنك إيقاف الرسائل الترويجية في أي وقت بالرد على الرسالة بكلمة «إيقاف» أو بمراسلتنا على <Mail />، ولا يؤثر ذلك على حسابك أو اشتراكك. لا نبيع رقمك ولا نشاركه مع جهات إعلانية.</li>
       </ul>
     ),
   },
@@ -143,6 +154,16 @@ const en: Section[] = [
     ),
   },
   {
+    h: "Phone number and promotional messages",
+    body: (
+      <ul>
+        <li>Your phone number is your Dhirwa account: you register and sign in with it, and an email address is optional. The number must be yours (or your guardian&apos;s) and kept accurate.</li>
+        <li>By accepting these terms you allow Dhirwa to send promotional messages to your number on WhatsApp, such as offers, discounts, new courses and live sessions. You also receive service messages (sign-in codes, confirmations, alerts), which are not promotional.</li>
+        <li>You can stop promotional messages at any time by replying &quot;STOP&quot; to a message or by writing to <Mail />; this does not affect your account or subscription. We do not sell your number or share it with advertisers.</li>
+      </ul>
+    ),
+  },
+  {
     h: "Packages and payment",
     body: (
       <ul>
@@ -239,5 +260,5 @@ export default async function TermsPage({ params }: { params: Promise<{ locale: 
   const { locale } = await params;
   setRequestLocale(locale);
   const isAr = locale === "ar";
-  return <LegalPage locale={locale} title={isAr ? "الشروط والأحكام" : "Terms of use"} sections={isAr ? ar : en} updated="2026-10-25" />;
+  return <LegalPage locale={locale} title={isAr ? "الشروط والأحكام" : "Terms of use"} sections={isAr ? ar : en} updated={TERMS_VERSION} />;
 }

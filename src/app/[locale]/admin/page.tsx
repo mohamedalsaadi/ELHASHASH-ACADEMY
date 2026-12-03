@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/brand/Mark";
 import { Link } from "@/i18n/navigation";
 import { db } from "@/lib/db";
 import { courseZone, formatMoney, formatWhen } from "@/lib/format";
+import { requireProfile } from "@/lib/profile-gate";
 import { requireAdmin } from "@/lib/staff";
 import { AdminNav, panel, stat, table } from "./AdminNav";
 import { PasswordForm } from "./ui";
@@ -20,7 +21,8 @@ export function generateMetadata({ params }: { params: Promise<{ locale: string 
 export default async function AdminOverviewPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  await requireAdmin();
+  const me = await requireAdmin();
+  await requireProfile(me.id, locale);
   const t = await getTranslations("office");
   const ta = await getTranslations("admin");
   const tr = await getTranslations("reviews");

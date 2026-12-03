@@ -7,6 +7,7 @@ import { matchesQuery } from "@/lib/arabic-search";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/format";
 import type { Currency } from "@/lib/pricing-engine";
+import { requireProfile } from "@/lib/profile-gate";
 import { requireStaff, teacherCountryIds } from "@/lib/staff";
 import { createCourse } from "../admin/actions";
 import { TeacherNav } from "./TeacherNav";
@@ -38,6 +39,7 @@ export default async function TeacherPage({
   const q = (await searchParams).q?.trim() ?? "";
   setRequestLocale(locale);
   const me = await requireStaff();
+  await requireProfile(me.id, locale);
   const t = await getTranslations("teacher");
   const tc = await getTranslations("catalog");
   const tcommon = await getTranslations("common");

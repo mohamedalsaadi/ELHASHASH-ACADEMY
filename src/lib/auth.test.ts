@@ -71,8 +71,8 @@ describe("signUpSchema", () => {
     if (r.success) expect(r.data.email).toBe("student@example.com");
   });
 
-  it("rejects a missing or malformed email", () => {
-    expect(signUpSchema.safeParse(base).success).toBe(false);
+  it("takes no email (the phone is the account) but rejects a malformed one", () => {
+    expect(signUpSchema.safeParse(base).success).toBe(true);
     expect(signUpSchema.safeParse({ ...base, email: "not-an-email" }).success).toBe(false);
   });
 

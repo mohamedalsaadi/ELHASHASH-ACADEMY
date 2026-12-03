@@ -37,8 +37,8 @@ async function main() {
   const user = (p: (typeof PERSONAS)[keyof typeof PERSONAS], gradeId?: string) =>
     db.user.upsert({
       where: { phone: p.phone },
-      update: { passwordHash: hash, role: p.role, gradeId },
-      create: { name: p.name, phone: p.phone, role: p.role, gradeId, passwordHash: hash },
+      update: { passwordHash: hash, role: p.role, gradeId, termsAcceptedAt: new Date() },
+      create: { name: p.name, phone: p.phone, role: p.role, gradeId, passwordHash: hash, termsAcceptedAt: new Date() },
     });
   await user(PERSONAS.admin);
   const teacherEg = await user(PERSONAS.teacherEg);

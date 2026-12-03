@@ -2,6 +2,7 @@ import { pageMetadata } from "@/lib/seo";
 import { field } from "@/components/ui/form";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
+import { requireProfile } from "@/lib/profile-gate";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { Link } from "@/i18n/navigation";
@@ -57,6 +58,8 @@ export default async function CheckoutPage({
     if (coupon) query.set("coupon", coupon);
     redirect(`/${locale}/signin?next=${encodeURIComponent(`/${locale}/checkout?${query.toString()}`)}`);
   }
+
+  await requireProfile(user.id, locale);
 
   let result;
   try {

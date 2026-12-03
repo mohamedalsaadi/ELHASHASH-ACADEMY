@@ -37,7 +37,7 @@ export async function examOf(courseSlug: string) {
 export async function userWithResetToken(tag: string) {
   const id = randomUUID();
   const phone = `05${String(Date.now()).slice(-8)}`;
-  await sql(`INSERT INTO "User" (id, name, phone, email, "passwordHash", role, locale) VALUES ($1,$2,$3,$4,$5,'STUDENT','ar')`, [
+  await sql(`INSERT INTO "User" (id, name, phone, email, "passwordHash", role, locale, "termsAcceptedAt") VALUES ($1,$2,$3,$4,$5,'STUDENT','ar', now())`, [
     id, `E2E Reset ${tag}`, phone, `reset-${Date.now()}@example.test`, await bcrypt.hash(PASSWORD, 10),
   ]);
   const raw = randomBytes(32).toString("base64url");
@@ -51,7 +51,7 @@ export async function userWithResetToken(tag: string) {
 export async function freshStudent(tag: string) {
   const id = randomUUID();
   const phone = `05${String(Date.now()).slice(-8)}`;
-  await sql(`INSERT INTO "User" (id, name, phone, "passwordHash", role, locale) VALUES ($1,$2,$3,$4,'STUDENT','ar')`, [
+  await sql(`INSERT INTO "User" (id, name, phone, "passwordHash", role, locale, "termsAcceptedAt") VALUES ($1,$2,$3,$4,'STUDENT','ar', now())`, [
     id, `E2E ${tag}`, phone, await bcrypt.hash(PASSWORD, 10),
   ]);
   return { id, phone };
@@ -147,7 +147,7 @@ export async function grantCourse(userId: string, courseId: string) {  await sql
 export async function freshParent(tag: string) {
   const id = randomUUID();
   const phone = `05${String(Date.now()).slice(-6)}${String(Math.floor(Math.random() * 100)).padStart(2, "0")}`;
-  await sql(`INSERT INTO "User" (id, name, phone, "passwordHash", role, locale) VALUES ($1,$2,$3,$4,'PARENT','ar')`, [
+  await sql(`INSERT INTO "User" (id, name, phone, "passwordHash", role, locale, "termsAcceptedAt") VALUES ($1,$2,$3,$4,'PARENT','ar', now())`, [
     id, `E2E Parent ${tag}`, phone, await bcrypt.hash(PASSWORD, 10),
   ]);
   return { id, phone };

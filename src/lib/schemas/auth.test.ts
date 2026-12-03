@@ -97,3 +97,16 @@ describe("the phone sign-up finish step", () => {
     expect(otpFinishSchema.safeParse({ type: "PARENT", name: "ولي", acceptTerms: true }).success).toBe(true);
   });
 });
+
+describe("the password sign-up: the phone is the account, the email is optional", () => {
+  const base = { phone: "0501234567", password: eight, name: "Mona Ali", gradeId: "g1", dateOfBirth: "1990-01-01", acceptTerms: true };
+  it("accepts no email, or a blank one, but not a bad one", () => {
+    expect(signUpSchema.safeParse(base).success).toBe(true);
+    expect(signUpSchema.safeParse({ ...base, email: "" }).success).toBe(true);
+    expect(signUpSchema.safeParse({ ...base, email: "nope" }).success).toBe(false);
+  });
+  it("still needs the phone and the terms", () => {
+    expect(signUpSchema.safeParse({ ...base, phone: "" }).success).toBe(false);
+    expect(signUpSchema.safeParse({ ...base, acceptTerms: false }).success).toBe(false);
+  });
+});

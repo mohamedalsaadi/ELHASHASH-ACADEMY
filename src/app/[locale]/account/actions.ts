@@ -73,24 +73,26 @@ async function sendVerify(userId: string, email: string, locale: string) {
 
 export async function updateProfile(_: unknown, form: FormData): Promise<"ok" | "invalid_name" | "invalid_email" | "email_taken"> {
   const user = await me();
-  const d = z.object({ name: z.string().trim().min(2).max(80), email: z.email().trim().toLowerCase() }).safeParse(Object.fromEntries(form));
+  // The phone is the account, so the address may be left empty (it is only for receipts and password reset).
+  const d = z.object({ name: z.string().trim().min(2).max(80), email: z.union([z.literal(""), z.email().trim().toLowerCase()]) }).safeParse(Object.fromEntries(form));
   if (!d.success) return d.error.issues[0].path[0] === "email" ? "invalid_email" : "invalid_name";
 
   const name = maskContacts(d.data.name).text;
   if (name.trim().length < 2) return "invalid_name";
 
   const current = await db.user.findUniqueOrThrow({ where: { id: user.id }, select: { email: true, locale: true } });
-  const changed = current.email !== d.data.email;
+  const email = d.data.email || null;
+  const changed = current.email !== email;
   try {
     await db.user.update({
       where: { id: user.id },
-      data: { name, email: d.data.email, ...(changed ? { emailVerifiedAt: null } : {}) },
+      data: { name, email, ...(changed ? { emailVerifiedAt: null } : {}) },
     });
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return "email_taken";
     throw e;
   }
-  if (changed) await sendVerify(user.id, d.data.email, current.locale);
+  if (changed && email) await sendVerify(user.id, email, current.locale);
   revalidatePath("/[locale]/account", "page");
   return "ok";
 }

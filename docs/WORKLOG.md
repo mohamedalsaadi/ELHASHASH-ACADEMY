@@ -24,6 +24,13 @@ Git history has the rest (`git log --oneline`).
   - The old plan ideas (monthly plan, "ways to learn") are hidden, not deleted.
   - Migrations stay additive. Keep the `2027-full-release` tag (`f0bf453`).
 
+## 2026-12-04: books, payout log and gateway fees (local main, unpushed)
+
+- **Why.** The first real payout (Sayed, 1,820 AED) was worked out by hand: owed money was not gathered per teacher and course, a transfer left no record, and the gateway fee Ziina keeps was not counted anywhere.
+- **Model (migration `20261204100000_payout_books`, additive).** `PayoutTransfer` (one row per course a transfer settles, append-only, a mistake is a negative row), `GatewayCashout` (Ziina paying out to the bank), and `Order.gatewayFee` / `gatewayFeeSource`. Nothing is a stored balance: owed = sum of `LedgerEntry.instructorPayout` - sum of `PayoutTransfer.amount`; a gateway holds collected - fees - cash-outs; Dhirwa keeps platform share - gateway fees. Dhirwa covers the fee for now, so it never reduces the teacher.
+- **Code.** `src/lib/books.ts` (+ test), `/admin/books` (owed per teacher and course with a record-transfer form, the transfer log, per-gateway balance with a cash-out form, Dhirwa's net), `admin/books/actions.ts`. `markPayoutPaid` now also books per-course transfers and takes the amount really sent. `recordIntentFee` stores Ziina's `fee_amount` when an intent completes; "Read fees from Ziina" back-fills older orders.
+- **Open.** (1) Migration applied to the live database on 2026-12-04 with the owner's yes. (2) Then record Sayed's 1,820 AED transfer on the Books page (course "مراجعة هيكل الرياضيات الفصل الدراسي الأول", date and bank reference from the owner). (3) Run "Read fees from Ziina", then check whether `fee_amount` includes the 5% VAT on fees against Ziina's 2.6% + 1 AED. (4) Sayed's 2026-11 statement (338.80 AED, OPEN) overlaps what was already sent by hand: do not mark it paid; the Books page shows the true balance. (5) This branch is behind main (premiere and referral migrations are on main), so ship by rebasing or cherry-picking onto main.
+
 ## 2026-11-25: end-of-stream offer and link-source tracking
 
 From the 25 Nov business review: stream 1 brought 48 new accounts in one night and no paid order since, and the

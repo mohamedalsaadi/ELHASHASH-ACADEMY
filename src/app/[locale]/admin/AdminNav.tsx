@@ -10,6 +10,7 @@ const TABS = [
   ["catalog", "/admin/catalog"],
   ["orders", "/admin/orders"],
   ["payouts", "/admin/payouts"],
+  ["books", "/admin/books"],
   ["live", "/admin/live"],
   ["premieres", "/admin/premieres"],
   ["questions", "/admin/questions"],

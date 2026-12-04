@@ -162,6 +162,7 @@ model User {
   referralsReceived   Referral[]              @relation("ReferralReferred")
   receiptAcks         ReceiptAck[]            @relation("ReceiptAcks")
   statements          TeacherStatement[]
+  payoutTransfers     PayoutTransfer[]
   attendance          LiveAttendance[]
   premiereRsvps       PremiereRsvp[]
   /// Guardian consent for live lectures. Every STUDENT account is treated as a minor.
@@ -604,6 +605,10 @@ model Order {
   termsAcceptedAt DateTime?
   expiresAt      DateTime?
   paidAt         DateTime?
+  /// What the gateway kept from this payment, minor units. Null until known: Ziina reports it on the payment intent.
+  gatewayFee       Int?
+  /// GATEWAY (read from the gateway) or MANUAL (typed by the owner from a statement).
+  gatewayFeeSource String?
   createdAt      DateTime       @default(now())
 
   user         User           @relation("OrderBuyer", fields: [userId], references: [id], onDelete: Restrict)
@@ -2012,4 +2017,43 @@ model CourseReview {
   @@unique([courseId, studentId])
   @@index([courseId, status])
   @@index([status, createdAt])
+}
+
+/// Money the owner sent to a teacher, one row per course it settles. Append-only: a mistake is corrected by a negative row.
+/// Owed to a teacher for a course = sum of LedgerEntry.instructorPayout - sum of these amounts.
+model PayoutTransfer {
+  id           String   @id @default(cuid())
+  instructorId String
+  courseId     String
+  currency     Currency
+  /// Minor units. Negative only for a correction.
+  amount       Int
+  /// Bank reference, shared by the rows of one transfer.
+  reference    String
+  paidAt       DateTime
+  note         String?
+  /// The statement this transfer settled, when it was paid from the Payouts page.
+  statementId  String?
+  createdById  String?
+  createdAt    DateTime @default(now())
+
+  instructor User @relation(fields: [instructorId], references: [id], onDelete: Restrict)
+
+  @@index([instructorId, courseId])
+  @@index([paidAt])
+}
+
+/// Money a gateway paid out to the academy's bank (Ziina "cash out"). With the fees on Order.gatewayFee it gives the balance the gateway still holds.
+model GatewayCashout {
+  id          String   @id @default(cuid())
+  gateway     Gateway
+  currency    Currency
+  amount      Int
+  reference   String
+  receivedAt  DateTime
+  note        String?
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@index([gateway, receivedAt])
 }

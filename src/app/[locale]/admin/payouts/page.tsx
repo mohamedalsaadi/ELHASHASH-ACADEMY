@@ -2,7 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/brand/Mark";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { field } from "@/components/ui/form";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, minorPerUnit } from "@/lib/format";
 import { loadPayouts } from "@/lib/payouts";
 import { pageMetadata } from "@/lib/seo";
 import { requireAdmin } from "@/lib/staff";
@@ -72,6 +72,10 @@ export default async function AdminPayoutsPage({ params }: { params: Promise<{ l
                 <label className="grid flex-1 gap-1 text-label sm:min-w-64">
                   {t("reference")}
                   <input name="reference" required minLength={3} maxLength={100} dir="auto" defaultValue={`DHIRWA-${s.period}`} className={field} />
+                </label>
+                <label className="grid gap-1 text-label">
+                  {t("amountSent")}
+                  <input name="amount" type="number" step="0.01" min="0.01" required defaultValue={s.instructorPayout / minorPerUnit(s.currency)} className={field} />
                 </label>
                 <SubmitButton showSaved={false} className="btn btn-primary w-fit text-small">{t("markPaid")}</SubmitButton>
               </form>

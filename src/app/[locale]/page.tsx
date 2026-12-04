@@ -118,7 +118,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   return (
     <main className="overflow-x-clip">
       <JsonLd data={jsonLd} />
-      <Intro skipLabel={t("skipIntro")} rtl={ar} />
+      <Intro skipLabel={t("skipIntro")} />
       <ReferralPopup />
       <Motion />
 

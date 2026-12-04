@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<!-- Reel S, Mr Sayed's blueprint review: a hyped course ad. Hard cuts on the voice, alternating ink and ground,
+     the course cover, his teacher page, his bio, the 26 blueprint questions, the course's units, and the live site
+     scrolling in a phone. Every screen is a real capture of dhirwa.ae, cropped so no price shows. -->
+<style>
+@font-face{font-family:"Reem Kufi";src:url("assets/fonts/reem-kufi-700.woff2") format("woff2");font-weight:700}
+@font-face{font-family:"Plex AR";src:url("assets/fonts/plex-ar-700.woff2") format("woff2");font-weight:700}
+@font-face{font-family:"Plex AR";src:url("assets/fonts/plex-ar-500.woff2") format("woff2");font-weight:500}
+@font-face{font-family:"Plex AR";src:url("assets/fonts/plex-lat-700.woff2") format("woff2");font-weight:700;unicode-range:U+0000-00FF}
+:root{--ground:#F5F5F7;--ink:#1D1D1F;--muted:#636366;--gold:#E8B04B;--g1:#E2E2E6}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ink)}
+#root{position:absolute;inset:0;background:var(--ink);font-family:"Plex AR",sans-serif;font-weight:700}
+.scene{position:absolute;inset:0;opacity:0;overflow:hidden}
+.ink{background:var(--ink);color:var(--ground)}
+.gr{background:var(--ground);color:var(--ink)}
+.k{position:absolute;left:110px;right:150px;text-align:right;line-height:1.12;opacity:0;white-space:nowrap}
+.c{text-align:center}
+.muted{color:var(--muted);font-weight:500}
+.ink .muted{color:#A1A1A6}
+.dot{display:inline-block;width:.22em;height:.22em;border-radius:50%;background:var(--gold);margin-inline-start:.08em;vertical-align:.05em}
+.phone{position:absolute;left:210px;top:720px;width:660px;height:1180px;border-radius:66px;background:#0B0B0C;padding:10px;box-shadow:0 30px 80px rgba(0,0,0,.28)}
+.ink .phone{background:#000;box-shadow:0 0 0 2px #3A3A3C}
+.screen{position:relative;width:640px;height:1160px;border-radius:56px;overflow:hidden;background:var(--ground)}
+.screen img{position:absolute;left:0;top:0;width:640px;display:block}
+#cover{position:absolute;left:0;top:760px;width:1080px;height:603px;overflow:hidden}
+#cover img{width:1080px;height:603px;display:block}
+#photo{position:absolute;left:0;top:0;width:640px}
+#thirty{position:absolute;left:0;right:0;top:420px;text-align:center;font-size:540px;line-height:1;direction:ltr}
+#grid{position:absolute;left:78px;top:780px;width:924px;display:grid;grid-template-columns:repeat(7,120px);gap:14px;direction:rtl}
+.cell{width:120px;height:120px;border:4px solid #C7C7CC;display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--ink);direction:ltr}
+#cnt{position:absolute;left:110px;top:575px;font-size:190px;line-height:1;direction:ltr}
+#hopper{position:absolute;left:0;top:0;width:34px;height:34px;background:var(--gold);opacity:0}
+.mark-row{position:absolute;right:16px;width:22px;height:22px;border-radius:50%;background:var(--gold);opacity:0}
+.tap{position:absolute;width:60px;height:60px;border-radius:50%;background:rgba(29,29,31,.28);opacity:0}
+#mark{position:absolute;left:360px;top:565px;opacity:0}
+#dot2{position:absolute;left:520px;top:570px;width:40px;height:40px;border-radius:50%;background:var(--gold);opacity:0}
+.end{position:absolute;left:0;right:0;text-align:center;color:var(--ink);clip-path:inset(0 0 100% 0)}
+.e-wm{top:850px;font-family:"Reem Kufi",sans-serif;font-size:200px;line-height:1.1}
+.e-tag{top:1092px;font-size:62px}
+.e-what{top:1178px;font-size:52px;color:var(--muted)}
+.e-url{top:1262px;font-size:62px;direction:ltr}
+.kufi{font-family:"Reem Kufi",sans-serif}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="28.6" data-width="1080" data-height="1920">
+  <div id="take" class="clip" data-start="0" data-duration="28.6" data-track-index="1" data-layout-allow-overflow data-layout-allow-overlap>
+
+    <!-- 1 · hook (frame 0) -->
+    <div id="s1" class="scene ink" style="opacity:1">
+      <div id="h1" class="k muted" style="top:340px;font-size:96px;opacity:1">يا شباب</div>
+      <div id="h2" class="k" style="top:480px;font-size:180px;opacity:1">الثاني عشر</div>
+      <div id="h3" class="k" style="top:720px;font-size:220px;opacity:1">مُتقدّم!</div>
+    </div>
+
+    <!-- 2 · the exam, the cover -->
+    <div id="s2" class="scene gr">
+      <div id="k21" class="k muted" style="top:300px;font-size:96px">امتحان الرياضيات</div>
+      <div id="k22" class="k" style="top:440px;font-size:190px">قرّب…</div>
+      <div id="k23" class="k" style="top:440px;font-size:200px">والهيكل؟</div>
+      <div id="cover"><img src="assets/cover.jpg" alt=""></div>
+    </div>
+
+    <!-- 3 · don't worry -->
+    <div id="s3" class="scene ink">
+      <div id="k31" class="k c" style="top:620px;font-size:230px">لا تحاتي!</div>
+    </div>
+
+    <!-- 4 · the teacher: his page on Dhirwa -->
+    <div id="s4" class="scene gr">
+      <div id="k41" class="k muted" style="top:290px;font-size:100px">الأستاذ سيّد</div>
+      <div id="k42" class="k" style="top:410px;font-size:180px;font-size:200px">الحشّاش</div>
+      <div id="ph4" class="phone"><div class="screen"><img id="teacher" src="assets/site/teacher_top.jpg" alt=""></div></div>
+    </div>
+
+    <!-- 5 · thirty years -->
+    <div id="s5" class="scene ink">
+      <div id="thirty">30</div>
+      <div id="k51" class="k c" style="top:1000px;font-size:120px">سنة تدريس</div>
+      <div id="k52" class="k c muted" style="top:1160px;font-size:96px">رياضيات</div>
+    </div>
+
+    <!-- 6 · the whole blueprint, 26 questions -->
+    <div id="s6" class="scene gr">
+      <div id="k61" class="k" style="top:330px;font-size:110px">حلّ لك الهيكل</div>
+      <div id="k62" class="k" style="top:490px;font-size:170px">كامل<span class="dot"></span></div>
+      <div id="cnt" style="opacity:0">0</div>
+      <div id="k63" class="k" style="top:340px;font-size:110px">سؤال</div>
+      <div id="k64" class="k" style="top:450px;font-size:108px">سؤال سؤال!</div>
+      <div id="grid"></div>
+      <div id="hopper"></div>
+    </div>
+
+    <!-- 7 · four videos and an explanation file: the course's units, live -->
+    <div id="s7" class="scene ink">
+      <div id="k71" class="k" style="top:290px;font-size:120px">أربع فيديوهات</div>
+      <div id="k72" class="k muted" style="top:460px;font-size:90px">ومعاها ملف شرح</div>
+      <div id="ph7" class="phone"><div class="screen"><div id="units" style="position:absolute;inset:0">
+        <img src="assets/site/course_units.jpg" alt="">
+        <div class="mark-row" id="m0" style="top:534px"></div>
+        <div class="mark-row" id="m1" style="top:668px"></div>
+        <div class="mark-row" id="m2" style="top:801px"></div>
+        <div class="mark-row" id="m3" style="top:934px"></div>
+        <div class="mark-row" id="m4" style="top:1079px"></div>
+      </div></div></div>
+    </div>
+
+    <!-- 8 · in, pick the course, start today -->
+    <div id="s8" class="scene gr">
+      <div id="k81" class="k" style="top:330px;font-size:200px">ادخل</div>
+      <div id="k82" class="k" style="top:340px;font-size:130px">اختار الدورة</div>
+      <div id="k83" class="k" style="top:290px;font-size:110px">وابدا مراجعتك</div>
+      <div id="k84" class="k" style="top:440px;font-size:180px">اليوم<span class="dot"></span></div>
+      <div id="ph8" class="phone"><div class="screen">
+        <img id="i81" src="assets/site/home_hero.jpg" alt="">
+        <img id="i82" src="assets/site/home_card.jpg" alt="" style="opacity:0">
+        <img id="i83" src="assets/site/course_top.jpg" alt="" style="opacity:0">
+        <div id="tap" class="tap" style="left:290px;top:370px"></div>
+      </div></div>
+    </div>
+
+    <!-- 9 · what Dhirwa is, over the site scrolling -->
+    <div id="s9" class="scene ink">
+      <div id="k91" class="k kufi" style="top:250px;font-size:120px">ذروة</div>
+      <div id="k92" class="k" style="top:400px;font-size:82px">دروس تقوية أونلاين</div>
+      <div id="k93" class="k" style="top:500px;font-size:82px">لطلاب الثانوية</div>
+      <div id="k94" class="k muted" style="top:605px;font-size:66px">مع مدرّسين</div>
+      <div id="ph9" class="phone"><div class="screen"><img id="feat" src="assets/site/home_feat.jpg" alt=""></div></div>
+    </div>
+
+    <!-- 10 · end card -->
+    <div id="s10" class="scene gr">
+      <svg id="mark" viewBox="0 0 64 48" width="360" height="270" fill="none">
+        <g stroke="#1D1D1F" stroke-width="3.2" stroke-linecap="round">
+          <path class="ridge" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M4 43C16 39 24 17 32 15C40 17 48 39 60 43"/>
+          <path class="ridge" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M14 43C22 39 27 25 32 23.5C37 25 42 39 50 43"/>
+          <path class="ridge" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M24 43C28 40 30 32.5 32 31.5C34 32.5 36 40 40 43"/>
+        </g>
+      </svg>
+      <div id="dot2"></div>
+      <div id="ewm" class="end e-wm">ذروة</div>
+      <div id="etag" class="end e-tag">كل درس خطوة نحو الذروة</div>
+      <div id="ewhat" class="end e-what">دروس تقوية أونلاين لطلاب الثانوية</div>
+      <div id="eurl" class="end e-url">dhirwa.ae</div>
+    </div>
+  </div>
+
+  <audio id="voice" class="clip" src="assets/voice.mp3" data-start="0" data-duration="26.9" data-track-index="5" data-volume="1"></audio>
+  <audio id="music" class="clip" src="assets/music.mp3" data-start="0" data-duration="28.6" data-track-index="6" data-volume="0.32"></audio>
+  <audio id="fx0" class="clip" src="assets/sfx/pop.mp3" data-start="1.64" data-duration="0.48" data-track-index="7" data-volume="0.5"></audio>
+  <audio id="fx1" class="clip" src="assets/sfx/whoosh.mp3" data-start="2.47" data-duration="0.6" data-track-index="7" data-volume="0.4"></audio>
+  <audio id="fx2" class="clip" src="assets/sfx/pop.mp3" data-start="3.47" data-duration="0.48" data-track-index="7" data-volume="0.5"></audio>
+  <audio id="fx3" class="clip" src="assets/sfx/pop.mp3" data-start="4.18" data-duration="0.48" data-track-index="7" data-volume="0.5"></audio>
+  <audio id="fx4" class="clip" src="assets/sfx/whoosh.mp3" data-start="5.12" data-duration="0.6" data-track-index="7" data-volume="0.4"></audio>
+  <audio id="fx5" class="clip" src="assets/sfx/whoosh.mp3" data-start="5.74" data-duration="0.6" data-track-index="7" data-volume="0.4"></audio>
+  <audio id="fx6" class="clip" src="assets/sfx/pop.mp3" data-start="6.68" data-duration="0.48" data-track-index="7" data-volume="0.5"></audio>
+  <audio id="fx7" class="clip" src="assets/sfx/whoosh.mp3" data-start="7.52" data-duration="0.6" data-track-index="7" data-volume="0.4"></audio>
+  <audio id="fx8" class="clip" src="assets/sfx/whoosh.mp3" data-start="9.35" data-duration="0.6" data-track-index="7" data-volume="0.4"></audio>
+  <audio id="fx9" class="clip" src="assets/sfx/pop.mp3" data-start="10.34" data-duration="0.48" data-track-index="7" data-volume="0.5"></audio>
+  <audio id="fx10" class="clip" src="assets/sfx/tick.mp3" data-start="11.08" data-duration="0.48" data-track-index="7" data-volume="0.4"></audio>
+  <audio id="fx11" class="clip" src="assets/sfx/tick.mp3" data-start="11.34" data-duration="0.48" data-track-index="8" data-volume="0.4"></audio>
+  <audio id="fx12" class="clip" src="assets/sfx/tick.mp3" data-start="11.61" data-duration="0.48" data-track-index="7" data-volume="0.4"></audio>
+  <audio id="fx13" class="clip" src="assets/sfx/pop.mp3" data-start="11.78" data-duration="0.48" data-track-index="9" data-volume="0.5"></audio>
+  <audio id="fx14" class="clip" src="assets/sfx/tick.mp3" data-start="11.87" data-duration="0.48" data-track-index="8" data-volume="0.4"></audio>
+  <audio id="fx15" class="clip" src="assets/sfx/tick.mp3" data-start="12.14" data-duration="0.48" data-track-index="7" data-volume="0.4"></audio>
+  <audio id="fx16" class="clip" src="assets/sfx/tick.mp3" data-start="12.40" data-duration="0.48" data-track-index="8" data-volume="0.4"></audio>
+  <audio id="fx17" class="clip" src="assets/sfx/pop.mp3" data-start="12.51" data-duration="0.48" data-track-index="9" data-volume="0.5"></audio>
+  <audio id="fx18" class="clip" src="assets/sfx/tick.mp3" data-start="12.66" data-duration="0.48" data-track-index="7" data-volume="0.4"></audio>
+  <audio id="fx19" class="clip" src="assets/sfx/tick.mp3" data-start="12.93" data-duration="0.48" data-track-index="8" data-volume="0.4"></audio>
+  <audio id="fx20" class="clip" src="assets/sfx/pop.mp3" data-start="13.02" data-duration="0.48" data-track-index="9" data-volume="0.5"></audio>
+  <audio id="fx21" class="clip" src="assets/sfx/tick.mp3" data-start="13.19" data-duration="0.48" data-track-index="7" data-volume="0.4"></audio>
+  <audio id="fx22" class="clip" src="assets/sfx/whoosh.mp3" data-start="13.57" data-duration="0.6" data-track-index="8" data-volume="0.4"></audio>
+  <audio id="fx23" class="clip" src="assets/sfx/tick.mp3" data-start="13.65" data-duration="0.48" data-track-index="9" data-volume="0.4"></audio>
+  <audio id="fx24" class="clip" src="assets/sfx/tick.mp3" data-start="13.85" data-duration="0.48" data-track-index="7" data-volume="0.4"></audio>
+  <audio id="fx25" class="clip" src="assets/sfx/tick.mp3" data-start="14.05" data-duration="0.48" data-track-index="10" data-volume="0.4"></audio>
+  <audio id="fx26" class="clip" src="assets/sfx/tick.mp3" data-start="14.25" data-duration="0.48" data-track-index="8" data-volume="0.4"></audio>
+  <audio id="fx27" class="clip" src="assets/sfx/pop.mp3" data-start="15.22" data-duration="0.48" data-track-index="7" data-volume="0.5"></audio>
+  <audio id="fx28" class="clip" src="assets/sfx/whoosh.mp3" data-start="16.05" data-duration="0.6" data-track-index="7" data-volume="0.4"></audio>
+  <audio id="fx29" class="clip" src="assets/sfx/whoosh.mp3" data-start="16.66" data-duration="0.6" data-track-index="7" data-volume="0.4"></audio>
+  <audio id="fx30" class="clip" src="assets/sfx/pop.mp3" data-start="17.35" data-duration="0.48" data-track-index="7" data-volume="0.5"></audio>
+  <audio id="fx31" class="clip" src="assets/sfx/whoosh.mp3" data-start="17.77" data-duration="0.6" data-track-index="8" data-volume="0.4"></audio>
+  <audio id="fx32" class="clip" src="assets/sfx/pop.mp3" data-start="18.68" data-duration="0.48" data-track-index="7" data-volume="0.5"></audio>
+  <audio id="fx33" class="clip" src="assets/sfx/whoosh.mp3" data-start="19.21" data-duration="0.6" data-track-index="7" data-volume="0.4"></audio>
+  <audio id="fx34" class="clip" src="assets/sfx/riser.mp3" data-start="22.55" data-duration="1.6" data-track-index="7" data-volume="0.4"></audio>
+  <audio id="fx35" class="clip" src="assets/sfx/pop.mp3" data-start="22.91" data-duration="0.48" data-track-index="8" data-volume="0.5"></audio>
+  <audio id="fx36" class="clip" src="assets/sfx/whoosh.mp3" data-start="24.15" data-duration="0.6" data-track-index="8" data-volume="0.4"></audio>
+  <audio id="fx37" class="clip" src="assets/sfx/pop.mp3" data-start="24.42" data-duration="0.48" data-track-index="7" data-volume="0.5"></audio>
+</div>
+<script>
+// the grid of the 26 blueprint questions, built once, the same every frame
+const grid = document.getElementById("grid");
+for (let q = 1; q <= 26; q++) { const c = document.createElement("div"); c.className = "cell"; c.id = "q" + q; c.textContent = q; grid.appendChild(c); }
+const CELL = (q) => { const i = q - 1, col = i % 7, row = Math.floor(i / 7); return { x: 78 + 924 - 120 - col * 134, y: 780 + row * 134 }; };
+
+const tl = gsap.timeline({ paused: true });
+const cut = (from, to, t) => {   // a hard cut with a punch-in on the new scene
+  tl.set(from, { opacity: 0 }, t); tl.set(to, { opacity: 1 }, t);
+  tl.fromTo(to, { scale: 1.08 }, { scale: 1, duration: 0.4, ease: "expo.out" }, t);
+};
+const slam = (sel, t, s = 1.25) => tl.fromTo(sel, { opacity: 0, scale: s, filter: "blur(12px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.2, ease: "expo.out" }, t);
+const out = (sel, t) => tl.to(sel, { opacity: 0, filter: "blur(10px)", duration: 0.14, ease: "power2.in" }, t);
+const pulse = (sel, t, s = 1.08) => { tl.to(sel, { scale: s, duration: 0.06, ease: "power2.out" }, t); tl.to(sel, { scale: 1, duration: 0.3, ease: "back.out(3)" }, t + 0.06); };
+const rise = (sel, t) => tl.fromTo(sel, { y: 420 }, { y: 0, duration: 0.45, ease: "expo.out" }, t);
+const wipe = (sel, t) => tl.to(sel, { clipPath: "inset(0 0 0% 0)", duration: 0.4, ease: "power3.out" }, t);
+
+// 1 · «يا شباب الثاني عشر مُتقدّم!»
+pulse("#h1", 0.2); pulse("#h2", 0.75, 1.06); pulse("#h3", 1.64, 1.14);
+
+// 2 · «امتحان الرياضيات قرّب… والهيكل؟» over the course cover
+cut("#s1", "#s2", 2.47);
+slam("#k21", 2.5); slam("#k22", 3.47, 1.4);
+tl.fromTo("#cover img", { scale: 1.0 }, { scale: 1.16, duration: 2.7, ease: "none" }, 2.47);
+out("#k22", 4.1); slam("#k23", 4.18, 1.45);
+tl.to("#cover", { x: 14, duration: 0.04, yoyo: true, repeat: 5, ease: "none" }, 4.2);
+
+// 3 · «لا تحاتي!»
+cut("#s2", "#s3", 5.12); slam("#k31", 5.15, 1.5);
+
+// 4 · «الأستاذ سيّد الحشّاش» on his teacher page
+cut("#s3", "#s4", 5.74);
+slam("#k41", 5.77); slam("#k42", 6.68, 1.35); rise("#ph4", 5.74);
+tl.fromTo("#teacher", { y: 0 }, { y: -120, duration: 1.8, ease: "sine.inOut" }, 5.8);
+
+// 5 · «ثلاثين سنة تدريس رياضيات»
+cut("#s4", "#s5", 7.52);
+tl.fromTo("#thirty", { scale: 1.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: "expo.out" }, 7.55);
+slam("#k51", 7.93); slam("#k52", 8.55);
+tl.to("#thirty", { scale: 1.06, duration: 1.6, ease: "none" }, 7.8);
+
+// 6 · «حلّ لك الهيكل كامل: ستّة وعشرين سؤال، سؤال سؤال!»
+cut("#s5", "#s6", 9.35);
+slam("#k61", 9.38); slam("#k62", 10.34, 1.4);
+tl.fromTo(".cell", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2)", stagger: 0.012 }, 9.5);
+out("#k61", 11.0); out("#k62", 11.0);
+tl.set("#cnt", { opacity: 1 }, 11.08);
+const counter = { v: 1 };
+const S0 = 11.08, ST = 0.088;
+tl.to(counter, { v: 27, duration: 26 * ST, ease: "none", onUpdate: () => { document.getElementById("cnt").textContent = Math.min(26, Math.floor(counter.v + 0.0001)); } }, S0);
+slam("#k63", 11.78);
+for (let q = 1; q <= 26; q++) {
+  const t = S0 + (q - 1) * ST;
+  tl.set("#q" + q, { backgroundColor: "#1D1D1F", color: "#F5F5F7", borderColor: "#1D1D1F" }, t);
+  const p = CELL(q);
+  tl.set("#hopper", { x: p.x + 78, y: p.y + 8, opacity: 1 }, t);
+}
+out("#k63", 12.45); slam("#k64", 12.51, 1.3); pulse("#k64", 13.02, 1.12);
+tl.to("#hopper", { y: "-=20", duration: 0.12, yoyo: true, repeat: 1, ease: "power2.out" }, 13.4);
+
+// 7 · «أربع فيديوهات، ومعاها ملف شرح» on the course's units, live
+cut("#s6", "#s7", 13.57);
+slam("#k71", 13.6); rise("#ph7", 13.57);
+[13.65, 13.85, 14.05, 14.25].forEach((t, i) => tl.fromTo("#m" + i, { opacity: 0, scale: 2.2 }, { opacity: 1, scale: 1, duration: 0.18, ease: "expo.out" }, t));
+slam("#k72", 14.58);
+tl.to("#units", { y: -60, duration: 1.6, ease: "sine.inOut" }, 14.3);
+tl.fromTo("#m4", { opacity: 0, scale: 2.6 }, { opacity: 1, scale: 1, duration: 0.2, ease: "expo.out" }, 15.22);
+
+// 8 · «ادخل، اختار الدورة، وابدا مراجعتك اليوم»: the site, scrolling
+cut("#s7", "#s8", 16.05);
+slam("#k81", 16.08, 1.4); rise("#ph8", 16.05);
+tl.fromTo("#i81", { y: 0 }, { y: -40, duration: 0.6, ease: "none" }, 16.08);
+out("#k81", 16.62); slam("#k82", 16.69);
+tl.set("#i82", { opacity: 1 }, 16.66);
+tl.fromTo("#i82", { y: 0 }, { y: -260, duration: 0.6, ease: "power2.inOut" }, 16.7);
+tl.fromTo("#tap", { opacity: 0.9, scale: 0.3 }, { opacity: 0, scale: 4, duration: 0.45, ease: "power2.out" }, 17.35);
+out("#k82", 17.72); slam("#k83", 17.8); slam("#k84", 18.68, 1.4);
+tl.set("#i83", { opacity: 1 }, 17.77);
+tl.fromTo("#i83", { y: 0 }, { y: -321, duration: 1.4, ease: "sine.inOut" }, 17.8);
+
+// 9 · what Dhirwa is, while the site scrolls under it
+cut("#s8", "#s9", 19.21);
+slam("#k91", 19.24, 1.3); slam("#k92", 19.83); slam("#k93", 21.28); slam("#k94", 22.91);
+rise("#ph9", 19.21);
+tl.fromTo("#feat", { y: 0 }, { y: -1507, duration: 4.8, ease: "none" }, 19.3);
+
+// 10 · end card: the gold point drops onto the peak, the mark draws, the lines wipe in
+cut("#s9", "#s10", 24.15);
+tl.set("#mark", { opacity: 1 }, 24.4);
+tl.set("#dot2", { opacity: 1 }, 24.18);
+tl.fromTo("#dot2", { y: -800 }, { y: 0, duration: 0.24, ease: "power2.in" }, 24.18);
+tl.to("#dot2", { scaleY: 0.7, scaleX: 1.25, duration: 0.06 }, 24.42);
+tl.to("#dot2", { scaleY: 1, scaleX: 1, duration: 0.3, ease: "back.out(3)" }, 24.48);
+tl.to(".ridge", { strokeDashoffset: 0, duration: 0.7, ease: "power3.out", stagger: 0.1 }, 24.4);
+wipe("#ewm", 24.3); wipe("#etag", 24.83); wipe("#ewhat", 25.6); wipe("#eurl", 26.0);
+
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

@@ -30,7 +30,19 @@ export type Intent = {
   amount: number;
   currency_code: string;
   redirect_url?: string;
+  /// What Ziina kept, in the same minor units. Optional in Ziina's schema, so it can be absent.
+  fee_amount?: number;
 };
+
+/** Stores the fee Ziina reports on a completed intent. Never overwrites a figure the owner typed. */
+export async function recordIntentFee(orderId: string, intent: Pick<Intent, "fee_amount">) {
+  if (typeof intent.fee_amount !== "number" || !Number.isInteger(intent.fee_amount) || intent.fee_amount < 0) return false;
+  const { count } = await db.order.updateMany({
+    where: { id: orderId, OR: [{ gatewayFee: null }, { gatewayFeeSource: "GATEWAY" }] },
+    data: { gatewayFee: intent.fee_amount, gatewayFeeSource: "GATEWAY" },
+  });
+  return count === 1;
+}
 
 export async function createIntent(input: {
   amount: number;
@@ -91,6 +103,8 @@ export async function syncPaymentIntent(order: {
       return { intent, mismatch: true as const };
     }
     await applyPaymentOutcome(order.id, eventId, { kind: "paid", amount: intent.amount, currency: order.currency }, intent);
+    // A fee failure must never undo a settled payment; the Books page can sync it later.
+    await recordIntentFee(order.id, intent).catch((e) => console.error("[ziina] fee not recorded", order.id, e));
   } else if (intent.status === "failed") {
     await applyPaymentOutcome(order.id, eventId, { kind: "failed" }, intent);
   } else if (intent.status === "canceled") {

@@ -33,7 +33,7 @@ export function Wordmark({ locale = "ar", className = "", headerMark = false }: 
           ذروة
         </span>
       ) : (
-        <span className="font-display text-[1em] font-bold tracking-[.04em]">Dhirwa</span>
+        <span className="font-(family-name:--font-mark-latin) text-[1em] font-bold tracking-[.04em]">Dhirwa</span>
       )}
     </span>
   );

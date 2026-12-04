@@ -63,6 +63,61 @@ SCRIPTS.update({
     "p": [(YOUSUF, "[surprised] قَرِّب… قَرِّب بعد! داخل كل درس: شرح، وأسئلة، وتقدّمك بالأرقام. " + WHAT + TAG)],
     "q": [(SULTAN, "[excited] ألف معلومة مبعثرة براسك؟ نرتّبها لك، درس درس. " + WHAT + TAG)],
 })
+# R: one course, Mr Sayed's Grade 12 Advanced first-semester blueprint review (4 videos, questions 1-26, a PDF).
+SCRIPTS["r"] = [(SULTAN, "[excited] هيكل امتحان الرياضيات: ستّة وعشرين سؤال! الأستاذ سيّد يحلّها لك سؤال سؤال، في أربع فيديوهات وملف شرح. "
+                          "للصف الثاني عشر مُتقدّم، الفصل الأول. " + WHAT + TAG)]
+# S: the hyped course reel (teacher, bio, cover, site). Emirati-leaning Gulf wording on request (2026-11-16).
+SCRIPTS["s"] = [(SULTAN, "[excited] يا شباب الثاني عشر مُتقدّم! امتحان الرياضيات قرّب… والهيكل؟ [surprised] لا تحاتي! "
+                          "الأستاذ سيّد الحَشّاش، ثلاثين سنة تدريس رياضيات، حلّ لك الهيكل كامل: ستّة وعشرين سؤال، سؤال سؤال! "
+                          "أربع فيديوهات، ومعاها ملف شرح. ادخل، اختار الدورة، وابدا مراجعتك اليوم. " + WHAT + TAG)]
+# T, U, V (2026-11-17): new methods. T a search bar (the student, Bandar), U a split-flap departures board, V a game level map.
+SCRIPTS["t"] = [(BANDAR, "[surprised] كل ليلة نفس البحث… كيف أفهم الرياضيات قبل الامتحان؟ [excited] لقيتها! " + WHAT +
+                         "دروس فيديو، وبعد كل درس أسئلة، واختبار بوقت. " + TAG)]
+SCRIPTS["u"] = [(SULTAN, "[excited] رحلتك للنهائي… جاهز؟ أول محطة: درس. بعدها: أسئلة. وآخر محطة: اختبار بوقت. " + WHAT + TAG)]
+SCRIPTS["v"] = [(SULTAN, "[excited] المذاكرة صارت مراحل! تخلّص الدرس… تحل الأسئلة… وتوصل للاختبار بوقت! وتقدّمك قدامك بالأرقام. " + WHAT + TAG)]
+# W, X, Y, Z (2026-11-18): new mechanics. W a midnight class chat (Bandar), X a study GPS (Sultan as the GPS voice),
+# Y a parent's weekly receipt (Sultan as the father), Z a calculus trick written by hand (Sultan).
+SCRIPTS["w"] = [(BANDAR, "[whispers] الساعة اثنعش إلا دقيقة… وجروب الصف مولّع! [surprised] الكل يسأل نفس السؤال: مين فاهم؟ "
+                         "[excited] لين واحد نزّل رابط… " + WHAT + "شرح فيديو، وأسئلة بعد كل درس، واختبار بوقت. [laughs] والجروب هدأ. " + TAG)]
+SCRIPTS["x"] = [(SULTAN, "بعد مية متر… انعطف يمين إلى: الدرس. [surprised] انحرفت عن المسار… إعادة توجيه. "
+                         "استمر إلى: أسئلة بعد كل درس. ثم: اختبار بوقت. [excited] وصلت إلى وجهتك! " + WHAT + TAG)]
+SCRIPTS["y"] = [(SULTAN, "[curious] كل أسبوع أسأل ولدي: وش ذاكرت؟ ويقول: كل شي! [laughs] الحين ما أسأل… أشوفها بالأرقام. "
+                         + WHAT + "وتتابع ولدك بالأرقام، مو بالتخمين. " + TAG)]
+SCRIPTS["z"] = [(SULTAN, "[excited] حيلة احفظها: مشتقة اللوغاريتم الطبيعي لأي دالة… مشتقة اللي داخل، على اللي داخل! "
+                         "مثلًا: إكس تربيع زائد واحد… مشتقتها اثنين إكس. والجواب: اثنين إكس، على إكس تربيع زائد واحد. "
+                         "[laughs] بسطر واحد! وكذا كل درس: شرح خطوة بخطوة، وبعده أسئلة. " + WHAT + TAG)]
+# PL (2026-11-23): the free live stream (premiere) with Mr Sayed. The reel is a broadcast: a LIVE tag runs through it.
+SCRIPTS["pl"] = [(SULTAN, "[excited] بث مباشر… [surprised] مجاني! لطلاب الثاني عشر مُتقدّم، في الرياضيات. "
+                          "مع الأستاذ سيّد الحَشّاش، ثلاثين سنة تدريس رياضيات! "
+                          "سجّل مجانًا في ذروة، وخلّنا نذكّرك بالموعد. " + WHAT + TAG)]
+# PL2 (2026-11-24): Part 2 of the free live stream, Tuesday 24 Nov 21:00 Dubai. "High demand" is true (57 joined Part 1).
+SCRIPTS["pl2"] = [(SULTAN, "[excited] بسبب الطلب الكبير… [surprised] الجزء الثاني! "
+                           "بث مباشر مجاني، لطلاب الثاني عشر مُتقدّم، في الرياضيات. "
+                           "يوم الثلاثاء، الساعة تسعة بالليل، مع الأستاذ سيّد الحَشّاش. "
+                           # vowelled: the plain «سجّل» came out as «سجستل» (2026-11-24)
+                           "سَجِّلْ مَجّانًا في ذروة، وخلّنا نذكّرك بالموعد. "
+                           "[excited] واللي يحضر البث مباشرة، ياخذ خصم خمسة بالمية على دورته الجاية! " + WHAT + TAG)]
+# PL2S (2026-11-24): PL2 cut short on request. No reminder line, no spoken tagline (the end card shows it).
+SCRIPTS["pl2s"] = [(SULTAN, "[excited] بسبب الطلب الكبير… [surprised] الجزء الثاني! "
+                            "بث مباشر مجاني، رياضيات الثاني عشر مُتقدّم، مع الأستاذ سيّد الحَشّاش. "
+                            "الثلاثاء، تسعة بالليل. "
+                            "[excited] واللي يحضر مباشر، ياخذ خصم خمسة بالمية على دورته الجاية! "
+                            "سَجِّلْ مَجّانًا في " + WHAT)]
+# BL (2026-11-26): PL for the new biology teacher, Mr Helmi Yasser Al-Gendy (profile: 6 years teaching). No date: no
+# biology premiere exists yet, so like PL the reel asks people to sign up for the reminder.
+SCRIPTS["bl"] = [(SULTAN, "[excited] بث مباشر… [surprised] مجاني! لطلاب الثاني عشر مُتقدّم، في الأَحْياء. "
+                          "مع الأستاذ حِلْمي ياسِر الجُنْدي، سِتّ سنين تدريس أَحْياء! "
+                          "سَجِّلْ مَجّانًا في ذروة، وخلّنا نذكّرك بالموعد. " + WHAT + TAG)]
+# BS (2026-11-26): reel S for the biology blueprint course (ae-12-biology): 3 videos and a PDF, his profile says 6 years.
+# The course text: the whole blueprint, every part and every learning outcome, explained simply.
+# v2 (owner: "all linguistic speech has wrong stuff"): correct simple Arabic instead of mixed dialect (اقترب not قرّب,
+# ستُّ سنوات, كاملًا, ثلاثةُ فيديوهات, اخترِ, ابدأ), and the brand vowelled: v1's tagline was heard as «نحو الدراسة».
+SCRIPTS["bs"] = [(SULTAN, "[excited] يا طُلّابَ الثّاني عَشَر مُتَقَدِّم! امتحانُ الأحياءِ اقْتَرَب… والهيكل؟ [surprised] لا تَقْلَق! "
+                          "الأستاذ حِلْمي ياسِر الجُنْدي، سِتُّ سَنَواتٍ في تَدْريسِ الأحياء، يَشْرَحُ لَكَ الهيكلَ كامِلًا: "
+                          "كُلَّ ناتِجِ تَعَلُّم، خُطْوَةً بِخُطْوَة! ثَلاثَةُ فيديوهات، ومَعَها مِلَفُّ شَرْح. "
+                          "اُدْخُلْ، واخْتَرِ الدَّوْرَة، وابْدَأْ مُراجَعَتَكَ اليَوْم. "
+                          "ذِرْوَة: دُروسُ تَقْوِيَةٍ أونلاين لِطُلّابِ الثَّانَوِيَّة، مَعَ مُدَرِّسين. "
+                          "[excited] كُلُّ دَرْسٍ خُطْوَةٌ نَحْوَ الذِّرْوَة!")]
 # C2: C's dialogue, then the narrator says what Dhirwa is before the tagline.
 SCRIPTS["c2"] = SCRIPTS["c"][:-1] + [
     (SULTAN, "ذروة: دروس تقوية أونلاين لطلاب الثانوية، مع مدرّسين."),

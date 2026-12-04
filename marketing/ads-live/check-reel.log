@@ -1,0 +1,733 @@
+[hyperframes] check: the report is saved to C:\Users\sw-os\Documents\ELHASHASH ACADEMY\marketing\ads-live\reel\.hyperframes\artifacts\checks\6e053474-56b8-4964-a763-993bbda82013.json when the check ends, unless a warning says it could not be saved
+[hyperframes] check: starting Chrome
+[hyperframes] check: loading the page
+[hyperframes] check: waiting for the page to be ready
+[hyperframes] check: checking samples
+[hyperframes] check: samples 1/9
+[hyperframes] check: samples 2/9
+[hyperframes] check: samples 3/9
+[hyperframes] check: samples 4/9
+[hyperframes] check: samples 5/9
+[hyperframes] check: samples 6/9
+[hyperframes] check: samples 7/9
+[hyperframes] check: samples 8/9
+[hyperframes] check: samples 9/9
+[hyperframes] check: running the overlap pass
+[hyperframes] check: craft 1/76
+[hyperframes] check: craft 2/76
+[hyperframes] check: craft 3/76
+[hyperframes] check: craft 4/76
+[hyperframes] check: craft 5/76
+[hyperframes] check: craft 6/76
+[hyperframes] check: craft 7/76
+[hyperframes] check: craft 8/76
+[hyperframes] check: craft 9/76
+[hyperframes] check: craft 10/76
+[hyperframes] check: craft 11/76
+[hyperframes] check: craft 12/76
+[hyperframes] check: craft 13/76
+[hyperframes] check: craft 14/76
+[hyperframes] check: craft 15/76
+[hyperframes] check: craft 16/76
+[hyperframes] check: craft 17/76
+[hyperframes] check: craft 18/76
+[hyperframes] check: craft 19/76
+[hyperframes] check: craft 20/76
+[hyperframes] check: craft 21/76
+[hyperframes] check: craft 22/76
+[hyperframes] check: craft 23/76
+[hyperframes] check: craft 24/76
+[hyperframes] check: craft 25/76
+[hyperframes] check: craft 26/76
+[hyperframes] check: craft 27/76
+[hyperframes] check: craft 28/76
+[hyperframes] check: craft 29/76
+[hyperframes] check: craft 30/76
+[hyperframes] check: craft 31/76
+[hyperframes] check: craft 32/76
+[hyperframes] check: craft 33/76
+[hyperframes] check: craft 34/76
+[hyperframes] check: craft 35/76
+[hyperframes] check: craft 36/76
+[hyperframes] check: craft 37/76
+[hyperframes] check: craft 38/76
+[hyperframes] check: craft 39/76
+[hyperframes] check: craft 40/76
+[hyperframes] check: craft 41/76
+[hyperframes] check: craft 42/76
+[hyperframes] check: craft 43/76
+[hyperframes] check: craft 44/76
+[hyperframes] check: craft 45/76
+[hyperframes] check: craft 46/76
+[hyperframes] check: craft 47/76
+[hyperframes] check: craft 48/76
+[hyperframes] check: craft 49/76
+[hyperframes] check: craft 50/76
+[hyperframes] check: craft 51/76
+[hyperframes] check: craft 52/76
+[hyperframes] check: craft 53/76
+[hyperframes] check: craft 54/76
+[hyperframes] check: craft 55/76
+[hyperframes] check: craft 56/76
+[hyperframes] check: craft 57/76
+[hyperframes] check: craft 58/76
+[hyperframes] check: craft 59/76
+[hyperframes] check: craft 60/76
+[hyperframes] check: craft 61/76
+[hyperframes] check: craft 62/76
+[hyperframes] check: craft 63/76
+[hyperframes] check: craft 64/76
+[hyperframes] check: craft 65/76
+[hyperframes] check: craft 66/76
+[hyperframes] check: craft 67/76
+[hyperframes] check: craft 68/76
+[hyperframes] check: craft 69/76
+[hyperframes] check: craft 70/76
+[hyperframes] check: craft 71/76
+[hyperframes] check: craft 72/76
+[hyperframes] check: craft 73/76
+[hyperframes] check: craft 74/76
+[hyperframes] check: craft 75/76
+[hyperframes] check: craft 76/76
+[hyperframes] check: overlap 1/10
+[hyperframes] check: overlap 2/10
+[hyperframes] check: overlap 3/10
+[hyperframes] check: overlap 4/10
+[hyperframes] check: overlap 5/10
+[hyperframes] check: overlap 6/10
+[hyperframes] check: overlap 7/10
+[hyperframes] check: overlap 8/10
+[hyperframes] check: overlap 9/10
+[hyperframes] check: overlap 10/10
+[hyperframes] check: checking samples
+[hyperframes] check: analyze 0/3
+[hyperframes] check: analyzing the samples
+[hyperframes] check: analyze 1/3
+[hyperframes] check: analyze 2/3
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 2,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"take\"> is a timeline element that contains nested <div id=\"sA\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#take",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\sw-os\\Documents\\ELHASHASH ACADEMY\\marketing\\ads-live\\reel\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"take\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "duplicate_audio_track",
+        "severity": "warning",
+        "message": "Audible clips overlap on Studio track 8: assets/sfx/whoosh.mp3 at 1.35-1.95s and assets/sfx/pop.mp3 at 1.9-2.38s. Both play at once whatever their track (the render mixes every audible clip; data-track-index only picks the Studio lane), and Studio draws them over each other in that lane.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "If both should sound (a whoosh into a hit), give one its own data-track-index; the mix does not change. If one is a leftover duplicate, remove it or move it so the windows do not overlap."
+      }
+    ],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 3,
+    "infoCount": 0,
+    "findings": [
+      {
+        "selector": "#c1",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 127.84,
+          "y": 606.68,
+          "width": 752.27,
+          "height": 325.49
+        },
+        "time": 1.567,
+        "rect": {
+          "left": 127.84,
+          "top": 606.68,
+          "right": 880.11,
+          "bottom": 932.17,
+          "width": 752.27,
+          "height": 325.49
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "أسئلة.",
+        "message": "<div> \"أسئلة.\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 1.567,
+        "lastSeen": 1.567,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          1.567
+        ]
+      },
+      {
+        "selector": "#w0",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 288.12,
+          "y": 283.32,
+          "width": 431.68,
+          "height": 345.35
+        },
+        "time": 3.656,
+        "rect": {
+          "left": 288.12,
+          "top": 283.32,
+          "right": 719.8,
+          "bottom": 628.67,
+          "width": 431.68,
+          "height": 345.35
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "ذروة",
+        "message": "<div> \"ذروة\" is outside the safe area: YouTube Shorts (top edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 3.656,
+        "lastSeen": 6.789,
+        "occurrences": 4,
+        "heldMs": 0,
+        "times": [
+          3.656,
+          4.7,
+          5.744,
+          6.789
+        ]
+      },
+      {
+        "selector": "#ewhat",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 205.98,
+          "y": 911,
+          "width": 596.04,
+          "height": 131.09
+        },
+        "time": 7.833,
+        "rect": {
+          "left": 205.98,
+          "top": 911,
+          "right": 802.02,
+          "bottom": 1042.09,
+          "width": 596.04,
+          "height": 131.09
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "دروس تقوية أونلاين لطلاب الثانويةمع مدرّسين",
+        "message": "<div> \"دروس تقوية أونلاين لطلاب الثانويةمع مدرّسين\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 7.833,
+        "lastSeen": 8.878,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          7.833,
+          8.878
+        ]
+      }
+    ],
+    "duration": 9.4,
+    "samples": [
+      0.522,
+      1.567,
+      2.611,
+      3.656,
+      4.7,
+      5.744,
+      6.789,
+      7.833,
+      8.878
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 3,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      0.522,
+      2.611,
+      4.7,
+      6.789,
+      8.878
+    ],
+    "checked": 16,
+    "passed": 16
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 5,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"فيديو مع مدرّس\" (3 words) is on screen 0.56 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "فيديو مع مدرّس",
+        "selector": "#sB > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 338.58,
+          "y": 953.81,
+          "width": 328.6000000000001,
+          "height": 80.44000000000005
+        },
+        "time": 0.804,
+        "words": 3,
+        "seconds": 0.565,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 0.495,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 0.618,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 0.742,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 0.866,
+            "opacity": 1,
+            "heightPx": 80
+          },
+          {
+            "time": 0.989,
+            "opacity": 1,
+            "heightPx": 78
+          },
+          {
+            "time": 1.113,
+            "opacity": 1,
+            "heightPx": 78
+          },
+          {
+            "time": 1.237,
+            "opacity": 1,
+            "heightPx": 78
+          },
+          {
+            "time": 1.361,
+            "opacity": 1,
+            "heightPx": 78
+          },
+          {
+            "time": 1.484,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 1.608,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 1.732,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"بعد كل درس\" (3 words) is on screen 0.53 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "بعد كل درس",
+        "selector": "#sC > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 379.2,
+          "y": 953.97,
+          "width": 249.19,
+          "height": 78.44000000000005
+        },
+        "time": 1.369,
+        "words": 3,
+        "seconds": 0.533,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 1.113,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 1.237,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 1.361,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 1.484,
+            "opacity": 1,
+            "heightPx": 78
+          },
+          {
+            "time": 1.608,
+            "opacity": 1,
+            "heightPx": 78
+          },
+          {
+            "time": 1.732,
+            "opacity": 1,
+            "heightPx": 78
+          },
+          {
+            "time": 1.855,
+            "opacity": 1,
+            "heightPx": 78
+          },
+          {
+            "time": 1.979,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 2.103,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 2.226,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"دروس تقوية أونلاين لطلاب الثانوية مع مدرّسين\" (7 words) is on screen 1.84 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "دروس تقوية أونلاين لطلاب الثانوية مع مدرّسين",
+        "selector": "#ewhat",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 205.98,
+          "y": 915,
+          "width": 596.04,
+          "height": 107.04999999999995
+        },
+        "time": 7.568,
+        "words": 7,
+        "seconds": 1.836,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 7.297,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 7.421,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 7.545,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 7.668,
+            "opacity": 1,
+            "heightPx": 107
+          },
+          {
+            "time": 7.792,
+            "opacity": 1,
+            "heightPx": 123
+          },
+          {
+            "time": 7.916,
+            "opacity": 1,
+            "heightPx": 124
+          },
+          {
+            "time": 8.039,
+            "opacity": 1,
+            "heightPx": 124
+          },
+          {
+            "time": 8.905,
+            "opacity": 1,
+            "heightPx": 124
+          },
+          {
+            "time": 9.029,
+            "opacity": 1,
+            "heightPx": 124
+          },
+          {
+            "time": 9.153,
+            "opacity": 1,
+            "heightPx": 124
+          },
+          {
+            "time": 9.276,
+            "opacity": 1,
+            "heightPx": 124
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"dhirwa.ae\" (2 words) is on screen 1.60 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "dhirwa.ae",
+        "selector": "#eurl",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 361.58,
+          "y": 1140,
+          "width": 284.84,
+          "height": 59.32999999999993
+        },
+        "time": 7.808,
+        "words": 2,
+        "seconds": 1.596,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 7.545,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 7.668,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 7.792,
+            "opacity": 1,
+            "heightPx": 23
+          },
+          {
+            "time": 7.916,
+            "opacity": 1,
+            "heightPx": 59
+          },
+          {
+            "time": 8.039,
+            "opacity": 1,
+            "heightPx": 64
+          },
+          {
+            "time": 8.163,
+            "opacity": 1,
+            "heightPx": 64
+          },
+          {
+            "time": 8.287,
+            "opacity": 1,
+            "heightPx": 64
+          },
+          {
+            "time": 8.905,
+            "opacity": 1,
+            "heightPx": 64
+          },
+          {
+            "time": 9.029,
+            "opacity": 1,
+            "heightPx": 64
+          },
+          {
+            "time": 9.153,
+            "opacity": 1,
+            "heightPx": 64
+          },
+          {
+            "time": 9.276,
+            "opacity": 1,
+            "heightPx": 64
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"كل درس خطوة نحو الذروة\" (5 words) is on screen 1.40 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "كل درس خطوة نحو الذروة",
+        "selector": "div.end.e-tag",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 666.66,
+          "y": 1051.66,
+          "width": 45.22000000000003,
+          "height": 63.680000000000064
+        },
+        "time": 8.001,
+        "words": 5,
+        "seconds": 1.403,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 7.668,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 7.792,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 7.916,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 8.039,
+            "opacity": 0.95,
+            "heightPx": 75
+          },
+          {
+            "time": 8.163,
+            "opacity": 1,
+            "heightPx": 69
+          },
+          {
+            "time": 8.287,
+            "opacity": 1,
+            "heightPx": 64
+          },
+          {
+            "time": 8.411,
+            "opacity": 1,
+            "heightPx": 63
+          },
+          {
+            "time": 8.905,
+            "opacity": 1,
+            "heightPx": 63
+          },
+          {
+            "time": 9.029,
+            "opacity": 1,
+            "heightPx": 63
+          },
+          {
+            "time": 9.153,
+            "opacity": 1,
+            "heightPx": 63
+          },
+          {
+            "time": 9.276,
+            "opacity": 1,
+            "heightPx": 63
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.12399999999999967,
+    "samples": 76
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  },
+  "saved": {
+    "id": "6e053474-56b8-4964-a763-993bbda82013",
+    "revision": "53874b86-529e-4d03-938d-ac06a1bb4ac8",
+    "report": "C:\\Users\\sw-os\\Documents\\ELHASHASH ACADEMY\\marketing\\ads-live\\reel\\.hyperframes\\artifacts\\checks\\6e053474-56b8-4964-a763-993bbda82013.json",
+    "attribution": "recorded-revision"
+  },
+  "_meta": {
+    "version": "0.9.72",
+    "latestVersion": "0.9.72",
+    "updateAvailable": false,
+    "checkedAt": "2026-11-20T12:14:11.240Z",
+    "skillsOutdated": 9,
+    "skillsMissing": 0
+  }
+}
+[hyperframes] check: report saved to C:\Users\sw-os\Documents\ELHASHASH ACADEMY\marketing\ads-live\reel\.hyperframes\artifacts\checks\6e053474-56b8-4964-a763-993bbda82013.json

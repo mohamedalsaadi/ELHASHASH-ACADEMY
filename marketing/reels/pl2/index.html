@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<!-- Reel PL2, Part 2 of the free live stream («بسبب الطلب الكبير… الجزء الثاني!»), Tuesday 24 Nov 2026, 21:00 Dubai.
+     Same idea as PL: the reel IS a broadcast. The red LIVE tag sits in the corner the whole time, its dot pulses on the
+     beat, and on the end card it leaves the tag, turns gold and drops onto the peak of the mark. New here: a giant «2»
+     for the part, and the date card. "High demand" is true: 57 students joined Part 1. Live brand, text in Meta's 9:16
+     safe zone (x 120-888, y 288-1248).
+     v2 (2026-11-24): the voice says «سَجِّلْ» (v1 said «سجستل»), and a red scene for the attendee 5% discount. -->
+<style>
+@font-face{font-family:"Readex";src:url("assets/fonts/readex-ar.woff2") format("woff2");font-weight:500 700;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200E}
+@font-face{font-family:"Readex";src:url("assets/fonts/readex-lat.woff2") format("woff2");font-weight:500 700;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Plex";src:url("assets/fonts/plex-ar-500.woff2") format("woff2");font-weight:500}
+@font-face{font-family:"Plex";src:url("assets/fonts/plex-ar-700.woff2") format("woff2");font-weight:700}
+@font-face{font-family:"Plex";src:url("assets/fonts/plex-lat-700.woff2") format("woff2");font-weight:700;unicode-range:U+0000-00FF}
+@font-face{font-family:"Reem Kufi";src:url("assets/fonts/reem-kufi-700.woff2") format("woff2");font-weight:700}
+:root{--ground:#F5F5F7;--surface:#FFFFFF;--hair:#E2E2E6;--ink:#1D1D1F;--muted:#636366;--night:#000000;--snow:#F5F5F7;--nmuted:#A1A1A6;--gold:#E8B04B;--live:#C8343E}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--night)}
+#root{position:absolute;inset:0;background:var(--night);font-family:"Plex",sans-serif;font-weight:700}
+.scene{position:absolute;inset:0;opacity:0;overflow:hidden}
+.ink{background:var(--night);color:var(--snow)}
+.gr{background:var(--ground);color:var(--ink)}
+.k{position:absolute;left:120px;right:192px;text-align:center;font-family:"Readex","Plex",sans-serif;font-weight:700;line-height:1.15;opacity:0;white-space:nowrap}
+.muted{color:var(--muted);font-family:"Plex",sans-serif;font-weight:500}
+.ink .muted{color:var(--nmuted)}
+.dot{display:inline-block;width:.2em;height:.2em;border-radius:50%;background:var(--gold);margin-inline-start:.08em;vertical-align:.05em}
+.kufi{font-family:"Reem Kufi",sans-serif}
+
+#bug{position:absolute;top:300px;right:192px;display:flex;align-items:center;gap:14px;background:var(--live);color:#fff;border-radius:999px;padding:12px 30px 12px 34px;font-family:"Readex",sans-serif;font-weight:700;font-size:44px;line-height:1.1;z-index:20}
+#bugdot{width:22px;height:22px;border-radius:50%;background:#fff}
+#tc{position:absolute;top:312px;left:120px;font-family:"Readex",sans-serif;font-weight:700;font-size:38px;direction:ltr;z-index:20;color:var(--nmuted)}
+
+/* the giant part number */
+#two{position:absolute;left:120px;right:192px;top:520px;text-align:center;font-family:"Readex",sans-serif;font-size:560px;line-height:1;direction:ltr;opacity:0;color:var(--live)}
+
+#player{position:absolute;left:60px;top:900px;width:960px;height:536px;border-radius:28px;overflow:hidden;border:6px solid var(--live);box-shadow:0 30px 80px rgba(0,0,0,.25)}
+#player img{width:100%;height:100%;object-fit:cover;display:block}
+#ptag{position:absolute;top:22px;right:22px;display:flex;align-items:center;gap:10px;background:var(--live);color:#fff;border-radius:999px;padding:8px 20px;font-family:"Readex",sans-serif;font-size:30px}
+#ptag i{width:14px;height:14px;border-radius:50%;background:#fff}
+#pbar{position:absolute;left:0;right:0;bottom:0;height:10px;background:rgba(255,255,255,.35)}
+#pfill{position:absolute;right:0;top:0;bottom:0;width:100%;background:var(--live);transform-origin:right center}
+
+/* the attendee discount: the reel turns live red, the 5% lands like the 2 */
+.red{background:var(--live);color:#fff}
+#five{position:absolute;left:120px;right:192px;top:850px;text-align:center;font-family:"Readex",sans-serif;font-size:280px;line-height:1;direction:ltr;opacity:0}
+
+/* the date card */
+#dcard{position:absolute;left:150px;width:708px;top:640px;border-radius:36px;border:6px solid var(--live);background:#111113;text-align:center;padding:36px 20px 40px;opacity:0}
+#dcard .m{font-family:"Plex",sans-serif;font-weight:500;font-size:58px;color:var(--nmuted)}
+#dtime{font-family:"Readex",sans-serif;font-size:210px;line-height:1.05;margin-top:10px;opacity:0}
+#dtime b{font-weight:700;direction:ltr;display:inline-block}
+#dnight{font-family:"Plex",sans-serif;font-weight:500;font-size:50px;color:var(--nmuted);opacity:0}
+
+#ring{position:absolute;left:340px;top:820px;width:400px;height:400px;border-radius:50%;padding:12px;background:conic-gradient(var(--live),#F0626B,var(--live))}
+#ring .in{width:100%;height:100%;border-radius:50%;overflow:hidden;border:10px solid var(--ground)}
+#ring img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
+#rtag{position:absolute;left:470px;top:1195px;width:140px;text-align:center;background:var(--live);color:#fff;border-radius:12px;padding:6px 0;font-family:"Readex",sans-serif;font-size:32px;border:6px solid var(--ground)}
+
+#card{position:absolute;left:150px;width:708px;top:860px;border-radius:32px;background:var(--surface);border:2px solid var(--hair);box-shadow:0 2px 6px rgba(0,0,0,.05),0 26px 50px -18px rgba(0,0,0,.22);padding:40px 30px;text-align:center}
+#card .l{font-family:"Plex",sans-serif;font-weight:500;font-size:38px;color:var(--muted)}
+#btn{margin:26px auto 0;width:520px;height:110px;border-radius:999px;border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font-family:"Readex",sans-serif;font-size:46px;color:var(--ink);position:relative;overflow:hidden}
+#btnok{position:absolute;inset:0;background:var(--ink);color:var(--ground);display:flex;align-items:center;justify-content:center;gap:16px;opacity:0}
+#tap{position:absolute;left:470px;top:1100px;width:70px;height:70px;border-radius:50%;background:rgba(29,29,31,.3);opacity:0}
+
+.phone{position:absolute;left:230px;top:760px;width:620px;height:1140px;border-radius:64px;background:#000;padding:10px;box-shadow:0 0 0 2px #3A3A3C}
+.screen{position:relative;width:600px;height:1120px;border-radius:54px;overflow:hidden;background:var(--ground)}
+.screen img{position:absolute;left:0;top:0;width:600px;display:block}
+
+#mark{position:absolute;left:360px;top:500px;opacity:0}
+#gdot{position:absolute;left:520px;top:506px;width:40px;height:40px;border-radius:50%;background:var(--gold);opacity:0;z-index:25}
+.end{position:absolute;left:120px;right:192px;text-align:center;color:var(--ink);clip-path:inset(0 0 100% 0)}
+.e-wm{top:790px;font-family:"Reem Kufi",sans-serif;font-size:190px;line-height:1.1}
+.e-tag{top:1012px;font-family:"Readex",sans-serif;font-size:56px}
+.e-what{top:1092px;font-family:"Plex",sans-serif;font-weight:500;font-size:40px;color:var(--muted);white-space:nowrap}
+.e-url{top:1152px;font-family:"Readex",sans-serif;font-size:58px;direction:ltr}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="35" data-width="1080" data-height="1920">
+  <div id="take" class="clip" data-start="0" data-duration="35" data-track-index="1" data-layout-allow-overflow data-layout-allow-overlap>
+
+    <!-- 1 · hook, frame 0: «بسبب الطلب الكبير…» -->
+    <div id="s1" class="scene ink" style="opacity:1">
+      <div id="h1" class="k" style="top:560px;font-size:190px;opacity:1">بسبب</div>
+      <div id="h2" class="k" style="top:790px;font-size:190px">الطلب</div>
+      <div id="h3" class="k" style="top:1020px;font-size:170px">الكبير…</div>
+    </div>
+
+    <!-- 2 · «الجزء الثاني!» a giant 2 -->
+    <div id="s2" class="scene gr">
+      <div id="k21" class="k muted" style="top:420px;font-size:96px">الجزء</div>
+      <div id="two">2</div>
+      <div id="k22" class="k" style="top:1100px;font-size:150px">الثاني!</div>
+    </div>
+
+    <!-- 3 · «بث مباشر مجاني» -->
+    <div id="s3" class="scene ink">
+      <div id="k31" class="k" style="top:560px;font-size:210px">بث</div>
+      <div id="k32" class="k" style="top:800px;font-size:210px">مباشر</div>
+      <div id="k33" class="k" style="top:1040px;font-size:150px">مجاني!</div>
+    </div>
+
+    <!-- 4 · «لطلاب الثاني عشر مُتقدّم، في الرياضيات» over the course cover in a stream frame -->
+    <div id="s4" class="scene gr">
+      <div id="k41" class="k muted" style="top:430px;font-size:84px">لطلاب</div>
+      <div id="k42" class="k" style="top:540px;font-size:150px">الثاني عشر</div>
+      <div id="k43" class="k" style="top:730px;font-size:110px">مُتقدّم</div>
+      <div id="k44" class="k" style="top:540px;font-size:150px">الرياضيات<span class="dot"></span></div>
+      <div id="player"><img src="assets/cover.jpg" alt=""><div id="ptag"><i></i>مباشر</div><div id="pbar"><div id="pfill"></div></div></div>
+    </div>
+
+    <!-- 5 · «يوم الثلاثاء، الساعة تسعة بالليل» -->
+    <div id="s5" class="scene ink">
+      <div id="k51" class="k" style="top:430px;font-size:140px">الثلاثاء</div>
+      <div id="dcard"><p class="m">24 نوفمبر</p><p id="dtime"><b>9:00</b> م</p><p id="dnight">بتوقيت الإمارات</p></div>
+    </div>
+
+    <!-- 6 · «مع الأستاذ سيّد الحَشّاش» in a live ring -->
+    <div id="s6" class="scene gr">
+      <div id="k61" class="k muted" style="top:430px;font-size:84px">مع الأستاذ</div>
+      <div id="k62" class="k" style="top:545px;font-size:118px">سيّد الحشّاش</div>
+      <div id="ring"><div class="in"><img id="face" src="assets/avatar.jpg" alt=""></div></div>
+      <div id="rtag">مباشر</div>
+    </div>
+
+    <!-- 7 · «سجّل مجانًا في ذروة» -->
+    <div id="s7" class="scene ink">
+      <div id="k71" class="k" style="top:560px;font-size:190px">سجّل</div>
+      <!-- top 860, not 780: the tanween of «مجانًا» rose under the لام of «سجّل» and read as «سجّلٍ» -->
+      <div id="k72" class="k" style="top:860px;font-size:170px">مجانًا</div>
+      <div id="k73" class="k" style="top:1100px;font-size:96px">في <span class="kufi">ذروة</span><span class="dot"></span></div>
+    </div>
+
+    <!-- 8 · «وخلّنا نذكّرك بالموعد»: the stream page's own button -->
+    <div id="s8" class="scene gr">
+      <div id="k81" class="k" style="top:440px;font-size:120px">وخلّنا نذكّرك</div>
+      <div id="k82" class="k" style="top:620px;font-size:150px">بالموعد<span class="dot"></span></div>
+      <div id="card"><p class="l">بث مباشر مجاني · الجزء الثاني</p><div id="btn">ذكّرني بالبريد<div id="btnok">تم ✓</div></div></div>
+      <div id="tap"></div>
+    </div>
+
+    <!-- 8b · «واللي يحضر البث مباشرة، ياخذ خصم خمسة بالمية على دورته الجاية» -->
+    <div id="s8b" class="scene red">
+      <div id="kd1" class="k" style="top:400px;font-size:96px">واللي يحضر</div>
+      <div id="kd2" class="k" style="top:515px;font-size:130px">البث مباشرة</div>
+      <div id="kd3" class="k" style="top:665px;font-size:110px">خصم</div>
+      <div id="five">5%</div>
+      <div id="kd4" class="k" style="top:1150px;font-size:80px">على دورتك القادمة</div>
+    </div>
+
+    <!-- 9 · what Dhirwa is, over the site scrolling -->
+    <div id="s9" class="scene ink">
+      <div id="k91" class="k kufi" style="top:330px;font-size:150px">ذروة</div>
+      <div id="k92" class="k" style="top:520px;font-size:82px">دروس تقوية أونلاين</div>
+      <div id="k93" class="k" style="top:625px;font-size:82px">لطلاب الثانوية</div>
+      <div id="k94" class="k muted" style="top:735px;font-size:70px">مع مدرّسين<span class="dot"></span></div>
+      <div id="ph9" class="phone" style="top:900px"><div class="screen"><img id="feat" src="assets/home_feat.jpg" alt=""></div></div>
+    </div>
+
+    <!-- 10 · end card: the gold point drops onto the peak, the mark draws, the lines wipe in -->
+    <div id="s10" class="scene gr">
+      <svg id="mark" viewBox="0 0 64 48" width="360" height="270" fill="none">
+        <g stroke="#1D1D1F" stroke-width="3.2" stroke-linecap="round">
+          <path class="ridge" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M4 43C16 39 24 17 32 15C40 17 48 39 60 43"/>
+          <path class="ridge" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M14 43C22 39 27 25 32 23.5C37 25 42 39 50 43"/>
+          <path class="ridge" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M24 43C28 40 30 32.5 32 31.5C34 32.5 36 40 40 43"/>
+        </g>
+      </svg>
+      <div id="ewm" class="end e-wm">ذروة</div>
+      <div id="etag" class="end e-tag">كل درس خطوة نحو الذروة</div>
+      <div id="ewhat" class="end e-what">دروس تقوية أونلاين لطلاب الثانوية، مع مدرّسين</div>
+      <div id="eurl" class="end e-url">dhirwa.ae</div>
+    </div>
+
+    <div id="bug"><span id="bugdot"></span>مباشر</div>
+    <div id="tc">00:00</div>
+    <div id="gdot"></div>
+  </div>
+
+  <audio id="voice" class="clip" src="assets/voice.mp3" data-start="0" data-duration="34.2" data-track-index="5" data-volume="1"></audio>
+  <audio id="music" class="clip" src="assets/music.wav" data-start="0" data-duration="35" data-track-index="6" data-volume="0.8"></audio>
+  <audio id="fx0" class="clip" src="assets/sfx/pop.mp3" data-start="0.95" data-duration="0.48" data-track-index="7" data-volume="0.5"></audio>
+  <audio id="fx1" class="clip" src="assets/sfx/whoosh.mp3" data-start="2.4" data-duration="0.6" data-track-index="8" data-volume="0.4"></audio>
+  <audio id="fx2" class="clip" src="assets/sfx/pop.mp3" data-start="2.62" data-duration="0.48" data-track-index="7" data-volume="0.55"></audio>
+  <audio id="fx3" class="clip" src="assets/sfx/whoosh.mp3" data-start="3.42" data-duration="0.6" data-track-index="8" data-volume="0.4"></audio>
+  <audio id="fx4" class="clip" src="assets/sfx/pop.mp3" data-start="4.61" data-duration="0.48" data-track-index="7" data-volume="0.55"></audio>
+  <audio id="fx5" class="clip" src="assets/sfx/whoosh.mp3" data-start="5.35" data-duration="0.6" data-track-index="8" data-volume="0.4"></audio>
+  <audio id="fx6" class="clip" src="assets/sfx/pop.mp3" data-start="6.84" data-duration="0.48" data-track-index="7" data-volume="0.5"></audio>
+  <audio id="fx7" class="clip" src="assets/sfx/pop.mp3" data-start="7.98" data-duration="0.48" data-track-index="7" data-volume="0.5"></audio>
+  <audio id="fx8" class="clip" src="assets/sfx/whoosh.mp3" data-start="8.84" data-duration="0.6" data-track-index="8" data-volume="0.4"></audio>
+  <audio id="fx9" class="clip" src="assets/sfx/tick.mp3" data-start="10.72" data-duration="0.48" data-track-index="7" data-volume="0.55"></audio>
+  <audio id="fx10" class="clip" src="assets/sfx/whoosh.mp3" data-start="11.63" data-duration="0.6" data-track-index="8" data-volume="0.4"></audio>
+  <audio id="fx11" class="clip" src="assets/sfx/pop.mp3" data-start="12.85" data-duration="0.48" data-track-index="7" data-volume="0.5"></audio>
+  <audio id="fx12" class="clip" src="assets/sfx/whoosh.mp3" data-start="14.44" data-duration="0.6" data-track-index="8" data-volume="0.4"></audio>
+  <audio id="fx13" class="clip" src="assets/sfx/pop.mp3" data-start="15.11" data-duration="0.48" data-track-index="7" data-volume="0.5"></audio>
+  <audio id="fx14" class="clip" src="assets/sfx/whoosh.mp3" data-start="16.55" data-duration="0.6" data-track-index="8" data-volume="0.4"></audio>
+  <audio id="fx15" class="clip" src="assets/sfx/tick.mp3" data-start="17.85" data-duration="0.48" data-track-index="7" data-volume="0.55"></audio>
+  <audio id="fx16" class="clip" src="assets/sfx/whoosh.mp3" data-start="18.66" data-duration="0.6" data-track-index="8" data-volume="0.4"></audio>
+  <audio id="fx17" class="clip" src="assets/sfx/pop.mp3" data-start="21.48" data-duration="0.48" data-track-index="7" data-volume="0.5"></audio>
+  <audio id="fx18" class="clip" src="assets/sfx/pop.mp3" data-start="21.85" data-duration="0.48" data-track-index="10" data-volume="0.6"></audio>
+  <audio id="fx19" class="clip" src="assets/sfx/pop.mp3" data-start="23.35" data-duration="0.48" data-track-index="7" data-volume="0.45"></audio>
+  <audio id="fx20" class="clip" src="assets/sfx/whoosh.mp3" data-start="24.59" data-duration="0.6" data-track-index="8" data-volume="0.4"></audio>
+  <audio id="fx21" class="clip" src="assets/sfx/pop.mp3" data-start="25.6" data-duration="0.48" data-track-index="7" data-volume="0.45"></audio>
+  <audio id="fx22" class="clip" src="assets/sfx/pop.mp3" data-start="27.46" data-duration="0.48" data-track-index="7" data-volume="0.45"></audio>
+  <audio id="fx23" class="clip" src="assets/sfx/pop.mp3" data-start="29.53" data-duration="0.48" data-track-index="7" data-volume="0.45"></audio>
+  <audio id="fx24" class="clip" src="assets/sfx/riser.mp3" data-start="29.2" data-duration="1.6" data-track-index="9" data-volume="0.4"></audio>
+  <audio id="fx25" class="clip" src="assets/sfx/whoosh.mp3" data-start="30.77" data-duration="0.6" data-track-index="8" data-volume="0.4"></audio>
+  <audio id="fx26" class="clip" src="assets/sfx/pop.mp3" data-start="31.24" data-duration="0.48" data-track-index="7" data-volume="0.55"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const cut = (from, to, t) => {
+  tl.set(from, { opacity: 0 }, t); tl.set(to, { opacity: 1 }, t);
+  tl.fromTo(to, { scale: 1.08 }, { scale: 1, duration: 0.4, ease: "expo.out" }, t);
+};
+const slam = (sel, t, s = 1.25) => tl.fromTo(sel, { opacity: 0, scale: s, filter: "blur(12px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.2, ease: "expo.out" }, t);
+const out = (sel, t) => tl.to(sel, { opacity: 0, filter: "blur(10px)", duration: 0.14, ease: "power2.in" }, t);
+const pulse = (sel, t, s = 1.08) => { tl.to(sel, { scale: s, duration: 0.06, ease: "power2.out" }, t); tl.to(sel, { scale: 1, duration: 0.3, ease: "back.out(3)" }, t + 0.06); };
+const rise = (sel, t) => tl.fromTo(sel, { y: 420 }, { y: 0, duration: 0.45, ease: "expo.out" }, t);
+const wipe = (sel, t) => tl.to(sel, { clipPath: "inset(0 0 0% 0)", duration: 0.4, ease: "power3.out" }, t);
+
+// the cuts, on the voice
+const C = [2.43, 3.45, 5.38, 8.87, 11.66, 14.47, 16.58, 18.69, 24.62];
+const TE = 30.8;
+for (let t = 0; t < TE - 0.4; t += 0.5) {
+  tl.to("#bugdot", { scale: 1.45, opacity: 0.55, duration: 0.08, ease: "power2.out" }, t);
+  tl.to("#bugdot", { scale: 1, opacity: 1, duration: 0.3, ease: "power2.in" }, t + 0.08);
+}
+const clock = { s: 0 };
+tl.to(clock, { s: TE, duration: TE, ease: "none", onUpdate: () => {
+  document.getElementById("tc").textContent = "00:" + String(Math.floor(clock.s)).padStart(2, "0");
+} }, 0);
+C.forEach((t, i) => tl.set("#tc", { color: i % 2 === 0 ? "#636366" : "#A1A1A6" }, t));
+
+// 1 · «بسبب الطلب الكبير…»
+pulse("#h1", 0.37, 1.06); slam("#h2", 0.49); slam("#h3", 0.95, 1.4);
+tl.to("#s1", { x: 14, duration: 0.04, yoyo: true, repeat: 5, ease: "none" }, 0.96);
+
+// 2 · «الجزء الثاني!»: the 2 lands hard
+cut("#s1", "#s2", C[0]);
+slam("#k21", C[0]);
+tl.fromTo("#two", { scale: 1.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.22, ease: "expo.out" }, 2.58);
+tl.to("#two", { scale: 1.06, duration: 0.8, ease: "none" }, 2.82);
+slam("#k22", 2.62, 1.4);
+tl.to("#s2", { x: 14, duration: 0.04, yoyo: true, repeat: 5, ease: "none" }, 2.62);
+
+// 3 · «بث مباشر مجاني»
+cut("#s2", "#s3", C[1]);
+slam("#k31", C[1]); slam("#k32", 4.03, 1.3); slam("#k33", 4.61, 1.5);
+
+// 4 · «لطلاب الثاني عشر مُتقدّم، في الرياضيات»
+cut("#s3", "#s4", C[2]);
+slam("#k41", C[2]); slam("#k42", 6.1, 1.3); slam("#k43", 6.84, 1.4);
+rise("#player", C[2]);
+tl.fromTo("#player img", { scale: 1.0 }, { scale: 1.14, duration: 3.5, ease: "none" }, C[2]);
+tl.fromTo("#pfill", { scaleX: 0.08 }, { scaleX: 0.42, duration: 3.5, ease: "none" }, C[2]);
+out("#k42", 7.86); out("#k43", 7.86); out("#k41", 7.86);
+slam("#k44", 7.98, 1.4); pulse("#k44", 8.5, 1.06);
+
+// 5 · «يوم الثلاثاء، الساعة تسعة بالليل»
+cut("#s4", "#s5", C[3]);
+slam("#k51", 9.35, 1.3);
+rise("#dcard", 9.35); tl.to("#dcard", { opacity: 1, duration: 0.15 }, 9.35);
+slam("#dtime", 10.09, 1.5); pulse("#dcard", 10.73, 1.04);
+slam("#dnight", 11.04);
+
+// 6 · «مع الأستاذ سيّد الحَشّاش»
+cut("#s5", "#s6", C[4]);
+slam("#k61", C[4]); slam("#k62", 12.85, 1.35);
+tl.fromTo("#ring", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "expo.out" }, 11.75);
+tl.fromTo("#rtag", { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: "back.out(3)" }, 12.85);
+tl.to("#ring", { rotation: 40, duration: 2.7, ease: "none" }, 11.75);
+tl.to("#ring .in", { rotation: -40, duration: 2.7, ease: "none" }, 11.75);
+tl.fromTo("#face", { scale: 1.0 }, { scale: 1.1, duration: 2.7, ease: "none" }, 11.75);
+
+// 7 · «سجّل مجانًا في ذروة»
+cut("#s6", "#s7", C[5]);
+slam("#k71", C[5], 1.4); slam("#k72", 15.11, 1.4); slam("#k73", 15.64);
+pulse("#k72", 15.82, 1.06);
+
+// 8 · «وخلّنا نذكّرك بالموعد»: the button is tapped and says «تم»
+cut("#s7", "#s8", C[6]);
+slam("#k81", C[6]); slam("#k82", 17.8, 1.35);
+rise("#card", C[6]);
+tl.fromTo("#tap", { opacity: 0.9, scale: 0.3 }, { opacity: 0, scale: 4, duration: 0.45, ease: "power2.out" }, 17.8);
+tl.to("#btnok", { opacity: 1, duration: 0.12 }, 17.85);
+pulse("#btn", 17.85, 1.06);
+
+// 8b · the attendee 5%: the screen turns live red, so the tag turns white to still read
+cut("#s8", "#s8b", C[7]);
+tl.set("#bug", { backgroundColor: "#FFFFFF", color: "#C8343E" }, C[7]); tl.set("#bugdot", { backgroundColor: "#C8343E" }, C[7]);
+tl.set("#tc", { color: "#FFFFFF" }, C[7] + 0.01);
+slam("#kd1", 19.08); slam("#kd2", 19.57, 1.3);
+slam("#kd3", 21.48, 1.3);
+tl.fromTo("#five", { scale: 1.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.22, ease: "expo.out" }, 21.85);
+tl.to("#s8b", { x: 14, duration: 0.04, yoyo: true, repeat: 5, ease: "none" }, 21.87);
+tl.to("#five", { scale: 1.06, duration: 1.4, ease: "none" }, 22.1);
+slam("#kd4", 23.35, 1.3);
+
+// 9 · what Dhirwa is, while the site scrolls under it
+cut("#s8b", "#s9", C[8]);
+tl.set("#bug", { backgroundColor: "#C8343E", color: "#FFFFFF" }, C[8]); tl.set("#bugdot", { backgroundColor: "#FFFFFF" }, C[8]);
+slam("#k91", C[8], 1.3); slam("#k92", 25.6); slam("#k93", 27.46); slam("#k94", 29.53);
+rise("#ph9", C[8]);
+tl.fromTo("#feat", { y: 0 }, { y: -1700, duration: 6.1, ease: "none" }, 24.66);
+
+// 10 · end card: the live dot leaves the tag, turns gold and drops onto the peak
+cut("#s9", "#s10", TE);
+tl.to("#tc", { opacity: 0, duration: 0.15 }, TE);
+tl.set("#gdot", { opacity: 1, x: 303, y: -190, backgroundColor: "#FFFFFF", scale: 0.55 }, TE);
+tl.set("#bugdot", { opacity: 0 }, TE);
+tl.to("#bug", { opacity: 0, duration: 0.2 }, TE + 0.05);
+tl.to("#gdot", { x: 0, y: 0, scale: 1, backgroundColor: "#E8B04B", duration: 0.42, ease: "power2.in" }, TE + 0.08);
+tl.to("#gdot", { scaleY: 0.7, scaleX: 1.25, duration: 0.06 }, TE + 0.5);
+tl.to("#gdot", { scaleY: 1, scaleX: 1, duration: 0.3, ease: "back.out(3)" }, TE + 0.56);
+tl.set("#mark", { opacity: 1 }, TE + 0.45);
+tl.to(".ridge", { strokeDashoffset: 0, duration: 0.7, ease: "power3.out", stagger: 0.1 }, TE + 0.45);
+wipe("#ewm", TE + 0.35); wipe("#etag", 31.19); wipe("#ewhat", 32.2); wipe("#eurl", 32.8);
+
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

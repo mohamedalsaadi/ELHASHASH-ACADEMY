@@ -1,4 +1,33 @@
-/* Brand motion (DESIGN.md §6). Marketing only: the intro and the route loader. GSAP drives the scroll work (components/motion). */
+/* Brand scene and motion (DESIGN.md §6). Marketing only: the sky, the ridge, the intro and the route loader.
+   GSAP drives the scroll work (components/motion, components/brand/Ridge.tsx). */
+
+/* The sky, zenith to horizon. Two layers, so "dawn" can fade in over "sky" with opacity alone. */
+.sky {
+  position: absolute; inset-inline: 0; z-index: -10; pointer-events: none;
+  background: linear-gradient(180deg, var(--color-sky-1), var(--color-sky-2) 55%, var(--color-sky-3));
+}
+.sky-dawn {
+  position: absolute; inset: 0; opacity: 0;
+  background: linear-gradient(180deg, var(--color-dawn-1), var(--color-dawn-2) 55%, var(--color-dawn-3));
+}
+/* Behind the home hero: from above the header down to the ridge, which ends it. */
+.sky-hero { top: -16rem; bottom: 0; }
+/* The last section: the sun is up. */
+.sky-summit { inset-block: 0; }
+.sky-summit .sky-dawn { opacity: 1; }
+.sky-summit { mask-image: linear-gradient(180deg, transparent, #000 45%); }
+/* On catalogue pages nothing ends the sky, so it fades into the ground. */
+.sky-band { top: 0; height: min(72svh, 42rem); mask-image: linear-gradient(180deg, #000 35%, transparent); }
+@media print { .sky { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  /* The last frame: the point over the peak, the light on, the sky warm. */
+  .ridge-climb [data-sun] { transform: translate(180px, -166px); }
+  .ridge-climb [data-glow] { opacity: 1; }
+  .sky-hero .sky-dawn { opacity: 1; }
+}
+.ridge [data-climb] { visibility: hidden; }
+.as-intro .sky { inset-block: 0; }
 
 /* Intro, about 2.6 s, once per tab session (guard: /intro-guard.js, timeline: components/brand/Intro.tsx).
    "play" holds the page behind the ground until the timeline is ready. "run" is the timeline. "skip" shows the end at once. */
@@ -9,7 +38,6 @@ html[data-intro] .as-intro {
   inset: 0;
   z-index: 50;
   place-items: center;
-  background: var(--color-ground);
   color: var(--color-ink);
 }
 html[data-intro="play"] .as-intro svg { visibility: hidden; }

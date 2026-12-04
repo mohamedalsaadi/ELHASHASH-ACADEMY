@@ -94,7 +94,7 @@
     "promotions": "Offers",
     "noCountries": "Countries are being prepared. Check back soon.",
     "headline": "Every student has a peak. Start the climb.",
-    "lede": "Teachers who teach your country's curriculum, in one place. Pick your grade and subject, and see every course, its lessons and price before you enrol.",
+    "lede": "Teachers who teach your country's curriculum. See every lesson and its price before you enrol.",
     "ctaStart": "Find your course",
     "ctaParent": "I’m a parent",
     "legend": {
@@ -112,7 +112,6 @@
     "parent": {
       "faq": "Questions and answers"
     },
-    "eyebrow": "Egypt and the Gulf · Grades 10 to 12",
     "roles": {
       "title": "For students, parents and teachers.",
       "student": {
@@ -178,6 +177,12 @@
         "a": "Linear equations",
         "b": "Inequalities"
       }
+    },
+    "picker": {
+      "country": "Your country",
+      "grade": "Your grade",
+      "anyGrade": "All grades",
+      "go": "Show my courses"
     }
   },
   "signin": {
@@ -389,7 +394,6 @@
     "liveIncluded": "Included in your subscription",
     "liveSeat": "Seat",
     "liveSubscribers": "For subscribers",
-    "eyebrow": "Courses · National curriculum",
     "pickCountry": "Choose your <m>country</m>",
     "pickCountryLede": "Grades 10 to 12, in your country’s curriculum and currency.",
     "gradeCount": "{count, plural, one {# grade} other {# grades}}",
@@ -795,13 +799,13 @@
     "title": "Create an account",
     "completeTitle": "Finish your account",
     "completeHint": "Add a phone number, your grade and your date of birth. If you are under 13, add a parent's WhatsApp number.",
+    "completePhoneHint": "Your phone number is your Dhirwa account. Add it to continue; you will sign in with it.",
+    "completeTermsHint": "We updated the terms and privacy policy to cover promotional messages on WhatsApp. Read and accept them to continue.",
+    "completeSubmit": "Continue",
     "name": "Full name",
     "email": "Email",
     "emailHint": "Optional. Receipts and lesson updates go here, and you can use it to reset your password.",
     "type": "Account type",
-    "completePhoneHint": "Your phone number is your Dhirwa account. Add it to continue; you will sign in with it.",
-    "completeTermsHint": "We updated the terms and privacy policy to cover promotional messages on WhatsApp. Read and accept them to continue.",
-    "completeSubmit": "Continue",
     "typeStudent": "Student",
     "typeParent": "Parent",
     "parentHint": "A parent follows their children after linking them with a code from the student's account.",
@@ -1206,6 +1210,7 @@
       "settings": "Settings",
       "reviews": "Reviews",
       "ai": "AI",
+      "books": "Books",
       "payouts": "Payouts"
     },
     "analyticsHint": "Last {days} days. Each step counts only people who also completed the earlier steps.",
@@ -2097,6 +2102,43 @@
     "decided": "Decided",
     "rateHint": "You have finished most of this course. Rate it."
   },
+  "books": {
+    "hint": "Everything the platform holds and owes, worked out from the sales ledger, the transfers you record and the gateway fees. Nothing here is a stored balance.",
+    "teachers": "Owed to teachers, per course",
+    "none": "No sales yet.",
+    "course": "Course",
+    "sold": "Sold",
+    "refunded": "Refunded",
+    "earned": "Teacher earned",
+    "sent": "Sent",
+    "owed": "Still owed",
+    "ahead": "Paid ahead",
+    "settled": "Settled",
+    "record": "Record a transfer",
+    "amount": "Amount sent",
+    "reference": "Bank reference",
+    "date": "Date sent",
+    "note": "Note (optional)",
+    "save": "Save transfer",
+    "log": "Transfers sent",
+    "noLog": "No transfers recorded yet.",
+    "gateways": "Payment gateways",
+    "gatewaysHint": "The gateway keeps its fee before paying out. Dhirwa covers the fee for now, so it comes out of Dhirwa's share, never the teacher's.",
+    "collected": "Collected",
+    "fees": "Fees kept",
+    "feesMissing": "{n} paid orders have no fee yet",
+    "syncFees": "Read fees from Ziina",
+    "cashedOut": "Paid to your bank",
+    "holding": "Gateway still holds",
+    "cashout": "Record a payout from the gateway",
+    "cashoutSave": "Save payout",
+    "gateway": "Gateway",
+    "platform": "Dhirwa's own share",
+    "platformShare": "Platform share of sales",
+    "gatewayFees": "Gateway fees",
+    "kept": "Left to Dhirwa",
+    "feeNote": "Fees known so far only. Orders without a fee are not deducted yet."
+  },
   "payouts": {
     "hint": "Teachers are paid by bank transfer from your bank. A statement appears here once the teacher acknowledges it and has saved bank details. Make the transfer, then record the reference. Dhirwa never moves the money.",
     "ready": "Ready to pay",
@@ -2106,6 +2148,7 @@
     "payableOn": "due {date}",
     "overdue": "overdue",
     "reference": "Bank reference",
+    "amountSent": "Amount sent",
     "markPaid": "Mark paid",
     "waiting": "Waiting on the teacher",
     "needsAck": "Not acknowledged yet",

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
 import { ArrowLeft, ArrowRight, Check, Play } from "lucide-react";
+import { Ridge } from "@/components/brand/Ridge";
+import { HeroPicker } from "@/components/home/HeroPicker";
+import { pick } from "@/lib/content";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/brand/Mark";
 import { Intro } from "@/components/brand/Intro";
@@ -31,7 +34,19 @@ function loadHome() {
     db.country.findMany({
       where: { active: true },
       orderBy: { order: "asc" },
-      select: { code: true, nameAr: true, nameEn: true, currency: true, _count: { select: { grades: { where: { active: true } } } } },
+      select: {
+        code: true,
+        nameAr: true,
+        nameEn: true,
+        currency: true,
+        _count: { select: { grades: { where: { active: true } } } },
+        // The hero picker lists only grades that have something behind them.
+        grades: {
+          where: { active: true, courses: { some: published } },
+          orderBy: [{ order: "asc" }, { level: "asc" }],
+          select: { level: true, nameAr: true, nameEn: true },
+        },
+      },
     }),
     db.course.findMany({ where: published, orderBy: { createdAt: "desc" }, take: 3, include: cardInclude(now) }),
     db.promotion.findMany({
@@ -92,77 +107,49 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     { key: "progress", Panel: ProgressPanel },
   ] as const;
 
+  // One entry per level: the URL has no curriculum segment, so the first curriculum wins (as on the country page).
+  const pickerCountries = countries.map((c) => ({
+    code: c.code.toLowerCase(),
+    name: pick(ar, c.nameAr, c.nameEn),
+    grades: c.grades.filter((g, i, all) => all.findIndex((x) => x.level === g.level) === i).map((g) => ({ level: g.level, name: pick(ar, g.nameAr, g.nameEn) })),
+  }));
+
   return (
     <main className="overflow-x-clip">
       <JsonLd data={jsonLd} />
-      <Intro skipLabel={t("skipIntro")} rtl={ar} />
+      <Intro skipLabel={t("skipIntro")} />
       <Motion />
 
-      <section className="mx-auto grid max-w-(--container-page) justify-items-center px-4 pt-20 pb-16 text-center md:pt-32">
-        <div className="as-hero-copy grid justify-items-center gap-6">
-          <span className="text-small font-medium text-ink-muted" style={{ "--i": 0 } as React.CSSProperties}>
-            {t("eyebrow")}
-          </span>
-          <h1 className="max-w-[16ch] font-display text-hero leading-[1.08] font-bold" style={{ "--i": 1 } as React.CSSProperties}>
+      {/* The first screen: the sky, the one action, and the ridge that ends the sky. */}
+      <section className="relative grid min-h-[calc(100svh-3.5rem)] grid-rows-[1fr_auto]">
+        <div className="sky sky-hero">
+          <div className="sky-dawn" />
+        </div>
+        <div className="as-hero-copy mx-auto grid max-w-(--container-page) content-center justify-items-center gap-6 px-4 pt-14 pb-6 text-center md:pt-20">
+          <h1 className="max-w-[18ch] font-display text-hero leading-[1.15] font-semibold" style={{ "--i": 0 } as React.CSSProperties}>
             {t("headline")}
           </h1>
-          <p className="max-w-[40rem] text-lede text-ink-muted" style={{ "--i": 2 } as React.CSSProperties}>
+          <p className="max-w-[36rem] text-lede text-ink-muted" style={{ "--i": 1 } as React.CSSProperties}>
             {t("lede")}
           </p>
-          <div className="mt-2 flex flex-wrap justify-center gap-3" style={{ "--i": 3 } as React.CSSProperties}>
-            <Link href="/courses" className="btn btn-primary">
-              {t("ctaStart")}
-              <Arrow aria-hidden="true" className="size-4" strokeWidth={2.25} />
-            </Link>
-            <a href="#roles" className="btn btn-outline">
+          <div className="mt-2 grid w-full justify-items-center gap-2" style={{ "--i": 2 } as React.CSSProperties}>
+            <HeroPicker
+              countries={pickerCountries}
+              rtl={ar}
+              labels={{ country: t("picker.country"), grade: t("picker.grade"), anyGrade: t("picker.anyGrade"), go: t("picker.go") }}
+            />
+            <a href="#roles" className="link-tap text-small font-medium underline underline-offset-4">
               {t("ctaParent")}
             </a>
           </div>
-          {stats.length > 0 && (
-            <ul aria-label={t("statsLabel")} className="mt-8 flex flex-wrap justify-center gap-x-12 gap-y-4" style={{ "--i": 4 } as React.CSSProperties}>
-              {stats.map((s) => (
-                <li key={s.key} className="grid justify-items-center">
-                  <span className="num font-display text-figure leading-tight font-semibold">{s.value}</span>
-                  <span className="text-small text-ink-muted">{t(`legend.units.${s.key}`)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
+        <Ridge variant="climb" />
       </section>
 
-      {/* The product, not a picture of a mood. Labelled as an example: every number on it is sample data. */}
-      <div className="mx-auto max-w-5xl px-4">
-        <div data-scale-in="" className="card grid gap-6 p-5 md:grid-cols-2 md:p-10">
-          <LessonPanel t={t} />
-          <ProgressPanel t={t} />
-        </div>
-      </div>
-
-      <section id="lines" className="mx-auto grid max-w-(--container-page) gap-10 px-4 pt-28 md:pt-40 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-        <div className="grid content-start gap-4 lg:sticky lg:top-28 lg:self-start">
-          <h2 className="font-display text-display leading-[1.15] font-bold">{t("climb.c1.t")}</h2>
-          <p className="max-w-[44ch] text-lede text-ink-muted">{t("climb.c1.b")}</p>
-        </div>
-        {countries.length === 0 ? (
-          <EmptyState>
-            <p className="text-ink-muted">{t("noCountries")}</p>
-          </EmptyState>
-        ) : (
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {countries.map((c) => (
-              <li key={c.code} data-reveal="">
-                <CountryTile country={c} locale={locale} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section className="mx-auto grid max-w-(--container-page) gap-10 px-4 pt-28 md:pt-40">
+      <section className="mx-auto grid max-w-(--container-page) gap-10 px-4 pt-16 md:pt-24">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div className="grid gap-4">
-            <h2 className="font-display text-display leading-[1.15] font-bold">{t("climb.c2.t")}</h2>
+            <h2 className="font-display text-display leading-[1.2] font-semibold">{t("climb.c2.t")}</h2>
             <p className="max-w-[52ch] text-lede text-ink-muted">{t("climb.c2.b")}</p>
           </div>
           <Link href="/courses" className="btn btn-outline">
@@ -173,8 +160,17 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         {latest.length > 0 && (
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {latest.map((c) => (
-              <li key={c.id} data-reveal="">
+              <li key={c.id}>
                 <CourseCard course={c} locale={locale} />
+              </li>
+            ))}
+          </ul>
+        )}
+        {stats.length > 0 && (
+          <ul aria-label={t("statsLabel")} className="flex flex-wrap gap-x-8 gap-y-2 border-t border-hairline pt-5 text-ink-muted">
+            {stats.map((s) => (
+              <li key={s.key}>
+                <span className="num font-semibold text-ink">{s.value}</span> {t(`legend.units.${s.key}`)}
               </li>
             ))}
           </ul>
@@ -185,10 +181,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       {/* From lesson to mark: the text scrolls, the panel stays. Phones read each panel under its text. */}
       <section data-steps="" className="mx-auto mt-28 grid max-w-(--container-page) gap-x-16 px-4 md:mt-40 lg:grid-cols-2">
         <div className="grid gap-16 lg:gap-0">
-          <h2 className="font-display text-display leading-[1.15] font-bold lg:pb-24">{t("steps.title")}</h2>
+          <h2 className="font-display text-display leading-[1.2] font-semibold lg:pb-24">{t("steps.title")}</h2>
           {steps.map(({ key, Panel }) => (
             <div key={key} data-step="" className="grid content-center gap-4 lg:min-h-[70svh]">
-              <h3 className="font-display text-h1 font-bold">{t(`steps.${key}.t`)}</h3>
+              <h3 className="font-display text-h1 font-semibold">{t(`steps.${key}.t`)}</h3>
               <p className="max-w-[44ch] text-lede text-ink-muted">{t(`steps.${key}.b`)}</p>
               <div className="card mt-2 p-5 lg:hidden">
                 <Panel t={t} />
@@ -197,7 +193,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           ))}
         </div>
         <div aria-hidden="true" className="sticky top-28 hidden h-[calc(100svh-9rem)] max-h-[36rem] self-start lg:block">
-          <div className="card relative h-full overflow-hidden">
+          <div className="card relative h-full overflow-hidden shadow-float">
             {steps.map(({ key, Panel }) => (
               <div key={key} data-panel="" className="grid content-center p-10">
                 <Panel t={t} />
@@ -207,9 +203,30 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
       </section>
 
-      <section id="roles" className="mx-auto grid max-w-(--container-page) gap-10 px-4 pt-28 md:pt-40">
-        <h2 className="max-w-[20ch] font-display text-display leading-[1.15] font-bold">{t("roles.title")}</h2>
-        <ul className="grid gap-5 md:grid-cols-3">
+      <section id="lines" className="mx-auto grid max-w-(--container-page) gap-10 px-4 pt-28 md:pt-40 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        <div className="grid content-start gap-4 lg:sticky lg:top-28 lg:self-start">
+          <h2 className="font-display text-display leading-[1.2] font-semibold">{t("climb.c1.t")}</h2>
+          <p className="max-w-[44ch] text-lede text-ink-muted">{t("climb.c1.b")}</p>
+        </div>
+        {countries.length === 0 ? (
+          <EmptyState>
+            <p className="text-ink-muted">{t("noCountries")}</p>
+          </EmptyState>
+        ) : (
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {countries.map((c) => (
+              <li key={c.code}>
+                <CountryTile country={c} locale={locale} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* Who it is for: three rows, not three boxes. Each row names its reader and gives one way in. */}
+      <section id="roles" className="mx-auto grid max-w-(--container-page) gap-8 px-4 pt-28 md:pt-40">
+        <h2 className="max-w-[20ch] font-display text-display leading-[1.2] font-semibold">{t("roles.title")}</h2>
+        <ul className="border-t border-rule">
           {(
             [
               { key: "student", href: "/courses" },
@@ -217,11 +234,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               { key: "teacher", href: "/teach" },
             ] as const
           ).map(({ key, href }) => (
-            <li key={key} data-reveal="" className="card grid content-start gap-3 p-7">
-              <span className="text-small font-medium text-ink-muted">{t(`roles.${key}.k`)}</span>
-              <h3 className="font-display text-h2 font-bold">{t(`roles.${key}.t`)}</h3>
-              <p className="text-ink-muted">{t(`roles.${key}.b`)}</p>
-              <Link href={href} className="mt-2 inline-flex min-h-11 items-center gap-2 justify-self-start font-semibold underline-offset-4 hover:underline">
+            <li key={key} className="grid gap-x-10 gap-y-2 border-b border-rule py-7 md:grid-cols-[9rem_minmax(0,1fr)_auto] md:items-center">
+              <span className="font-medium text-ink-muted">{t(`roles.${key}.k`)}</span>
+              <div className="grid gap-1">
+                <h3 className="font-display text-h2 font-semibold">{t(`roles.${key}.t`)}</h3>
+                <p className="max-w-[60ch] text-ink-muted">{t(`roles.${key}.b`)}</p>
+              </div>
+              <Link href={href} className="btn btn-outline justify-self-start">
                 {t(`roles.${key}.cta`)}
                 <Arrow aria-hidden="true" className="size-4" strokeWidth={2.25} />
               </Link>
@@ -230,19 +249,25 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </ul>
       </section>
 
-      <section className="mx-auto grid max-w-3xl justify-items-center gap-6 px-4 pt-28 text-center md:pt-44">
-        <span aria-hidden="true" className="size-3 rounded-full bg-summit shadow-glow" />
-        <h2 className="font-display text-display leading-[1.15] font-bold">{t("final.title")}</h2>
-        <p className="max-w-[44ch] text-lede text-ink-muted">{t("final.body")}</p>
-        <div className="flex flex-wrap justify-center gap-3">
-          <Link href="/signup" className="btn btn-primary">
-            {t("ctaStart")}
-            <Arrow aria-hidden="true" className="size-4" strokeWidth={2.25} />
-          </Link>
-          <Link href="/faq" className="btn btn-outline">
-            {t("parent.faq")}
-          </Link>
+      {/* The summit: the sun is up. The footer starts on the land under this ridge. */}
+      <section className="relative mt-28 grid md:mt-40">
+        <div className="sky sky-summit">
+          <div className="sky-dawn" />
         </div>
+        <div className="mx-auto grid max-w-3xl justify-items-center gap-6 px-4 pt-24 pb-10 text-center md:pt-32 md:pb-16">
+          <h2 className="font-display text-display leading-[1.2] font-semibold">{t("final.title")}</h2>
+          <p className="max-w-[44ch] text-lede text-ink-muted">{t("final.body")}</p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link href="/signup" className="btn btn-primary">
+              {t("ctaStart")}
+              <Arrow aria-hidden="true" className="size-4" strokeWidth={2.25} />
+            </Link>
+            <Link href="/faq" className="btn btn-outline">
+              {t("parent.faq")}
+            </Link>
+          </div>
+        </div>
+        <Ridge variant="summit" />
       </section>
     </main>
   );

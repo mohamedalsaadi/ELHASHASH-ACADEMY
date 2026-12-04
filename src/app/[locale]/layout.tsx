@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans_Arabic, Readex_Pro, Reem_Kufi } from "next/font/google";
+import { Alexandria, IBM_Plex_Sans_Arabic, Readex_Pro, Reem_Kufi } from "next/font/google";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
@@ -21,9 +21,17 @@ const plex = IBM_Plex_Sans_Arabic({
   variable: "--font-plex",
   display: "swap",
 });
-const readex = Readex_Pro({
+// Alexandria: headings and hero figures.
+const alexandria = Alexandria({
   subsets: ["arabic", "latin"],
-  weight: ["500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-alexandria",
+  display: "swap",
+});
+// Readex Pro: the Latin wordmark only, so the logo is unchanged.
+const readex = Readex_Pro({
+  subsets: ["latin"],
+  weight: ["700"],
   variable: "--font-readex",
   display: "swap",
 });
@@ -38,8 +46,8 @@ const reem = Reem_Kufi({
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F5F5F7" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    { media: "(prefers-color-scheme: light)", color: "#D7E6F8" },
+    { media: "(prefers-color-scheme: dark)", color: "#050812" },
   ],
 };
 
@@ -73,7 +81,7 @@ export default async function LocaleLayout({
   const [t, messages] = await Promise.all([getTranslations("nav"), getMessages()]);
 
   return (
-    <html suppressHydrationWarning lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={`${plex.variable} ${readex.variable} ${reem.variable}`}>
+    <html suppressHydrationWarning lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={`${plex.variable} ${alexandria.variable} ${readex.variable} ${reem.variable}`}>
       <head>
         {/* Blocking on purpose: it sets the theme before the first paint. Same-origin, so the CSP stays strict. */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}

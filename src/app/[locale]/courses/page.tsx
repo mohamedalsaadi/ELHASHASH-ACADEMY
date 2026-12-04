@@ -76,8 +76,7 @@ export default async function CoursesPage({
     <main>
       <Motion />
       <section className="mx-auto grid max-w-3xl justify-items-center gap-5 px-4 pt-16 pb-12 text-center md:pt-24">
-        <p className="text-small font-medium text-ink-muted">{t("eyebrow")}</p>
-        <h1 className="font-display text-display leading-[1.15] font-bold">{t.rich("pickCountry", { m: (c) => c })}</h1>
+        <h1 className="font-display text-display leading-[1.2] font-semibold">{t.rich("pickCountry", { m: (c) => c })}</h1>
         <p className="max-w-[52ch] text-lede text-ink-muted">{t("pickCountryLede")}</p>
         <form method="get" className="mt-2 flex w-full max-w-xl items-center gap-2" role="search">
           <label className="grid min-w-0 flex-1">

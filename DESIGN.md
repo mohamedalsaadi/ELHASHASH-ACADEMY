@@ -4,29 +4,29 @@ The single source of truth for every screen. Every colour, size, radius and dura
 
 Audience: secondary students across the GCC (Saudi Arabia, UAE, Kuwait, Qatar, Bahrain, Oman) and Egypt, the parents who pay, and the teachers who sell. Arabic first (RTL), English second. The machine-readable profile is `docs/brand/dhirwa-dna.json`.
 
-Redesigned in November 2026 with Apple's Human Interface Guidelines as the review standard (through `dickwu/apple-design-skill`, which stays outside this repo because its terms allow design review only) and GSAP for marketing motion. It replaced the "Contour" identity (survey paper, night map, contour ornament).
+"First light", chosen by the owner on 2026-11-14 to win students: a dawn sky, one ridge line from the logo and the gold point rising over its peak. It replaced the neutral black-and-white redesign of 2026-11-07, which itself replaced "Contour". The logo is unchanged. GSAP drives marketing motion.
 
 ## 0. Brand
 
 **Name.** Dhirwa, ذروة: the peak. Arabic copy writes ذروة; English copy writes Dhirwa; legal lines write "ذروة (Dhirwa)". Identifier `dhirwa`. Never bring back A+, Alsaadi, AAcademy or Sabboura.
 
-**The one idea.** A quiet neutral page where the only colour is the gold summit point. Gold marks what a student reached or earned, and nothing else.
+**The one idea.** The hour a student finishes revising is the hour the sky turns. A calm page with one beautiful thing on it: a dawn sky, a single ridge line, and the gold point rising over its peak. Gold marks the point and what a student reached or earned, and nothing else.
 
 **Mark.** Three nested ridge lines closing in on one peak, and a gold point above them that is both the summit and the dot of ذ. 64 × 48 grid, geometry in `src/app/brand-svg.ts`, component `src/components/brand/Mark.tsx` (ridges take `currentColor`), favicon `src/app/icon.svg`. The PWA icons, Apple icon and share images use the same geometry. The mark never flips in RTL.
 
-**Wordmark.** The mark plus ذروة in **Reem Kufi** 700 in Arabic, or Dhirwa in Readex Pro 700 (+0.04em) in English. Reem Kufi (`--font-mark`) is for the wordmark only.
+**Wordmark.** The mark plus ذروة in **Reem Kufi** 700 in Arabic, or Dhirwa in Readex Pro 700 (+0.04em) in English. Reem Kufi (`--font-mark`) and Readex Pro (`--font-mark-latin`) are for the wordmark only.
 
 ## 1. Theses
 
-**Visual.** Neutral grounds, ink actions, large type, fewer boxes, more space, one idea per section. Colour appears only where it carries data (country accents, up and down) or meaning (summit gold).
+**Visual.** A cool sky-white ground and night-ink type (pre-dawn navy in dark), ink actions, large type, fewer boxes, more space, one idea per section. The sky gradient sits behind the top of marketing pages only. Colour otherwise appears only where it carries data (country accents, up and down) or meaning (summit gold).
 
 **Marketing and app.** Marketing pages (home, catalogue, course detail, `/teach`) get GSAP motion and large type. App pages (dashboard, lessons, teacher, admin, parent, checkout) get calm surfaces and brief state transitions, no GSAP. Dense admin tables stay dense.
 
 **Honesty.** Sample product UI on marketing pages is visibly labelled as an example. See §2.
 
-**Allowed patterns:** pill actions, hairline cards, glass on the floating header and phone tab bar only, the gold point, country dots and badges, the once-per-session intro, scroll reveals and pinned sections on marketing pages.
+**Allowed patterns:** pill actions, hairline cards, glass on the floating header and phone tab bar only, the sky, the ridge line and the gold point, country dots and badges, the once-per-session intro, the pinned steps on the home page.
 
-**Forbidden:** blobs, gradient text, stock-photo heroes, emoji icons, autoplay carousels, bounce, wheel hijacking, decoration behind data, gold as text on the page ground.
+**Forbidden:** blobs, gradient text, stock-photo heroes, emoji icons, autoplay carousels, bounce, wheel hijacking, decoration behind data, gold as text on the page ground, a small label above a heading on marketing pages, a reveal animation on every section, a "scroll" cue.
 
 ## 2. Genjitsu directives
 
@@ -55,21 +55,25 @@ Two themes. The device decides by default; a toggle in the header and on the acc
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--color-ground` | `#F5F5F7` | `#000000` | page |
-| `--color-surface` | `#FFFFFF` | `#1C1C1E` | cards, header, footer |
-| `--color-raised` | `#EDEDF0` | `#2C2C2E` | hover, inner groups, tab rails |
-| `--color-hairline` | `#E2E2E6` | `#2F2F32` | card edges, dividers |
-| `--color-rule` | `#C7C7CC` | `#48484A` | dashed rules, stronger edges |
-| `--color-field` | `#86868B` | `#8E8E93` | input borders, muted icons |
-| `--color-ink` | `#1D1D1F` | `#F5F5F7` | text |
-| `--color-ink-muted` | `#636366` | `#A1A1A6` | labels, meta |
-| `--color-primary` / `pen` / `focus` | `#1D1D1F` | `#F5F5F7` | actions, links (underlined), focus ring |
-| `--color-on-primary` | `#FFFFFF` | `#1D1D1F` | text on an action |
+| `--color-ground` | `#F4F7FB` | `#070B14` | page |
+| `--color-surface` | `#FFFFFF` | `#10182A` | cards, header, footer |
+| `--color-raised` | `#E9EEF5` | `#1A2438` | hover, inner groups, tab rails |
+| `--color-hairline` | `#DCE3EC` | `#222E45` | card edges, dividers |
+| `--color-rule` | `#BAC5D4` | `#3A4864` | dashed rules, stronger edges |
+| `--color-field` | `#74819A` | `#8190AC` | input borders, muted icons |
+| `--color-ink` | `#0E1A2B` | `#EEF2F8` | text |
+| `--color-ink-muted` | `#4D5B72` | `#A3B0C7` | labels, meta |
+| `--color-primary` / `pen` / `focus` | `#0E1A2B` | `#EEF2F8` | actions, links (underlined), focus ring |
+| `--color-on-primary` | `#FFFFFF` | `#0E1A2B` | text on an action |
 | `--color-summit` / `marker` | `#E8B04B` | same | the gold point, what a student earned. Never text on the ground |
-| `--color-on-summit` | `#1D1D1F` | same | text on gold |
+| `--color-on-summit` | `#0E1A2B` | same | text on gold |
+| `--color-sky-1..3` | `#D7E6F8` `#ECF1F9` `#FBEBCF` | `#050812` `#0C1530` `#1F1D3A` | the sky before sunrise, zenith to horizon |
+| `--color-dawn-1..3` | `#E6EDF9` `#FBEEDD` `#FADBA3` | `#0A1024` `#241C3A` `#4A3128` | the sunrise the sky warms into |
 | `--color-up` | `#0F6B3B` | `#32D74B` | improvement, correct |
 | `--color-down` | `#C8343E` | `#FF6B61` | decline, wrong, errors |
-| `--color-contour-1..6` | neutral ramp | neutral ramp | the student-home trail, the network drawing |
+| `--color-contour-1..6` | blue-grey ramp | blue-grey ramp | the student-home trail, the network drawing |
+
+Copy sits straight on the sky, so every sky and dawn stop keeps ink and muted text at WCAG AA. Check that before changing one.
 
 Accessibility answers: `prefers-contrast: more` turns muted text into ink, makes faint edges visible and makes the glass solid. `prefers-reduced-transparency` makes the glass solid.
 
@@ -91,10 +95,11 @@ A country with no token falls back to `--color-field`. `tokens.css` uses `@theme
 
 | Token | Family | Use |
 |---|---|---|
-| `--font-display` | Readex Pro | headings, hero figures |
+| `--font-display` | Alexandria | headings (weight 600), hero figures |
 | `--font-body` | IBM Plex Sans Arabic | reading text, inputs, buttons |
 | `--font-data` | IBM Plex Sans Arabic + `tabular-nums` (`.num`) | tables, prices, timers |
 | `--font-mark` | Reem Kufi | the Arabic wordmark only |
+| `--font-mark-latin` | Readex Pro | the Latin wordmark only |
 
 All through `next/font`. Tokens are in rem, so browser text-size settings scale them.
 
@@ -102,8 +107,8 @@ All through `next/font`. Tokens are in rem, so browser text-size settings scale 
 
 | Token | Size |
 |---|---|
-| `--text-hero` | clamp(3rem, 1.4rem + 6.4vw, 7rem) |
-| `--text-display` | clamp(2.25rem, 1.5rem + 3vw, 4.25rem) |
+| `--text-hero` | clamp(2.5rem, 1.3rem + 5.2vw, 5.5rem) |
+| `--text-display` | clamp(2rem, 1.4rem + 2.6vw, 3.75rem) |
 | `--text-h1` | clamp(1.875rem, 1.5rem + 1.5vw, 2.75rem) |
 | `--text-h2` | clamp(1.375rem, 1.25rem + .6vw, 1.75rem) |
 | `--text-h3` | 1.25rem |
@@ -139,10 +144,11 @@ Arabic runs one body step larger than Latin because its x-height reads smaller. 
 | `--dur-press` | 80ms | button press |
 | `--stagger` | 60ms | hero copy, lists |
 
-- **Library.** GSAP with ScrollTrigger, marketing client components only (`components/motion/Motion.tsx`, `components/brand/Intro.tsx`). `gsap.matchMedia` handles reduced motion and phone layouts. App pages never import it.
+- **Library.** GSAP with ScrollTrigger and MotionPath, marketing client components only (`components/motion/Motion.tsx`, `components/brand/Intro.tsx`, `components/brand/Ridge.tsx`). `gsap.matchMedia` handles reduced motion and phone layouts. App pages never import it.
 - **Scroll.** Native always. Pinning is CSS `position: sticky`, and scroll position drives what changes inside. No wheel hijacking, no scroll snapping forced on the page. Markup hooks: `data-reveal`, `data-scale-in`, `data-steps` / `data-step` / `data-panel`. A pinned step starts at 55% opacity and reaches 1 as it scrolls in, so resting text stays near 3:1 for large headings.
-- **Intro.** About 2.6 s, once per tab session, home only. Ridges draw on a clean full-screen ground, the gold point climbs to the peak, the mark shrinks into its exact header position, the headline rises. States on `html[data-intro]`: `play`, `run`, `skip`, set by `public/intro-guard.js`. Any input skips. A 6 s failsafe clears it. `?intro=` previews it. Reduced motion and no JavaScript get the final frame.
-- **Backdrop.** `components/motion/Backdrop.tsx`, mounted by `MarketingBackdrop` on the home, the catalogue and `/teach` only, as its own lazy chunk. Fixed behind the page: three ridgelines (drawn like the logo's, each three contour lines) that drift slowly and move at different speeds with the scroll, two soft lights (gold, and the UAE blue at low strength) in slow orbits, and one gold summit point that leans toward a fine pointer. Transform and opacity only, no click, hidden in print, still under reduced motion.
+- **Intro.** About 2.2 s, once per tab session, home only. On the pre-dawn sky the logo's ridges draw, the gold point rises behind the peak as the sky warms, the mark shrinks into its exact header position, the headline rises. States on `html[data-intro]`: `play`, `run`, `skip`, set by `public/intro-guard.js`. Any input skips. A 6 s failsafe clears it. `?intro=` previews it. Reduced motion and no JavaScript get the final frame.
+- **Sky.** Pure CSS in `brand.css` (`.sky`, with `.sky-dawn` layered over it so the sunrise is an opacity fade). `MarketingBackdrop` puts a band of it at the top of the catalogue and `/teach`, fading into the ground. The home hero and the home's last section carry their own. It scrolls with the page, never takes a click and is hidden in print.
+- **Ridge.** `components/brand/Ridge.tsx`: one line drawn like the logo's outer ridge, the land under it filled with the page ground, and the gold point. In the home hero ("climb") scrolling the first screen moves the point up the slope and over the peak while the light behind the ridge and the dawn sky fade in. In the last section ("summit") the line draws once and the point rises. These two and the pinned steps are the only scroll-driven moments on the home page. Without JS the climb rests on its first frame; reduced motion shows the last frame of both.
 - **Student home.** The subject trail (`components/three/Ride.tsx`) moves only when the student moves it.
 - **Route loader.** A hairline draws across the top only while a route is loading.
 - Animate only `transform`, `opacity`, `background-color`, `border-color`, `color`, `stroke-dashoffset`.
@@ -150,6 +156,7 @@ Arabic runs one body step larger than Latin because its x-height reads smaller. 
 
 ## 7. Components (5 states each: default · hover · focus-visible · active · disabled)
 
+- **Hero picker (`HeroPicker`):** the first action on the home page. Country, then grade (only grades with a published course), then "Show my courses", which opens `/courses/c/<country>/<level>`; with nothing chosen it opens the catalogue. One surface, a pill on desktop, two rows on a phone.
 - **Button primary (`.btn-primary`):** pill, `--color-primary` fill, `--color-on-primary` text, 44px min height. Hover: 82% opacity. Disabled: 45% opacity.
 - **Button secondary (`.btn-outline`):** pill, transparent, 1px `--color-field`. Hover: `--color-raised`.
 - **Input:** `--color-surface`, 1px `--color-field`, `--radius-sm`, 44px min height. Focus: primary border and soft ring. Error: `--color-down` border and a message saying what to fix.

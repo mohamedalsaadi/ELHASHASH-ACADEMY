@@ -17,10 +17,10 @@ export const SUMMIT = { cx: 32, cy: 6.5, r: 3.6 };
 export const RIDGE_WIDTH = 3.2;
 
 // Same values as tokens.css (ground, dark ground, ink, dark ink, summit).
-export const PAPER = "#F5F5F7";
-export const NIGHT = "#000000";
-export const INK = "#1D1D1F";
-export const SNOW = "#F5F5F7";
+export const PAPER = "#F4F7FB";
+export const NIGHT = "#070B14";
+export const INK = "#0E1A2B";
+export const SNOW = "#EEF2F8";
 export const GOLD = "#E8B04B";
 
 /** The mark as an SVG string: ink ridges on a light ground, or light ridges on black. */

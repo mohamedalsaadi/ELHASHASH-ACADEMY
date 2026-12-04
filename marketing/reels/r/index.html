@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<style>
+@font-face{font-family:"Reem Kufi";src:url("fonts/reem-kufi-700.woff2") format("woff2");font-weight:700}
+@font-face{font-family:"Plex AR";src:url("fonts/plex-ar-700.woff2") format("woff2");font-weight:700}
+@font-face{font-family:"Plex AR";src:url("fonts/plex-ar-500.woff2") format("woff2");font-weight:500}
+@font-face{font-family:"Plex AR";src:url("fonts/plex-lat-700.woff2") format("woff2");font-weight:700;unicode-range:U+0000-00FF}
+html,body{margin:0;background:#F5F5F7;overflow:hidden}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+import { clamp, lerp, seg } from "/core/lib.js";
+
+// Reel R · Swiss Motion for one course: Mr Sayed's Grade 12 Advanced first-semester blueprint review.
+// The grid means something: rows are the course's four videos (questions 1-8, 9-16, 17-20, 21-26 written),
+// one cell per blueprint question, question 1 at the right. The gold square is the only exception: it solves them.
+const W = innerWidth, H = innerHeight, cv = document.getElementById("c"), g = cv.getContext("2d");
+cv.width = W; cv.height = H;
+const PAGE = "#F5F5F7", INK = "#1D1D1F", GREY = "#636366", G1 = "#E2E2E6", G2 = "#C7C7CC", GOLD = "#E8B04B";
+const R = 1008, L = 72, AR = '"Plex AR"', KUFI = '"Reem Kufi"';
+const DUR = 25.6;
+
+const BZ = (() => { const n = 400, out = []; for (let i = 0; i <= n; i++) { const u = i / n, a = 3 * (1 - u) ** 2 * u, b = 3 * (1 - u) * u * u, c = u ** 3; out.push([a * .7 + b * .2 + c, b + c]); } return out; })();
+const ease = (x) => { x = clamp(x); let i = 0; while (i < BZ.length - 1 && BZ[i + 1][0] < x) i++; const [x0, y0] = BZ[i], [x1, y1] = BZ[Math.min(i + 1, BZ.length - 1)]; return x1 === x0 ? y1 : y0 + (y1 - y0) * (x - x0) / (x1 - x0); };
+const snap = (t, at, d = 0.3) => ease(seg(t, at - d, at));
+
+// timings from the voice (words.py r, after the 1.1x speed-up)
+const GRID = 3.9;            // «الأستاذ»: the numeral drops into the corner, the grid grows
+const CELLS = 5.33;          // «يحلّها»: empty question cells appear
+const SOLVE0 = 6.33, STEP = 0.115;   // «سؤال سؤال»: the gold square solves 26 questions in a row
+const LABELS = 7.67;         // «أربع فيديوهات»
+const PDF = 8.8;             // «وملف شرح»
+const GRADE = 10.3;          // «للصف الثاني عشر مُتقدّم، الفصل الأول»
+const WHO = 14.07;           // «ذروة: دروس تقوية أونلاين لطلاب الثانوية، مع مدرّسين»
+const HUSH = 19.95, KNIFE = 20.5, LAND = 21.6;
+
+// grid: a label column at the right, then up to 8 question cells read right to left
+const LABW = 150, COLW = 88, GUT = 10, ROWH = 100;
+const cx1 = (k) => R - LABW - k * (COLW + GUT), cx0 = (k) => cx1(k) - COLW;
+const ROWS = [
+  { y: 760, n: 8, from: 1, label: "فيديو 1" },
+  { y: 872, n: 8, from: 9, label: "فيديو 2" },
+  { y: 984, n: 4, from: 17, label: "فيديو 3" },
+  { y: 1096, n: 6, from: 21, label: "فيديو 4", written: true },
+];
+const CELLS_LIST = ROWS.flatMap((row, r) => Array.from({ length: row.n }, (_, k) => ({ r, k, q: row.from + k, x: (cx0(k) + cx1(k)) / 2, y: row.y + ROWH / 2 })));
+const solvedAt = (i) => SOLVE0 + i * STEP;
+const PDFY = 1222, PDFH = 72;
+
+function text(s, x, y, size, t, tin, tout, { font = AR, w = 700, color = INK, align = "right" } = {}) {
+  const pin = snap(t, tin, 0.32), pout = tout == null ? 0 : ease(seg(t, tout, tout + 0.28));
+  if (pin <= 0 || pout >= 1) return;
+  g.save();
+  g.font = `${w} ${size}px ${font}`; g.textAlign = align; g.direction = align === "left" ? "ltr" : "rtl";
+  const top = y - size * 1.05, h = size * 1.45;
+  g.beginPath(); g.rect(0, top, W, h); g.clip();
+  g.fillStyle = color;
+  g.fillText(s, x, y + (1 - pin) * h - pout * h);
+  g.restore();
+}
+
+window.TEXTS = (t) => [];
+window.DUR = DUR;
+const EV = [];
+EV.push({ t: GRID, type: "thunk" });
+[3.93, 5.33, GRADE, 11.67, 12.58, WHO, 15.1, 16.98, 18.57, PDF].forEach((t) => EV.push({ t, type: "slide" }));
+CELLS_LIST.forEach((c, i) => EV.push({ t: +solvedAt(i).toFixed(3), type: "clack", r: c.r, k: c.k }));
+ROWS.forEach((_, r) => EV.push({ t: +(LABELS + r * 0.08).toFixed(3), type: "slide" }));
+EV.push({ t: KNIFE, type: "knife" });
+EV.push({ t: LAND, type: "land" });
+EV.sort((a, b) => a.t - b.t);
+window.EV = EV;
+
+function render(t) {
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = PAGE; g.fillRect(0, 0, W, H);
+  // camera: a small punch-in on each phrase, a pull back on the knife
+  const z = 1 + 0.03 * ease(seg(t, GRID - 0.2, GRID + 0.2)) + 0.02 * ease(seg(t, GRADE - 0.2, GRADE + 0.2)) + 0.02 * ease(seg(t, WHO - 0.2, WHO + 0.2)) - 0.07 * ease(seg(t, KNIFE, KNIFE + 0.5));
+  g.translate(540, 1000); g.scale(z, z); g.translate(-540, -1000);
+  const cut = ease(seg(t, KNIFE + 0.12, KNIFE + 0.42));
+
+  // 1 · the spread (frame 0): lead, giant numeral, then «سؤال!» on its word
+  text("هيكل امتحان الرياضيات", R, 270, 60, t, -1, GRID - 0.05, { w: 500, color: GREY });
+  text("سؤال!", 540, 1300, 120, t, 3.24, GRID - 0.05, { align: "center" });
+  const m = snap(t, GRID, 0.38);
+  if (t < KNIFE + 0.3) {
+    g.save();
+    g.font = `700 ${lerp(820, 150, m)}px ${AR}`; g.direction = "ltr"; g.textAlign = "left"; g.fillStyle = INK;
+    g.fillText("26", lerp(L, L, m), lerp(1160, 360, m));
+    g.restore();
+  }
+  if (m >= 1 && t < KNIFE) { g.font = `500 28px ${AR}`; g.fillStyle = GREY; g.textAlign = "left"; g.direction = "rtl"; g.fillText("سؤال", L, 405); }
+
+  // 2 · the teacher and what he does
+  text("الأستاذ سيّد", R, 360, 120, t, 3.93, GRADE - 0.1);
+  text("يحلّها لك سؤال سؤال", R, 500, 76, t, 5.33, GRADE - 0.06);
+
+  // 3 · the grid: lines grow, cells appear empty, the gold square solves them one by one
+  const gl = ease(seg(t, GRID, GRID + 0.6));
+  if (gl > 0 && cut < 1) {
+    g.fillStyle = G1;
+    const top = ROWS[0].y - 12, bot = PDFY + PDFH + 12;
+    g.fillRect(R - (R - L) * gl, top, (R - L) * gl, 2);
+    g.fillRect(R - LABW + GUT / 2 - 1, top, 2, (bot - top) * gl * (1 - cut));
+  }
+  ROWS.forEach((row, r) => {
+    text(row.label, R, row.y + ROWH / 2 + 12, 32, t, LABELS + r * 0.08, KNIFE, { color: row.written ? INK : GREY, w: row.written ? 700 : 500 });
+    for (let k = 0; k < row.n; k++) {
+      const appear = snap(t, CELLS + (r * 8 + k) * 0.025, 0.2);
+      if (appear <= 0) continue;
+      const i = CELLS_LIST.findIndex((c) => c.r === r && c.k === k), c = CELLS_LIST[i];
+      const done = snap(t, solvedAt(i), 0.1);
+      const x0 = cx0(k), h = ROWH * appear * (1 - cut), yc = row.y + ROWH / 2;
+      // empty: an outline; solved: solid ink (the written questions keep a frame inside)
+      g.fillStyle = done > 0.5 ? INK : G2;
+      g.fillRect(x0, yc - h / 2, COLW, h);
+      if (h > 10 && (done <= 0.5 || row.written)) { g.fillStyle = PAGE; const in_ = done > 0.5 ? 8 : 3; g.fillRect(x0 + in_, yc - h / 2 + in_, COLW - 2 * in_, h - 2 * in_); }
+      if (cut === 0 && appear >= 1) {
+        g.font = `700 30px ${AR}`; g.textAlign = "center"; g.direction = "ltr";
+        g.fillStyle = done > 0.5 && !row.written ? PAGE : INK;
+        g.fillText(String(c.q), c.x, yc + 11);
+      }
+    }
+  });
+  // the explanation file: one full-width bar under the videos
+  const pf = snap(t, PDF, 0.28);
+  if (pf > 0 && cut < 1) {
+    const w = (R - L) * pf, h = PDFH * (1 - cut);
+    g.fillStyle = INK; g.fillRect(R - w, PDFY + (PDFH - h) / 2, w, h);
+    if (pf >= 1 && cut === 0) { g.font = `700 34px ${AR}`; g.textAlign = "right"; g.direction = "rtl"; g.fillStyle = PAGE; g.fillText("ملف الشرح", R - 24, PDFY + 48); g.direction = "ltr"; g.textAlign = "left"; g.fillText("PDF", L + 24, PDFY + 48); }
+  }
+  const kn = seg(t, KNIFE, KNIFE + 0.14);
+  if (kn > 0 && kn < 1) { g.fillStyle = INK; g.fillRect(R - (R - L) * kn, 1000, (R - L) * kn, 3); }
+
+  // 4 · who it is for (each line on its words)
+  text("للصف الثاني عشر", R, 360, 88, t, GRADE, WHO - 0.12);
+  text("مُتقدّم", R, 520, 150, t, 11.67, WHO - 0.08);
+  text("الفصل الأول", R, 620, 60, t, 12.58, WHO - 0.04, { w: 500, color: GREY });
+
+  // 5 · what Dhirwa is
+  text("ذروة", R, 330, 118, t, WHO, HUSH);
+  text("دروس تقوية أونلاين", R, 450, 80, t, 15.1, HUSH + 0.04);
+  text("لطلاب الثانوية", R, 555, 80, t, 16.98, HUSH + 0.08);
+  if (t > 18.2 && t < HUSH + 0.4) { g.fillStyle = INK; const p = snap(t, 18.57, 0.25), q = ease(seg(t, HUSH + 0.12, HUSH + 0.3)); g.fillRect(R - 420 * p * (1 - q), 592, 420 * p * (1 - q), 2); }
+  text("مع مدرّسين", R, 660, 58, t, 18.57, HUSH + 0.12);
+
+  // 6 · the exception: the gold square solves question after question, then rises to the peak
+  if (t >= SOLVE0 - 0.2) {
+    let k = clamp((t - SOLVE0) / STEP, 0, CELLS_LIST.length - 1);
+    const i = Math.floor(k), f = k - i, a = CELLS_LIST[i], b = CELLS_LIST[Math.min(i + 1, CELLS_LIST.length - 1)];
+    let x = lerp(a.x, b.x, f), y = lerp(a.y, b.y, f) - ROWH / 2 - 26 - Math.sin(Math.PI * f) * 14;
+    const s0 = 40 * clamp((t - SOLVE0 + 0.2) / 0.2);
+    const up = seg(t, KNIFE + 0.35, LAND), PX = 540, PY = 640 + 36.6;
+    x = lerp(x, PX, up); y = lerp(y, PY, up);
+    const size = lerp(s0, 40, up), round = seg(t, LAND - 0.15, LAND + 0.05);
+    g.fillStyle = GOLD;
+    g.beginPath(); g.roundRect(x - size / 2, y - size / 2, size, size, size / 2 * round); g.fill();
+  }
+
+  // 7 · end card: ridges grow under the gold point, then the type
+  if (t > LAND - 0.25) {
+    const RID = ["M4 43C16 39 24 17 32 15C40 17 48 39 60 43", "M14 43C22 39 27 25 32 23.5C37 25 42 39 50 43", "M24 43C28 40 30 32.5 32 31.5C34 32.5 36 40 40 43"];
+    g.save(); g.translate(360, 640); g.scale(360 / 64, 360 / 64);
+    g.strokeStyle = INK; g.lineWidth = 3.2; g.lineCap = "butt";
+    RID.forEach((d, j) => { const p = seg(t, LAND - 0.1 + j * 0.12, LAND + 0.55 + j * 0.12); if (p <= 0) return; g.setLineDash([p * 80, 200]); g.stroke(new Path2D(d)); });
+    g.restore();
+    text("ذروة", 540, 1075, 200, t, 21.2, null, { font: KUFI, align: "center" });
+    text("كل درس خطوة نحو الذروة", 540, 1170, 60, t, 21.48, null, { align: "center" });
+    text("دروس تقوية أونلاين لطلاب الثانوية", 540, 1245, 50, t, 22.4, null, { color: GREY, align: "center" });
+  }
+  if (t > 22.6) { const p = snap(t, 22.9, 0.3); g.save(); g.beginPath(); g.rect(0, 1262, W, 90); g.clip(); g.font = `700 60px ${AR}`; g.textAlign = "center"; g.direction = "ltr"; g.fillStyle = INK; g.fillText("dhirwa.ae", 540, 1325 + (1 - p) * 90); g.restore(); }
+}
+window.render = render;
+await document.fonts.load(`700 80px ${AR}`); await document.fonts.load(`500 40px ${AR}`); await document.fonts.load(`700 80px ${KUFI}`); await document.fonts.load(`700 80px ${AR}`, "dhirwa 0123 PDF");
+render(0);
+window.READY = true;
+</script>
+</body>
+</html>

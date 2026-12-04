@@ -59,3 +59,8 @@ graphify-out/
 
 # Private business documents. Keep them out of this public repository.
 /Alsaadi Academy Development Plan.docx
+
+# Generated audio and render caches stay local (public repo)
+/marketing/**/*.wav
+/marketing/**/*.mp3
+/marketing/**/.hyperframes/

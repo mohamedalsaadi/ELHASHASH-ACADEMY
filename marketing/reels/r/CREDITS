@@ -1,0 +1,4 @@
+Music: original score, sampled instruments from VCSL and VSCO 2 Community Edition (CC0 1.0), played with the lemo-opuscar sampler (MIT).
+Sound effects: synthesised in code (lemo-opuscar core/audio/sfx.py, MIT).
+Voice: ElevenLabs eleven_v3 (Dhirwa's licensed voices).
+Fonts: IBM Plex Sans Arabic (OFL 1.1), Reem Kufi (OFL 1.1).

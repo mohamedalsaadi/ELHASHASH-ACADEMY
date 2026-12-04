@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { ziinaTestMode } from "@/lib/gateway";
 import { applyPaymentOutcome } from "@/lib/payments";
 import { refundIdFor } from "@/lib/ziina-format";
+import { logWarn } from "@/lib/log-error";
 
 const BASE = "https://api-v2.ziina.com/api";
 
@@ -30,7 +31,10 @@ export type Intent = {
   amount: number;
   currency_code: string;
   redirect_url?: string;
-  /// What Ziina kept, in the same minor units. Optional in Ziina's schema, so it can be absent.
+  /** Why Ziina refused the last attempt, when it did. */
+  latest_error?: { message: string; code: string };
+  card_details?: { card_brand?: string; card_funding_type?: string; card_country_code?: string; card_issuer?: string };
+  /** What Ziina kept, in the same minor units. Optional in Ziina's schema, so it can be absent. */
   fee_amount?: number;
 };
 
@@ -99,6 +103,10 @@ export async function syncPaymentIntent(order: {
         intentAmount: intent.amount,
         payable,
         currency: intent.currency_code,
+      });
+      await logWarn("payment.mismatch", "completed Ziina payment does not match the order amount or currency, order not settled", {
+        level: "ERROR",
+        meta: { orderId: order.id, intentId: intent.id, intentAmount: intent.amount, payable, intentCurrency: intent.currency_code, orderCurrency: order.currency },
       });
       return { intent, mismatch: true as const };
     }

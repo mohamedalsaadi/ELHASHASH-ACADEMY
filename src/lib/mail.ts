@@ -1,3 +1,4 @@
+import { logError, logWarn } from "@/lib/log-error";
 // Transactional email through Resend's HTTP API. No SDK: one POST. When RESEND_API_KEY is missing the
 // message is logged and skipped, so local dev and preview builds keep working.
 
@@ -28,8 +29,8 @@ export function emailLayout(
 ): string {
   const ar = locale === "ar";
   const dir = ar ? "rtl" : "ltr";
-  return `<!doctype html><html dir="${dir}" lang="${locale}"><body style="margin:0;background:#F6F3EC;font-family:Tahoma,Arial,sans-serif;color:#13202F">
-  <div style="max-width:560px;margin:0 auto;padding:32px 20px">
+  return `<!doctype html><html dir="${dir}" lang="${locale}"><body dir="${dir}" style="margin:0;background:#F6F3EC;font-family:Tahoma,Arial,sans-serif;color:#13202F;direction:${dir};text-align:${ar ? "right" : "left"}">
+  <div dir="${dir}" style="max-width:560px;margin:0 auto;padding:32px 20px;direction:${dir};text-align:${ar ? "right" : "left"}">
     <div style="background:#0F1B2D;color:#EEF0EA;border-radius:16px 16px 0 0;padding:20px 24px;font-size:20px;font-weight:700">${ar ? "ذروة" : "Dhirwa"}<span style="color:#E8B04B"> •</span></div>
     <div style="background:#FFFFFF;border:1px solid #E4DFD3;border-top:0;border-radius:0 0 16px 16px;padding:24px">
       <h1 style="margin:0 0 12px;font-size:20px">${esc(title)}</h1>
@@ -59,6 +60,7 @@ export async function sendMailDetailed({ to, subject, html, replyTo, unsubscribe
   const key = process.env.RESEND_API_KEY;
   if (!key) {
     console.warn(`[mail] skipped (no RESEND_API_KEY): ${subject}`);
+    await logWarn("mail.send", "email skipped: RESEND_API_KEY is not set", { level: "ERROR", sample: 3_600_000 });
     return { ok: false, detail: "RESEND_API_KEY is not set" };
   }
   try {
@@ -79,6 +81,7 @@ export async function sendMailDetailed({ to, subject, html, replyTo, unsubscribe
     const body = await res.text();
     if (!res.ok) {
       console.error("[mail] failed", res.status, body);
+      await logWarn("mail.send", `Resend answered ${res.status}: ${body.replace(/\s+/g, " ").slice(0, 160)}`, { level: "ERROR", sample: 600_000 });
       return { ok: false, detail: `${res.status} ${body}` };
     }
     const id = (JSON.parse(body) as { id?: string }).id ?? "?";
@@ -86,6 +89,7 @@ export async function sendMailDetailed({ to, subject, html, replyTo, unsubscribe
     return { ok: true, detail: id };
   } catch (e) {
     console.error("[mail] failed", e);
+    await logError("mail.send", e, { message: "Resend request failed", sample: 600_000 });
     return { ok: false, detail: String(e) };
   }
 }

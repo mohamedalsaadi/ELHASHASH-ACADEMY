@@ -1,6 +1,5 @@
 import { pageMetadata } from "@/lib/seo";
 import { redirect } from "next/navigation";
-import { requireProfile } from "@/lib/profile-gate";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { auth } from "@/auth";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
@@ -37,7 +36,6 @@ export default async function ParentPage({ params }: { params: Promise<{ locale:
     redirect(`/${locale}/dashboard`);
   }
 
-  await requireProfile(session.user.id, locale);
   const t = await getTranslations("parent");
   const th = await getTranslations("homework");
   const ar = locale === "ar";

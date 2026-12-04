@@ -1,3 +1,4 @@
+import type { Prisma } from "@/generated/prisma/client";
 import { MINOR_AGE } from "@/lib/age";
 import { pick } from "@/lib/content";
 import { db } from "@/lib/db";
@@ -58,6 +59,12 @@ export function isCourseStaff(user: { id: string; role: string } | undefined, co
   return !!user && (user.role === "ADMIN" || course.instructorId === user.id);
 }
 
+/** Which courses a viewer may open: published ones for everyone, and drafts too for an admin and for the course's own teacher. */
+export function courseVisibleTo(user: { id: string; role: string } | undefined): Prisma.CourseWhereInput {
+  if (user?.role === "ADMIN") return {};
+  return user ? { OR: [{ published: true }, { instructorId: user.id }] } : { published: true };
+}
+
 /** A lesson as the plan rules see it. */
 export const lessonScope = (l: { id: string; month: number | null; unit: { term: number } }): LessonScope => ({ id: l.id, month: l.month, term: l.unit.term });
 
@@ -101,6 +108,17 @@ export function groupByStage<T extends { level: number }>(grades: T[], stages: r
 
 /** What a course card needs: the whole-course packages (the card picks the cheapest effective price), a free unit, the grade. */
 /** Active grades grouped by country, for every grade select (signup, account, the student home). */
+/** True when the grade exists and belongs to the country the person chose. */
+export async function gradeInCountry(gradeId: string, countryId: string) {
+  return Boolean(await db.grade.findFirst({ where: { id: gradeId, countryId }, select: { id: true } }));
+}
+
+/** The course list for a student's own country and level (`/courses/c/ae/12`); the country picker when the grade is unknown. */
+export async function gradeCoursesUrl(locale: string, gradeId: string | null | undefined): Promise<string> {
+  const grade = gradeId ? await db.grade.findUnique({ where: { id: gradeId }, select: { level: true, country: { select: { code: true } } } }) : null;
+  return grade ? `/${locale}/courses/c/${grade.country.code.toLowerCase()}/${grade.level}` : `/${locale}/courses`;
+}
+
 export async function gradeGroups(locale: string) {
   const ar = locale === "ar";
   const countries = await db.country.findMany({

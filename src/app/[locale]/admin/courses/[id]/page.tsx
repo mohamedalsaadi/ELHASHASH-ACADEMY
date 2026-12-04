@@ -91,7 +91,7 @@ export default async function AdminCoursePage({ params, searchParams }: { params
           {t("back")}
         </Link>
         <Link href={`/courses/${course.slug}`} className="link-tap text-small text-ink-muted hover:text-ink">
-          {t("viewPage")}
+          {t(course.published ? "viewPage" : "previewPage")}
         </Link>
       </div>
 
@@ -192,6 +192,12 @@ export default async function AdminCoursePage({ params, searchParams }: { params
             <input name="maxDevices" type="number" min="1" max="20" step="1" defaultValue={course.maxDevices ?? ""} dir="ltr" className={`${field} num`} />
           </label>
         </div>
+        {isAdmin && (
+          <label className={check}>
+            <input type="checkbox" name="blockCountryChange" defaultChecked={course.blockCountryChange} className="size-4" />
+            {t("blockCountryChange")}
+          </label>
+        )}
         <p className="text-label text-ink-muted">{t("limitsHint")}</p>
         <div>
           <SaveButton />

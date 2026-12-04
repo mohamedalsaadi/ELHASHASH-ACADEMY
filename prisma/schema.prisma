@@ -164,6 +164,7 @@ model User {
   statements          TeacherStatement[]
   payoutTransfers     PayoutTransfer[]
   attendance          LiveAttendance[]
+  premiereRsvps       PremiereRsvp[]
   /// Guardian consent for live lectures. Every STUDENT account is treated as a minor.
   guardianConsent     GuardianConsent? @relation("ConsentStudent")
   /// Consents this account recorded for its linked children.
@@ -315,6 +316,8 @@ model Course {
   maxIps       Int?       @default(4)
   /// Distinct browsers (a cookie id) one account may watch from in 30 days; null turns the check off.
   maxDevices   Int?
+  /// When on, a play from a second country within 6 hours of an earlier play on the same account is refused. Off by default: a student on a VPN looked like a shared account.
+  blockCountryChange Boolean @default(false)
   createdAt    DateTime   @default(now())
 
   grade           Grade?           @relation(fields: [gradeId], references: [id], onDelete: Restrict)
@@ -325,6 +328,7 @@ model Course {
   entitlements    Entitlement[]
   reviews         CourseReview[]
   liveSessions    LiveSession[]
+  premieres       Premiere[]
   assignments     Assignment[]
   specialRequests SpecialRequest[]
   examPapers      ExamPaper[]
@@ -395,6 +399,7 @@ model VideoAsset {
   watermark   Boolean       @default(true)
   durationSec Int?
   lessons     Lesson[]
+  premieres   Premiere[]
 
   @@unique([provider, externalId])
 }
@@ -475,10 +480,13 @@ model Promotion {
 
 /// A checkout code. Redemptions are counted from paid orders, so no separate redemption table is needed.
 enum CouponFunding {
-  /// The discount reduces the amount teacher pay is calculated on, as before.
+  /// Shared: the discount comes off the price and the platform share is taken from what is left, so the teacher and the
+  /// platform each lose their share of it (70/30 at the default rate). Every discount that existed before this was shared.
   STANDARD
   /// The platform funds it: teacher pay is calculated before the discount.
   PLATFORM
+  /// The teacher funds it: the platform share is taken from the price before the discount, so the teacher bears all of it.
+  TEACHER
 }
 
 enum ReferralStatus {
@@ -501,11 +509,11 @@ model Coupon {
   maxRedemptions Int?
   perUser        Int       @default(1)
   active         Boolean   @default(true)
-  /// PLATFORM means the platform funds the discount and teacher pay is calculated before it.
+  /// Who bears the discount: STANDARD (shared by teacher and platform), PLATFORM, or TEACHER.
   funding        CouponFunding @default(STANDARD)
   /// Set on a reward coupon: only this user may redeem the code.
   ownerId        String?
-  /// A teacher's own code: set with courseId, funded by the teacher (STANDARD). Null on the admin's global codes.
+  /// A teacher's own code: set with courseId, funded by the teacher (TEACHER from 2026-11-19; older codes stay shared). Null on the admin's global codes.
   instructorId   String?
   /// When set, the code discounts only lines of this course.
   courseId       String?
@@ -626,6 +634,8 @@ model OrderItem {
   price   Int
   /// The platform-funded part of this line; the buyer pays price - platformDiscount.
   platformDiscount Int @default(0)
+  /// The part of the discount already taken off `price` that the teacher alone bears (a TEACHER-funded code). Zero on shared discounts.
+  teacherDiscount Int @default(0)
   /// The local list price shown to the buyer, copied for audit and the receipt reference. Null on AED sales.
   displayPrice    Int?
   displayCurrency Currency?
@@ -706,6 +716,58 @@ model LiveAttendance {
   liveSession LiveSession @relation(fields: [liveSessionId], references: [id], onDelete: Cascade)
 
   @@id([userId, liveSessionId])
+}
+
+/// A free, pre-recorded session that starts for everyone at startsAt: the marketing funnel for a course.
+/// Anyone may open the page; the playback token is created server-side only for a signed-in viewer once
+/// startsAt has passed (see lib/premiere.ts). The video is its own VideoAsset, never a paid lesson.
+model Premiere {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  courseId    String
+  videoId     String
+  titleAr     String
+  titleEn     String
+  blurbAr     String?
+  blurbEn     String?
+  startsAt    DateTime
+  /// Whether the video stays watchable (signed in) after it has finished.
+  replay      Boolean   @default(true)
+  /// Everyone signed in who watches during the live window gets a one-course platform-funded discount (lib/premiere-reward.ts).
+  attendReward Boolean  @default(false)
+  cancelledAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  course Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  video  VideoAsset     @relation(fields: [videoId], references: [id], onDelete: Restrict)
+  rsvps  PremiereRsvp[]
+  seen   PremiereSeen[]
+
+  @@index([courseId, startsAt])
+}
+
+/// "Watching now": one row per signed-in viewer per premiere, refreshed every 30 s while the player is open.
+model PremiereSeen {
+  premiereId String
+  userId     String
+  seenAt     DateTime @default(now())
+
+  premiere Premiere @relation(fields: [premiereId], references: [id], onDelete: Cascade)
+
+  @@id([premiereId, userId])
+  @@index([premiereId, seenAt])
+}
+
+/// "Remind me": one row per signed-in user per premiere; the daily cron emails these users on the day.
+model PremiereRsvp {
+  userId     String
+  premiereId String
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  premiere Premiere @relation(fields: [premiereId], references: [id], onDelete: Cascade)
+
+  @@id([userId, premiereId])
 }
 
 /// A guardian's consent for one student. A signup declaration is unverified until the guardian
@@ -793,6 +855,8 @@ model Notification {
   dedupeKey String?          @unique
   readAt    DateTime?
   emailedAt DateTime?
+  /// When the WhatsApp copy of a course invite was accepted by WhatsApp; null if it was never sent.
+  whatsappAt DateTime?
   createdAt DateTime         @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -1375,6 +1439,18 @@ model TeacherInvite {
   @@index([phone])
 }
 
+/// A teacher the owner emailed an invitation to from the admin. One row per address, so nobody is mailed twice;
+/// `stoppedAt` is set when the person asked to stop, and the address is never mailed again.
+model TeacherOutreach {
+  id        String    @id @default(cuid())
+  /// Stored lowercase.
+  email     String    @unique
+  locale    String
+  sentById  String
+  sentAt    DateTime  @default(now())
+  stoppedAt DateTime?
+}
+
 /// One (grade, subject) pair an invitation authorises. Grade already implies the country.
 model TeacherInviteSlot {
   id        String @id @default(cuid())
@@ -1552,10 +1628,13 @@ model PlatformSetting {
   vatTrn             String?
   /// Basis points: 3000 = 30.00%.
   platformShareBp    Int      @default(3000)
-  /// Welcome discount for a referred family, in percent. Zero disables referrals.
+  /// Retired: a referred friend no longer gets a discount. Kept so old rows and the finance config still line up.
   referralWelcomePercentOff Int @default(0)
-  /// One-time reward for the referrer, in percent, after the referred family pays.
-  referralRewardPercentOff  Int @default(0)
+  /// One-time reward for the referrer, in percent, after the referred friend pays: one course, never on top of another
+  /// discount. Zero turns referrals off.
+  referralRewardPercentOff  Int @default(5)
+  /// Shows the invite-a-friend popup on the home page after the intro. Off until an admin switches it on.
+  referralPopupEnabled      Boolean @default(false)
   /// Corporate-tax contribution deducted from teacher pay. A contractual split, not a VAT line.
   corporateTaxEnabled       Boolean @default(false)
   corporateTaxBp            Int     @default(900)
@@ -1714,6 +1793,63 @@ model AiRun {
 
   @@index([kind, createdAt])
   @@index([studentId, createdAt])
+}
+
+/// What happened on the site, in plain words, so a failure can be traced without a user having to describe it.
+/// Never request bodies, never query strings, never anything a student typed. Pruned after 30 days by the writer.
+model SiteLog {
+  id        String   @id @default(cuid())
+  level     String   @default("INFO")
+  source    String
+  message   String   @db.VarChar(500)
+  path      String?  @db.VarChar(200)
+  userId    String?
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([source, createdAt])
+  @@index([level, createdAt])
+}
+
+/// One problem the log coworker (Sentinel) has noticed in the site log and what it did about it.
+/// status: OPEN, PR_OPEN, MERGED, ESCALATED (needs the owner), IGNORED, CLOSED. kind: FIX or REVERT.
+/// Holds a short scrubbed summary and the edits it made (code, never log text beyond the summary).
+model CoworkerCase {
+  id          String    @id @default(cuid())
+  fingerprint String    @unique
+  kind        String    @default("FIX")
+  parentId    String?
+  source      String
+  summary     String    @db.VarChar(500)
+  knownCode   String?
+  /// The Next.js route a server error came from, so the right file can be shown to the model.
+  route       String?
+  routeKind   String?
+  status      String    @default("OPEN")
+  count       Int       @default(1)
+  attempts    Int       @default(0)
+  firstSeenAt DateTime  @default(now())
+  lastSeenAt  DateTime  @default(now())
+  branch      String?
+  prNumber    Int?
+  mergedSha   String?
+  mergedAt    DateTime?
+  edits       Json?
+  note        String?   @db.VarChar(500)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status])
+}
+
+/// The coworker's two switches, set by an admin on /admin/ai. One row.
+model CoworkerControl {
+  id          String   @id @default("singleton")
+  paused      Boolean  @default(false)
+  autoMerge   Boolean  @default(false)
+  updatedById String?
+  updatedAt   DateTime @updatedAt
 }
 
 model AnalyticsEvent {

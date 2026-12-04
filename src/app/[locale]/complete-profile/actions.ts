@@ -6,72 +6,66 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { ageOn, MINOR_AGE, parseBirthDate } from "@/lib/age";
 import { guardianViaWhatsApp, sendGuardianRequest } from "@/lib/guardian";
+import { gradeCoursesUrl, gradeInCountry } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { PRIVACY_VERSION } from "@/lib/legal";
-import { missingProfile } from "@/lib/profile-gate";
-import { completeProfileSchema, contactSchema } from "@/lib/schemas/auth";
+import { missingProfile } from "@/lib/profile";
+import { safeNext } from "@/lib/safe-redirect";
+import { completeProfileSchema } from "@/lib/schemas/auth";
+import { logEvent } from "@/lib/site-log";
 import { hashToken, newToken } from "@/lib/token-utils";
 
-const homeOf = (role: string, locale: string) =>
-  role === "PARENT" ? `/${locale}/parent` : role === "ADMIN" ? `/${locale}/admin` : role === "INSTRUCTOR" ? `/${locale}/teacher` : `/${locale}`;
-
 /**
- * Fills what a signed-in person still owes: a phone number (everyone), grade, birth date and guardian (a student), and the
- * current terms, which allow promotional WhatsApp messages (a student or parent). A Google sign-in starts with none of it.
+ * Fills what a first Google sign-in could not collect: grade (and country) and birth date right after sign-in, the phone
+ * only when the student arrives from checkout (`askPhone`). Under 13 also needs a guardian. The terms were accepted on
+ * the sign-in button, and the time is recorded here.
  */
 export async function completeProfile(form: FormData) {
   const locale = form.get("locale") === "en" ? "en" : "ar";
+  const next = safeNext(form.get("next"), "");
+  const askPhone = form.get("askPhone") === "1";
+  // Every way back to the form keeps the page the student was heading to, and whether the phone is asked.
+  const back = (error: string) => redirect(`/${locale}/complete-profile?error=${error}${next ? `&next=${encodeURIComponent(next)}` : ""}${askPhone ? "&phone=1" : ""}`);
   const session = await auth();
   if (!session?.user) return redirect(`/${locale}/signin`);
   const user = await db.user.findUnique({
     where: { id: session.user.id },
-    select: { id: true, role: true, phone: true, gradeId: true, name: true, termsAcceptedAt: true },
+    select: { id: true, role: true, phone: true, gradeId: true, dateOfBirth: true, termsAcceptedAt: true, name: true },
   });
   if (!user) return redirect(`/${locale}/signin`);
-  const missing = missingProfile(user);
-  if (missing.length === 0) return redirect(homeOf(user.role, locale));
-
-  // A phone already on file stays as it is (and stays verified); the form only asks for one when it is missing.
-  const raw = { ...Object.fromEntries(form), ...(user.phone ? { phone: user.phone } : {}) };
-  if (!missing.includes("grade")) {
-    const c = contactSchema.safeParse(raw);
-    if (!c.success) return redirect(`/${locale}/complete-profile?error=invalid_phone`);
-    if (missing.includes("terms") && !c.data.acceptTerms) return redirect(`/${locale}/complete-profile?error=terms_required`);
-    try {
-      await db.user.update({
-        where: { id: user.id },
-        data: {
-          ...(user.phone ? {} : { phone: c.data.phone, phoneVerifiedAt: null }),
-          ...(missing.includes("terms") ? { termsAcceptedAt: new Date() } : {}),
-        },
-      });
-    } catch (e) {
-      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return redirect(`/${locale}/complete-profile?error=phone_taken`);
-      throw e;
-    }
-    return redirect(homeOf(user.role, locale));
+  if (user.role !== "STUDENT") {
+    const home = user.role === "PARENT" ? "parent" : user.role === "ADMIN" ? "admin" : "teacher";
+    return redirect(`/${locale}/${home}`);
   }
+  const missing = missingProfile(user);
+  const need = { grade: missing.grade, dob: missing.dob, phone: missing.phone && askPhone };
+  if (!need.grade && !need.dob && !need.phone) return redirect(next || (await gradeCoursesUrl(locale, user.gradeId)));
 
-  const parsed = completeProfileSchema.safeParse(raw);
+  const parsed = completeProfileSchema(need).safeParse(Object.fromEntries(form));
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
+    const field = String(issue.path[0] ?? "");
     const code =
-      issue.message === "too_young" || issue.message === "guardian_required" || issue.message === "invalid_birthdate" || issue.message === "terms_required"
+      issue.message === "too_young" || issue.message === "guardian_required" || issue.message === "invalid_birthdate"
         ? issue.message
-        : issue.path[0] === "phone"
+        : field === "phone"
           ? "invalid_phone"
-          : "invalid_grade";
-    return redirect(`/${locale}/complete-profile?error=${code}`);
+          : field.startsWith("guardian")
+            ? "guardian_required"
+            : "invalid_grade";
+    // A refused form leaves no other trace; without this a student who cannot finish is invisible.
+    await logEvent({ level: "WARN", source: "profile.complete", message: "Profile form refused", userId: user.id, meta: { code, field } });
+    return back(code);
   }
   const d = parsed.data;
-  const dob = parseBirthDate(d.dateOfBirth)!;
-  if (!(await db.grade.findUnique({ where: { id: d.gradeId }, select: { id: true } }))) {
-    return redirect(`/${locale}/complete-profile?error=invalid_grade`);
+  if (need.grade && !(await gradeInCountry(d.gradeId!, d.countryId!))) {
+    return back("invalid_grade");
   }
 
-  const minor = ageOn(dob) < MINOR_AGE;
-  if (minor && (d.guardianPhone === d.phone || (!guardianViaWhatsApp() && !d.guardianEmail))) {
-    return redirect(`/${locale}/complete-profile?error=guardian_required`);
+  const dob = need.dob ? parseBirthDate(d.dateOfBirth)! : null;
+  const minor = dob !== null && ageOn(dob) < MINOR_AGE;
+  if (minor && (d.guardianPhone === (d.phone ?? user.phone) || (!guardianViaWhatsApp() && !d.guardianEmail))) {
+    return back("guardian_required");
   }
   const token = minor ? newToken() : null;
   const tokenHash = token ? hashToken(token) : null;
@@ -79,7 +73,12 @@ export async function completeProfile(form: FormData) {
     await db.$transaction(async (trx) => {
       await trx.user.update({
         where: { id: user.id },
-        data: { ...(user.phone ? {} : { phone: d.phone, phoneVerifiedAt: null }), gradeId: d.gradeId, dateOfBirth: dob, termsAcceptedAt: new Date() },
+        data: {
+          ...(need.phone ? { phone: d.phone, phoneVerifiedAt: null } : {}),
+          ...(need.grade ? { gradeId: d.gradeId } : {}),
+          ...(dob ? { dateOfBirth: dob } : {}),
+          ...(user.termsAcceptedAt ? {} : { termsAcceptedAt: new Date() }),
+        },
       });
       if (minor) {
         await trx.guardianConsent.upsert({
@@ -103,7 +102,7 @@ export async function completeProfile(form: FormData) {
     });
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
-      return redirect(`/${locale}/complete-profile?error=phone_taken`);
+      return back("phone_taken");
     }
     throw e;
   }
@@ -113,6 +112,6 @@ export async function completeProfile(form: FormData) {
   }
 
   revalidatePath("/[locale]/dashboard", "page");
-  // The home page shows the student's country, grade and courses.
-  redirect(`/${locale}`);
+  // On to the page they were heading to; otherwise the course list for their own country and level.
+  redirect(next || (await gradeCoursesUrl(locale, d.gradeId ?? user.gradeId)));
 }

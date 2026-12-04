@@ -11,7 +11,6 @@ import { Ride, type RideSubject } from "@/components/three/Ride";
 import { Link } from "@/i18n/navigation";
 import { gradeGroups } from "@/lib/catalog";
 import { db } from "@/lib/db";
-import { requireProfile } from "@/lib/profile-gate";
 import { formatMoney, formatWhen } from "@/lib/format";
 import { courseRatings } from "@/lib/reviews";
 import { getStudentHome } from "@/lib/student-home-server";
@@ -33,7 +32,6 @@ export default async function StudentHome({ params }: { params: Promise<{ locale
   const session = await auth();
   // Parents, teachers, admins and a stale cookie all get the public home.
   if (session?.user?.role !== "STUDENT") return <PublicHome params={params} />;
-  await requireProfile(session.user.id, locale);
 
   const now = new Date();
   const t = await getTranslations("me");

@@ -1,5 +1,6 @@
 // The one Gemini call every AI feature goes through. Plain fetch, no SDK: one POST and a zod check.
 // AI_ENABLED=0 turns every feature off at once; the app then works by hand as before.
+import { logError, logWarn } from "@/lib/log-error";
 import type { z } from "zod";
 
 /**
@@ -41,11 +42,13 @@ export async function askJson<T>(input: {
   maxTokens?: number;
   /** A long summary needs longer than the 10 s a short reply gets. */
   timeoutMs?: number;
+  /** Overrides AI_MODEL for one call (the log coworker may use a stronger model for code). */
+  model?: string;
 }): Promise<AiResult<T> | null> {
   if (!aiEnabled()) return null;
   const key = process.env.GEMINI_API_KEY!;
   const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${AI_MODEL}:generateContent`,
+    `https://generativelanguage.googleapis.com/v1beta/models/${input.model ?? AI_MODEL}:generateContent`,
     {
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": key },
@@ -57,8 +60,16 @@ export async function askJson<T>(input: {
         generationConfig: { temperature: 0, maxOutputTokens: input.maxTokens ?? 2048, responseMimeType: "application/json" },
       }),
     },
-  ).catch(() => null);
-  if (!response?.ok) return null;
+  ).catch(async (e) => {
+    await logError("ai.error", e, { message: "Gemini request failed (timeout or network)", sample: 300_000 });
+    return null;
+  });
+  if (!response) return null;
+  if (!response.ok) {
+    const body = (await response.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 140);
+    await logWarn("ai.error", `Gemini answered ${response.status}: ${body}`, { level: "ERROR", sample: 300_000 });
+    return null;
+  }
 
   const data = (await response.json()) as {
     candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
@@ -71,5 +82,6 @@ export async function askJson<T>(input: {
     .map((p) => p.text ?? "")
     .join("");
   const parsed = input.schema.safeParse(text ? extractJson(text) : null);
-  return { data: parsed.success ? parsed.data : null, usage, model: AI_MODEL };
+  if (!parsed.success) await logWarn("ai.error", "Gemini answered with JSON that failed the schema check", { sample: 300_000 });
+  return { data: parsed.success ? parsed.data : null, usage, model: input.model ?? AI_MODEL };
 }

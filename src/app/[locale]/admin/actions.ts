@@ -13,7 +13,7 @@ import { logEvent } from "@/lib/analytics";
 import { cairoDay, youtubeId } from "@/lib/admin-input";
 import { blobInfo, coverPrefix, lessonPagesPrefix, ownPaths } from "@/lib/blob";
 import type { FinanceConfig } from "@/lib/finance";
-import { saveFinanceConfig } from "@/lib/platform-settings";
+import { saveFinanceConfig, saveReferralPopup as saveReferralPopupSetting } from "@/lib/platform-settings";
 import { refundIntent } from "@/lib/ziina";
 import { CODE_RE } from "@/lib/coupons";
 import { db } from "@/lib/db";
@@ -29,6 +29,7 @@ import { countryInput, gradeInput, rangesOverlap, stageInput, subjectInput } fro
 import { BCRYPT_COST, PASSWORD_MIN, passwordSchema, phoneSchema } from "@/lib/schemas/auth";
 import { assertCourse, assertSlot, requireAdmin, requireStaff } from "@/lib/staff";
 import { stripe } from "@/lib/stripe";
+import { logEvent as siteLog } from "@/lib/site-log";
 import { notifyNewCourse } from "@/lib/new-course-alerts";
 import { discountAllowed } from "@/lib/discount-cap";
 import { notifyCoursePublished } from "@/lib/course-published-alert";
@@ -81,11 +82,13 @@ export async function updateCourse(form: FormData) {
       maxPlays: z.coerce.number().int().min(1).max(1000).optional().catch(undefined),
       maxIps: z.coerce.number().int().min(1).max(50).optional().catch(undefined),
       maxDevices: z.coerce.number().int().min(1).max(20).optional().catch(undefined),
+      blockCountryChange: checkbox,
       coverKey: z.string().trim().max(500).default(""),
     })
     .parse(Object.fromEntries(form));
   await assertCourse(me, d.id);
-  const { id, coverKey, ...data } = d;
+  // Only the owner sees the country switch, so a teacher saving the form must not switch it off.
+  const { id, coverKey, blockCountryChange, ...data } = d;
   const wasHidden = (await db.course.count({ where: { id, published: false } })) === 1;
 
   // The cover must be this course's own object, and its type is read from Blob, not the form.
@@ -100,7 +103,7 @@ export async function updateCourse(form: FormData) {
   // A course going live is saved hidden first, then checked against what is now stored: an empty course never appears.
   const publishing = data.published && wasHidden;
   // An empty box clears the limit (maxPlays: unlimited, maxIps: IP check off).
-  await db.course.update({ where: { id }, data: { ...data, published: publishing ? false : data.published, maxPlays: data.maxPlays ?? null, maxIps: data.maxIps ?? null, maxDevices: data.maxDevices ?? null, ...cover } });
+  await db.course.update({ where: { id }, data: { ...data, published: publishing ? false : data.published, maxPlays: data.maxPlays ?? null, maxIps: data.maxIps ?? null, maxDevices: data.maxDevices ?? null, ...(me.role === "ADMIN" ? { blockCountryChange } : {}), ...cover } });
   if (publishing) {
     const ready = await courseReadiness(id);
     if (ready.blocking.length) {
@@ -409,6 +412,8 @@ const couponInput = z.object({
   endsAt: z.string().default(""),
   maxRedemptions: z.preprocess((v) => (v === "" || v == null ? null : Number(v)), z.number().int().min(1).max(100_000).nullable()),
   perUser: z.coerce.number().int().min(1).max(100).default(1),
+  funding: z.enum(["STANDARD", "PLATFORM", "TEACHER"]).default("STANDARD"),
+  courseId: z.preprocess((v) => (v === "" || v == null ? null : v), z.string().nullable()),
   active: checkbox,
 });
 
@@ -417,6 +422,9 @@ export async function saveCoupon(form: FormData) {
   await requireAdmin();
   const d = couponInput.parse(Object.fromEntries(form));
   if ((d.percentOff === null) === (d.amountOff === null)) throw new Error("coupon_needs_one_discount");
+  // A platform-funded code is a percentage of the platform share; a teacher-funded one is one teacher's course.
+  if (d.funding === "PLATFORM" && d.percentOff === null) throw new Error("coupon_platform_needs_percent");
+  if (d.funding === "TEACHER" && !d.courseId) throw new Error("coupon_teacher_needs_course");
   const data = {
     code: d.code,
     percentOff: d.percentOff,
@@ -426,6 +434,8 @@ export async function saveCoupon(form: FormData) {
     endsAt: cairoDay(d.endsAt, "end"),
     maxRedemptions: d.maxRedemptions,
     perUser: d.perUser,
+    funding: d.funding,
+    courseId: d.courseId,
     active: d.active,
   };
   if (d.id) await db.coupon.update({ where: { id: d.id }, data });
@@ -538,7 +548,6 @@ export async function saveFinanceSettings(form: FormData) {  const me = await re
       vatRate: z.coerce.number().min(0).max(50),
       vatTrn: z.string().trim().max(40).default(""),
       platformShare: z.coerce.number().min(0).max(100),
-      referralWelcome: z.coerce.number().min(0).max(100),
       referralReward: z.coerce.number().min(0).max(100),
       corporateTaxEnabled: checkbox,
       corporateTax: z.coerce.number().min(0).max(50),
@@ -554,7 +563,7 @@ export async function saveFinanceSettings(form: FormData) {  const me = await re
     vatTrn: d.vatTrn || null,
     platformShareBp: Math.round(d.platformShare * 100),
     // A reward larger than the platform share would make the platform's take negative.
-    referralWelcomePercentOff: Math.min(d.referralWelcome, d.platformShare),
+    referralWelcomePercentOff: 0,
     referralRewardPercentOff: Math.min(d.referralReward, d.platformShare),
     corporateTaxEnabled: d.corporateTaxEnabled,
     corporateTaxBp: Math.round(d.corporateTax * 100),
@@ -566,7 +575,15 @@ export async function saveFinanceSettings(form: FormData) {  const me = await re
   revalidatePath("/[locale]/admin", "layout");
 }
 
-/** Saves the owner's suggestion rates. They only pre-fill the AED price form; checkout never uses them. */
+/** Switches the home-page invite-a-friend popup on or off. It only shows while the referral reward above is more than zero. */
+export async function saveReferralPopup(form: FormData) {
+  const me = await requireAdmin();
+  const d = z.object({ referralPopup: checkbox }).parse(Object.fromEntries(form));
+  await saveReferralPopupSetting(d.referralPopup, me.id);
+  revalidatePath("/[locale]/admin", "layout");
+}
+
+/** Saves the owner's suggestion rates.They only pre-fill the AED price form; checkout never uses them. */
 export async function saveFxRates(form: FormData) {
   await requireAdmin();
   for (const currency of FX_CURRENCIES) {
@@ -928,6 +945,21 @@ export async function deleteSubject(form: FormData) {
   if (courses > 0 || grades > 0 || concepts > 0 || bundles > 0) catalogError(form, "in_use");
   await db.subject.delete({ where: { id } });
   done();
+}
+
+/** The owner moves a student to another grade, and with it another country. What they bought is untouched. */
+export async function setSubscriberGrade(form: FormData) {
+  const me = await requireAdmin();
+  const d = z.object({ userId: z.string(), gradeId: z.string() }).parse(Object.fromEntries(form));
+  const [user, grade] = await Promise.all([
+    db.user.findUnique({ where: { id: d.userId }, select: { role: true, gradeId: true } }),
+    db.grade.findUnique({ where: { id: d.gradeId }, select: { id: true } }),
+  ]);
+  if (!user || user.role !== "STUDENT" || !grade) notFound();
+  await db.user.update({ where: { id: d.userId }, data: { gradeId: grade.id } });
+  await siteLog({ source: "admin.subscriber_grade", message: "Subscriber grade changed by the owner", userId: me.id, meta: { subscriber: d.userId, from: user.gradeId, to: grade.id } });
+  revalidatePath("/[locale]/admin/subscribers/[id]", "page");
+  revalidatePath("/[locale]/me", "page");
 }
 
 /**

@@ -1,13 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { liveForm, reportUpload } from "./live-form";
 
 type Ticket = { videoId: string; uploadLink: string; fields: Record<string, string> };
 type Labels = { pick: string; sending: string; done: string; failed: string };
 
+const report = (level: "INFO" | "ERROR", message: string, file: File) => reportUpload("client.vdo_upload", level, message, file);
+
 /**
- * Uploads a video file to the academy's VdoCipher account and fills the lesson form's provider and id fields.
- * The teacher still presses Save. The browser sends the file straight to VdoCipher's storage, so size is not limited by our server.
+ * Uploads a video file to the academy's VdoCipher account, fills the form's provider and id fields and saves the form,
+ * so the video cannot be lost by forgetting Save (teachers did, 2026-11-23). If a required field is still empty the browser
+ * asks for it and the id stays filled in. The browser sends the file straight to VdoCipher's storage, so size is not limited by our server.
  */
 export function VdoUpload({ title, labels }: { title: string; labels: Labels }) {
   const [state, setState] = useState<"idle" | "sending" | "done" | "failed">("idle");
@@ -18,6 +22,7 @@ export function VdoUpload({ title, labels }: { title: string; labels: Labels }) 
     const file = input.files?.[0];
     const form = input.closest("form");
     if (!file || !form) return;
+    const recordId = (form.elements.namedItem("id") as HTMLInputElement | null)?.value;
     setState("sending");
     setPct(0);
     try {
@@ -37,12 +42,17 @@ export function VdoUpload({ title, labels }: { title: string; labels: Labels }) 
         x.onerror = () => bad(new Error("upload network (CORS or CSP)"));
         x.send(body);
       });
-      (form.elements.namedItem("provider") as HTMLSelectElement).value = "VDOCIPHER";
-      (form.elements.namedItem("externalId") as HTMLInputElement).value = t.videoId;
+      const target = liveForm(form, recordId);
+      void report("INFO", "Upload finished", file);
+      if (!target) throw new Error(`form gone ${t.videoId}`);
+      (target.elements.namedItem("provider") as HTMLSelectElement).value = "VDOCIPHER";
+      (target.elements.namedItem("externalId") as HTMLInputElement).value = t.videoId;
       setState("done");
+      target.requestSubmit();
     } catch (e) {
       // Teachers see the short message; the step and status go to the console so the owner can say what broke.
       console.error("VdoCipher upload failed:", e);
+      void report("ERROR", e instanceof Error ? e.message : "Upload failed", file);
       setDetail(e instanceof Error ? e.message.split(" ").slice(0, 2).join(" ") : "");
       setState("failed");
     } finally {

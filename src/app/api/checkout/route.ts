@@ -1,11 +1,14 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
-import { logEvent } from "@/lib/analytics";
+import { currentSrc, logEvent } from "@/lib/analytics";
 import { priceSkus } from "@/lib/checkout";
 import { isMinor } from "@/lib/age";
+import { profileIncomplete } from "@/lib/profile";
 import { resolveBeneficiary } from "@/lib/checkout-beneficiary";
 import { CONSENT_VERSION } from "@/lib/live-rules";
-import { resolveDiscount } from "@/lib/referral";
+import { cookies } from "next/headers";
+import { REFERRAL_COOKIE, resolveDiscount, resolveReferral } from "@/lib/referral";
+import { autoReward } from "@/lib/referral-reward";
 import { db } from "@/lib/db";
 import { findUserByPhone } from "@/lib/user-phone";
 import { taxConfigFor, vatFor } from "@/lib/tax";
@@ -13,12 +16,13 @@ import { activeGateway, stripeTestKeyInProduction, stripeUnitAmount, type Method
 import { createIntention } from "@/lib/paymob";
 import { getFinanceConfig } from "@/lib/platform-settings";
 import { applyPaymentOutcome } from "@/lib/payments";
-import { applyCoupon, applyPlatformDiscount, effectivePrice, PricingError } from "@/lib/pricing-engine";
+import { applyFundedCoupon, effectivePrice, PricingError } from "@/lib/pricing-engine";
 import { TERMS_VERSION } from "@/lib/legal";
 import { isLimited, recordAttempt } from "@/lib/rate-limit";
 import { checkoutSchema } from "@/lib/schemas/checkout";
 import { stripe } from "@/lib/stripe";
 import { createIntent, ziinaCapReached } from "@/lib/ziina";
+import { logError, logWarn } from "@/lib/log-error";
 
 // Kiosk orders wait for cash; after this window the reference is treated as expired.
 const PENDING_TTL_MS = 72 * 60 * 60 * 1000;
@@ -31,10 +35,16 @@ export async function POST(req: Request) {
   const session = await auth();
   if (!session?.user) return NextResponse.json({ error: "unauthenticated" }, { status: 401 });
   // Every request creates an order and a live gateway intent, and scans the month's paid orders.
-  if (await isLimited(`checkout:${session.user.id}`, 10, 3_600_000)) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
+  if (await isLimited(`checkout:${session.user.id}`, 10, 3_600_000)) {
+    await logWarn("ratelimit.checkout", "checkout limit hit (10 per hour)", { userId: session.user.id, sample: 600_000 });
+    return NextResponse.json({ error: "rate_limited" }, { status: 429 });
+  }
 
   const parsed = checkoutSchema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "invalid_request" }, { status: 400 });
+  if (!parsed.success) {
+    await logWarn("payment.checkout_invalid", "checkout body failed validation", { userId: session.user.id, sample: 600_000 });
+    return NextResponse.json({ error: "invalid_request" }, { status: 400 });
+  }
   await recordAttempt(`checkout:${session.user.id}`);
   const { skuIds, method, locale, coupon, forStudentId, forStudentPhone, guardianAttestation } = parsed.data;
 
@@ -73,8 +83,10 @@ export async function POST(req: Request) {
   if (session.user.role === "STUDENT") {
     const student = await db.user.findUnique({
       where: { id: session.user.id },
-      select: { dateOfBirth: true, guardianConsent: { select: { verifiedAt: true } } },
+      select: { role: true, phone: true, gradeId: true, dateOfBirth: true, guardianConsent: { select: { verifiedAt: true } } },
     });
+    // No birth date yet reads as an adult, so an unfinished profile must not reach the guardian check below.
+    if (student && profileIncomplete(student)) return NextResponse.json({ error: "profile_incomplete" }, { status: 403 });
     if (isMinor(student?.dateOfBirth) && !student?.guardianConsent?.verifiedAt) {
       return NextResponse.json({ error: "guardian_required" }, { status: 400 });
     }
@@ -122,29 +134,48 @@ export async function POST(req: Request) {
     return { displayPrice: null, displayCurrency: null };
   };
 
-  // The code is resolved again here, never trusted from the browser. A referral is a platform-funded
-  // discount: teacher pay stays calculated on the pre-discount line.
+  // The code is resolved again here, never trusted from the browser. A platform-funded discount (a coupon
+  // or the referral reward) leaves teacher pay calculated on the pre-discount line.
   const cfg = await getFinanceConfig();
   let priced = result.priced;
   let couponId: string | null = null;
+  // A teacher-funded code: the part of each line it took off is the teacher's alone to bear (OrderItem.teacherDiscount).
+  let teacherFunded = false;
   let referral: ReferralDiscount | null = null;
   if (coupon) {
     const resolved = await resolveDiscount(coupon, session.user.id, beneficiaryId);
     if (!resolved.ok) return NextResponse.json({ error: `coupon_${resolved.reason}` }, { status: 400 });
     try {
       if (resolved.kind === "referral") {
-        priced = applyPlatformDiscount(priced, resolved.percentOff, cfg.platformShareBp);
+        // The friend gets nothing off; the sender is rewarded once this order is paid.
         referral = resolved;
-      } else if (resolved.funding === "PLATFORM") {
-        priced = applyPlatformDiscount(priced, resolved.coupon.percentOff ?? 0, cfg.platformShareBp);
-        couponId = resolved.coupon.id;
       } else {
-        priced = applyCoupon(priced, resolved.coupon, (skuId) => skus.get(skuId)?.courseId ?? null);
+        priced = applyFundedCoupon(priced, resolved.coupon, (skuId) => skus.get(skuId)?.courseId ?? null, cfg.platformShareBp);
         couponId = resolved.coupon.id;
+        teacherFunded = resolved.coupon.funding === "TEACHER";
       }
     } catch (e) {
       if (e instanceof PricingError) return NextResponse.json({ error: e.message === "coupon_course" ? "coupon_course" : "coupon_currency" }, { status: 400 });
       throw e;
+    }
+  }
+
+  // An invitation link remembers the sender for 30 days, so the friend needs no code. An ineligible friend
+  // (already a customer, or the sender's own family) is simply not credited.
+  if (!referral) {
+    const remembered = (await cookies()).get(REFERRAL_COOKIE)?.value;
+    if (remembered) {
+      const r = await resolveReferral(remembered, session.user.id, beneficiaryId);
+      if (r.ok) referral = r;
+    }
+  }
+
+  // The referral reward applies by itself: one course, and only when nothing else discounts the order.
+  if (!couponId) {
+    const reward = await autoReward(session.user.id, priced, skus, cfg.platformShareBp, now);
+    if (reward?.kind === "applied") {
+      priced = reward.priced;
+      couponId = reward.coupon.id;
     }
   }
 
@@ -194,6 +225,7 @@ export async function POST(req: Request) {
             skuId: l.skuId,
             price: l.price - l.discount - l.couponDiscount,
             platformDiscount: l.platformDiscount,
+            teacherDiscount: teacherFunded ? l.couponDiscount : 0,
             ...displayOf(l.skuId),
           })),
         },
@@ -209,14 +241,14 @@ export async function POST(req: Request) {
             referredUserId: user.id,
             referredOrderId: created.id,
             currency: priced.currency,
-            discount: priced.platformDiscount,
+            discount: 0,
           },
         });
       } else if (existing.status === "PENDING") {
         // An abandoned checkout reuses its pending attribution instead of blocking the family forever.
         await trx.referral.update({
           where: { id: existing.id },
-          data: { codeId: referral.code.id, referredOrderId: created.id, currency: priced.currency, discount: priced.platformDiscount },
+          data: { codeId: referral.code.id, referredOrderId: created.id, currency: priced.currency, discount: 0 },
         });
       }
     }
@@ -227,7 +259,7 @@ export async function POST(req: Request) {
     name: "checkout_started",
     userId: user.id,
     courseId: skus.get(priced.lines[0]?.skuId ?? "")?.courseId ?? null,
-    props: { gateway, currency: priced.currency, lines: priced.lines.length, amount: payable },
+    props: { gateway, currency: priced.currency, lines: priced.lines.length, amount: payable, src: await currentSrc() },
   });
 
   const origin = process.env.APP_URL || new URL(req.url).origin;
@@ -297,6 +329,7 @@ export async function POST(req: Request) {
   } catch (e) {
     await db.order.update({ where: { id: order.id }, data: { status: "FAILED" } });
     console.error(e);
+    await logError("payment.gateway", e, { message: `${gateway} intent create failed`, userId: session.user.id, meta: { orderId: order.id, gateway } });
     return NextResponse.json({ error: "gateway_unavailable" }, { status: 502 });
   }
 
@@ -309,6 +342,8 @@ export async function POST(req: Request) {
       await db.order.update({ where: { id: order.id }, data: { gatewayOrderId } });
     } catch {
       console.error("[checkout] gatewayOrderId write failed", { orderId: order.id, gatewayOrderId });
+      // The customer may pay for an order we cannot match: the worst silent failure on the site.
+      await logWarn("payment.orphan", "gateway payment created but its id was not saved on the order", { level: "ERROR", userId: session.user.id, meta: { orderId: order.id, gatewayOrderId, gateway } });
     }
   }
   return NextResponse.json({ orderId: order.id, checkoutUrl });

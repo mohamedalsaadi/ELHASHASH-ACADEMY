@@ -8,7 +8,6 @@ import { EmptyState } from "@/components/brand/Mark";
 import { LiveRow } from "@/components/learning/LiveRow";
 import { Link } from "@/i18n/navigation";
 import { db } from "@/lib/db";
-import { requireProfile } from "@/lib/profile-gate";
 import { courseZone, currencyZone, formatDate, formatMoney, formatWhen } from "@/lib/format";
 import { opensAssignment } from "@/lib/assignments";
 import { average } from "@/lib/grades";
@@ -19,6 +18,7 @@ import { ProgressBar } from "@/components/ui/progress";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatTile } from "@/components/ui/StatTile";
 import { StatusChip } from "@/components/ui/StatusChip";
+import { completeProfileUrl, needsGrade } from "@/lib/profile";
 import { saveDateOfBirth } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -51,9 +51,9 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
   const ar = locale === "ar";
   const now = new Date();
   const userId = session.user.id;
-  const profile = await db.user.findUnique({ where: { id: userId }, select: { dateOfBirth: true } });
-  // No phone, grade or current terms on file yet (a first Google sign-in, or an account from before the WhatsApp terms).
-  await requireProfile(userId, locale);
+  const profile = await db.user.findUnique({ where: { id: userId }, select: { dateOfBirth: true, phone: true, gradeId: true } });
+  // A first Google sign-in has an account but no grade or birth date yet. The phone waits until checkout.
+  if (profile && needsGrade({ role: session.user.role, ...profile })) redirect(completeProfileUrl(locale));
 
   const [entitlements, completedViews, lastView, orders, answers] = await Promise.all([
     db.entitlement.findMany({

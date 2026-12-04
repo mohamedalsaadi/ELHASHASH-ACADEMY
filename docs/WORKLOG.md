@@ -25,6 +25,7 @@ Git history has the rest (`git log --oneline`).
   - Migrations stay additive. Keep the `2027-full-release` tag (`f0bf453`).
 
 ## 2026-12-04: books, payout log and gateway fees (local branch, unpushed, migration NOT applied)
+## 2026-12-04: books, payout log and gateway fees (local main, unpushed)
 
 - **Why.** The first real payout (Sayed, 1,820 AED) was worked out by hand: owed money was not gathered per teacher and course, a transfer left no record, and the gateway fee Ziina keeps was not counted anywhere.
 - **Model (migration `20261204100000_payout_books`, additive).** `PayoutTransfer` (one row per course a transfer settles, append-only, a mistake is a negative row), `GatewayCashout` (Ziina paying out to the bank), and `Order.gatewayFee` / `gatewayFeeSource`. Nothing is a stored balance: owed = sum of `LedgerEntry.instructorPayout` - sum of `PayoutTransfer.amount`; a gateway holds collected - fees - cash-outs; Dhirwa keeps platform share - gateway fees. Dhirwa covers the fee for now, so it never reduces the teacher.
@@ -47,6 +48,272 @@ Git history has the rest (`git log --oneline`).
   and contact names; keep it out of the public repo.
 - Open: the owner sets the ad budget per launch, and Sayed agrees before his course's figures go in the pitch
   (until then send `pitch-ar-no-figures.png`).
+- **Open.** (1) Migration applied to the live database on 2026-12-04 with the owner's yes. (2) Then record Sayed's 1,820 AED transfer on the Books page (course "مراجعة هيكل الرياضيات الفصل الدراسي الأول", date and bank reference from the owner). (3) Run "Read fees from Ziina", then check whether `fee_amount` includes the 5% VAT on fees against Ziina's 2.6% + 1 AED. (4) Sayed's 2026-11 statement (338.80 AED, OPEN) overlaps what was already sent by hand: do not mark it paid; the Books page shows the true balance. (5) This branch is behind main (premiere and referral migrations are on main), so ship by rebasing or cherry-picking onto main.
+
+## 2026-11-25: end-of-stream offer and link-source tracking
+
+From the 25 Nov business review: stream 1 brought 48 new accounts in one night and no paid order since, and the
+$45 Instagram ad cannot be tied to sign-ups because only the stream page read `?src=`. Built on the unshipped
+attendee discount (entry below, cherry-picked into branch `stream-offer-src`).
+- **Offer with a deadline:** the attendee's `RW-P-` coupon now gets `endsAt` = stream end + 48 h
+  (`ATTEND_REWARD_HOURS`, `lib/premiere-reward.ts`); checkout already refuses an expired coupon (`couponState`).
+  The stream page shows a card «خصمك 5% لحضور البث» with a live countdown and a button to the course while the
+  discount is usable (`attendOfferEnds`). The page refreshes itself once when the live window closes (`WatchingNow`
+  `endsAt`), never mid-stream, because a refresh would reload the player. Notice, page and admin wording say 48 hours.
+- **Source tag from any page:** the middleware stores `?src=` or `utm_source` in cookie `dh_src` (30 days, latest tag
+  wins, `lib/src-tag.ts`). Visitor events logged with `logEventLater` get it in `props.src` when they have none;
+  `signup_completed` (password, WhatsApp, Google) and `checkout_started` read it with `currentSrc()`. Not on
+  `order_paid` (webhook: the cookie there is not the buyer's).
+- `/admin/funnel` has a "Where students came from" table per tag: opened sign-up, made an account, paid (an account
+  with a PAID order with money in it; free-code orders do not count). Accounts made before this have no tag.
+- Privacy policy names the new cookie; `PRIVACY_VERSION` 2026-11-25.
+- Ad links must now carry a tag, e.g. `https://dhirwa.ae/ar?src=ig-story-1` or Meta's `utm_source`.
+- Tests: `src/lib/src-tag.test.ts`; `e2e/premiere.spec.ts` checks the 48 h end and the countdown card.
+- Open: the 5% never stacks with another code, so a student holding NEW20 gets nothing extra from attending; whether
+  a reminder email near the deadline is worth adding.
+
+## 2026-11-25: lesson PDFs save themselves after upload (teacher Helmy Yasser, ae-12-biology)
+- What the log showed: his three video uploads all finished and saved (lessons 1 to 3, no error in `SiteLog`). The PDF lesson "ملف الشرح" has 0 pages saved: the pages were never attached, so the lesson page said "ملف هذا الدرس غير متاح للعرض بعد. تواصل مع الدعم". The old PDF flow only attached the pages when the teacher pressed Save afterwards (the video upload was fixed the same way on 2026-11-23).
+- Fix: `PdfUpload` now sets the page list on the live lesson form and submits it when the upload ends, like `VdoUpload`. Both share `src/components/admin/live-form.ts`. PDF upload results (and failures with the stage) are now written to `SiteLog` as `client.pdf_upload`.
+- A staff member who opens a PDF lesson with no pages now gets a message saying nothing is saved yet, not the "contact support" one.
+- The upload message for videos says processing can take a few minutes. The third video's "error" is not in the log; the likeliest cause is the player opened while VdoCipher was still processing the file.
+- Test: `e2e/pdf-autosave.spec.ts` (the Blob endpoints are answered by the test).
+- Open: the 20:17 UTC error on his edit page was "Discount is above your 20% limit" shown as a generic server error. The price form should say so in words.
+
+## 2026-11-25: admin and teachers can preview unpublished courses
+- The course page, the lessons and the exams list now use one rule, `courseVisibleTo` in `src/lib/catalog.ts`: published for everyone, drafts also for an admin and for the course's own teacher. Anyone else still gets not-found.
+- A draft shows a «معاينة مسودة» banner, is `noindex`, and is not counted as a `course_viewed` event. The admin course editor's link reads «Preview course page (draft)» while the course is unpublished.
+- Not changed: a draft's unpublished exam papers stay hidden on the exams list (teachers open them from `/teacher/exams`), and the assignments and leaderboard pages are student views.
+- Test: `e2e/draft-preview.spec.ts`.
+
+## 2026-11-24: 5% off one course for watching a free stream live
+
+Owner asked that everyone who attends Part 2 live gets 5% off an upcoming course, and that the ad says so.
+- `Premiere.attendReward` (migration `20261205100000_premiere_attend_reward`, default off). Ticked by default on the
+  create form; a per-stream on/off button in `/admin/premieres` and `/teacher/premieres`.
+- The watching-now ping (`/api/premiere/<id>/seen`) mints the reward while the stream is live, for anyone signed in who
+  is not course staff: an owned `RW-P-<premiere>-<user>` coupon, 5%, platform-funded, one use, no expiry, plus one
+  notice (`lib/premiere-reward.ts`). Checkout already applies `RW-` coupons by itself (`referral-reward.ts`): one
+  course, never on top of another discount. Checkout wording now says "your discount", not "referral".
+- The stream page says «احضر البث المباشر واحصل على خصم 5% على دورتك القادمة» before and during the live window.
+- Open: whether the platform or the shared split should pay for it (platform for now, like the referral reward).
+
+## 2026-11-24: free live stream marketing (share, next stream, real numbers)
+
+Part 1 (`math-12-free`, 23 Nov) had 57 students join and 256 page visits, but every visit came without `?src=`,
+so no one could tell which ad worked. Part 2 is Tuesday 24 Nov 21:00 Dubai (planned slug `math-12-free-2`).
+- **Share + ad tracking:** the stream page has a WhatsApp link (`?src=share-wa`) and the phone share sheet (`?src=share`).
+  The admin and teacher lists show visits and joins per source (`sourceCounts` in `src/lib/premiere-stats.ts`).
+  Ads must link with their own tag: `?src=ig-story`, `?src=ig-reel`, `?src=wa`.
+- **Next stream:** after a stream's live window, its page shows the course's next stream. Per upcoming stream, the
+  button «أبلغ من حضر البثوث السابقة» notifies (in-app + email, unsubscribe honoured) everyone who reminded, opened or
+  joined the course's earlier streams; `dedupeKey premiere-invite:<id>:<user>`, so a second press sends nothing.
+  It is a button, not automatic, so test streams email nobody.
+- **Real numbers:** an upcoming stream shows how many joined the course's earlier streams (from 20 up). During the
+  live window the player pings `POST /api/premiere/<id>/seen` every 30 s (new table `PremiereSeen`, migration
+  `20261204100000_premiere_seen`); "watching now" shows on the page from 10 up and always in the admin list.
+- Ads for Part 2 (not in git, `marketing/`): `marketing/premiere/render.mjs --kicker --part --tag p2` and reel PL2
+  (`marketing/reels/pl2/`, voice `pl2`, `score.py pl2`, `marketing/reels/new/dhirwa-reel-pl2.mp4`, -15.2 LUFS).
+
+## 2026-11-23: the free live stream plays like a stream (locked player)
+
+During its live window (and the video length is known) a premiere hides the VdoCipher timeline and pause button
+behind our own bar (LIVE dot, elapsed time, mute, full screen). Taps on the picture do nothing once it plays; a pause
+resumes, a speed change resets, and anything that moves the viewer more than 4 s from the live point is snapped back
+(`VdoFrame` `live` prop, `liveAtSec` in `src/lib/premiere.ts`, clock from the server's `now`, not the viewer's).
+Staff see the normal player; staff add `?live=1` to check the locked one. After the window the replay is the normal player.
+**Open, unverified on a real video:** the VdoCipher v2 docs do not confirm that a parent page can set `currentTime`,
+`muted` or `playbackRate` on the iframe, nor how tall the player's own bar is (ours is `h-14`). Test with `?live=1` on a
+real upload before the ad goes out. It is a deterrent, not a lock: a viewer can still reload, use another browser
+tab or screen-record. The LIVE wording stays honest by promising no chat or questions.
+
+## 2026-11-23: a finished video upload saves its lesson by itself
+
+- Sayed lost two uploads of lesson 8 (VdoCipher ids 6226a836..., b035befe...): the first because Save was never pressed after "Uploaded", the second because he added lesson 9 mid-upload, which re-renders every lesson form (keyed by render time) and wiped the upload box.
+- `VdoUpload` now submits the form itself after filling the id, and if its form was replaced it finds the new one by the hidden record `id`. Copy changed from "press Save" to "saving now".
+- e2e: `vdo-upload.spec.ts` fakes VdoCipher, saves another lesson mid-upload, and checks the video lands on the right lesson (fails on the old code).
+- Open: lesson 8 still has no video in production; the uploaded file is in VdoCipher as `b035befefb364d75a90b62259d2314fb`.
+
+## 2026-11-23: teachers manage free live streams for their own courses
+
+- New `/teacher/premieres` tab with the same form and list as `/admin/premieres` (shared `admin/premieres/PremiereManager.tsx`), video upload included.
+- The actions take admins or the course's own instructor (`requireStaff` + `assertCourse`, read from the database); a teacher only sees and edits their own courses' streams.
+- e2e: `premiere.spec.ts` "a teacher creates a live stream..." (own course only in the dropdown, another teacher's stream hidden).
+
+## 2026-12-02: free premiere (pre-recorded session that starts for everyone at one time)
+
+- **What:** a marketing funnel. `/{locale}/premiere/<slug>` is public (cover, instructor, real unit and lesson counts, countdown,
+  "Join free" to `/signup?next=...`). The video is for signed-in users only and only once `startsAt` has passed.
+  Built on branch `premiere-free-session` in worktree `dhirwa-premiere-wt`, from origin/main. Not pushed.
+- **Security rule:** the VdoCipher token is created in one place, the `Player` in the page, and only when
+  `premiereStage` (`src/lib/premiere.ts`, tested) says "watch". Signed-out, before the start and cancelled never reach it.
+  Staff (admin, course instructor) preview any time. No video id is in the HTML before the start (e2e checks the HTML).
+- **Why not `LiveSession`:** that feature is a Zoom link behind a paid seat, teacher approval and guardian consent.
+  Loosening those gates for a free video would touch paid-seat code, so the premiere is its own two tables
+  (`Premiere`, `PremiereRsvp`; migration `20261202100000_premiere`, additive).
+- **Admin:** `/admin/premieres` creates a session (course, titles, start time in the course's zone, VdoCipher id or upload,
+  length in minutes, replay switch), toggles replay, cancels. The course page shows a card for the next session.
+- **Reminders:** "Remind me" stores a `PremiereRsvp`; the daily cron `live-day` (08:30 Dubai) sends an in-app notice and an
+  email (kind `LIVE_SOON`, honours unsubscribe) to those users when the session is within 24 hours.
+- **Measuring:** `premiere_viewed` and `premiere_joined` events carry `props.src` from `?src=` (for example `?src=ig-story`).
+- **Look (owner request 2026-11-23):** branded as a live stream: red pulsing LIVE badge (`LiveBadge`), "LIVE SOON" before the start, "Going live in" countdown, LIVE tag on the player and the share image. The owner asked for the "pre-recorded" line under the player to be removed (2026-11-23).
+- **Late joiners:** `VdoFrame` takes `startAt` and tries to seek to the live point. VdoCipher's v2 docs do not confirm that
+  `video.currentTime` can be set, so test it on a real video; if the player refuses, the viewer starts from 0.
+- **Open:** upload the recording, check `VDOCIPHER_API_SECRET` and `VDOCIPHER_WHITELIST_HREF=dhirwa.ae` in production, check the
+  VdoCipher plan's bandwidth, then push (owner approval). Ad pictures for the session are not built yet (use `marketing/ads-live`).
+  There is no sitemap entry and no add-to-calendar file.
+
+## 2026-11-21: pay button stuck after a refusal; Google accounts can set a password
+
+- **Pay button:** `PayForm` set `busy` before the request and cleared it only on a network error. A refused request
+  (guardian_required, coupon, profile_incomplete, gateway) showed the error but left the button on "redirecting" for
+  ever. Now `setBusy(false)` on a refusal; on success it still stays locked while the page leaves for Ziina. Seen in
+  the log as `client.checkout refused: HTTP 400 guardian_required` (two hits, one student). A student named Saleh
+  reported "keeps loading"; no order or log exists for his account, so his exact refusal is unknown.
+- **Set a password without an old one:** Google, Microsoft and phone accounts have a random password hash and the
+  change form asked for the current one (the WhatsApp-code alternative needs WhatsApp keys and a phone). The account
+  page now has "Email me a link to set a password" for students and parents (`sendPasswordLink`, which reuses
+  `requestReset`: same mail, limits and 30-minute single-use link). The reset page signs the student out; they sign in
+  with email and the new password. Arabic copy by the agent, to be read by the owner.
+
+## 2026-11-21: minimal sign-up after Google (grade and birth date first, phone at checkout)
+
+- **Owner ask:** sign-up should be minimalist: after Google, pick the grade and go to the courses.
+- **Flow now:** terms line under the Google and Microsoft buttons (no tick box). After sign-in the profile page asks only
+  for country and grade plus birth date (guardian boxes only under 13), then goes to `next` or `/courses`. The phone is
+  asked only when checkout sends the student to `complete-profile?phone=1`; `/api/checkout` still refuses an unfinished
+  student with `profile_incomplete`.
+- **Rules (`src/lib/profile.ts`):** `missingProfile` (grade, dob, phone), `needsGrade` (dashboard guard: grade only),
+  `profileIncomplete` (cannot buy: grade, dob and phone). `completeProfileSchema(need)` requires only what is missing;
+  `termsAcceptedAt` is set when the form is finished if it is still empty.
+- **Existing students:** 25 had a grade and no birth date (legacy and manual grade fixes); they are not forced through
+  the form at sign-in. The dashboard birth-date prompt and the checkout gate catch them.
+- **Landing:** after the form the student goes to `next`, else to their own country and level (`gradeCoursesUrl`, e.g.
+  `/courses/c/ae/12`), not the `/courses` country picker. `/courses` now sends a signed-in student with a grade to that page too; `/courses?all=1` (linked from the
+  country, level and subject pages and the search clear link) is the way to every country.
+- **Open:** terms acceptance is stamped at form completion, not at the sign-in click. The Arabic copy for the new line and
+  hints was written by the agent; the owner should read it. Not tried with a real Google sign-up.
+
+## 2026-11-21: Google sign-ups could not finish the profile form (cause and fix)
+
+- **Cause:** the finish-profile form always posted the optional guardian boxes, empty when left alone. `guardianName`
+  was `z.string().min(2).optional()`, which accepts "absent" but not `""`, so every student over 13 who skipped it was
+  refused, and the action reported that as the grade error ("Choose your country, then your grade"). Nothing was logged.
+  Evidence: of Google sign-ups since 2026-11-19 19:18 (Gulf time) 0 of 6 finished; 11-16 only 3 of 11 did.
+- **Fix:** a blank guardian name reads as absent in all three schemas (`blankToUndefined`); guardian errors map to the
+  guardian message; a refused form now logs a WARN `profile.complete` with the reason; the guardian boxes show only when
+  the birth date says under 13 (`BirthAndGuardian.tsx`, same rule as the sign-up form). Test sends the blank boxes.
+- **Law (secondary sources, a lawyer should confirm):** UAE Decree-Law 26/2025 requires documented parental consent
+  under 13; for 13 to 17 it asks for reasonable age checks. `docs/compliance/ropa.md` still says "under 18" for guardian
+  consent; align it with 13.
+- **Open:** Saudi Arabia, Egypt, Kuwait, Qatar and Bahrain are inactive, so the forms offer only the UAE and Oman.
+  The 7 stuck Google accounts (phone, grade or birth date missing) finish at their next dashboard or checkout visit.
+
+## 2026-11-21: lesson videos froze or restarted near minute 58 (cause and fix)
+
+- **Cause:** at 90% watched the player calls `completeFromPlayer`, which ran `revalidatePath` on the lesson page. Any
+  revalidation in a server action re-renders the open page, so a new VdoCipher token was issued, the play limits were
+  judged again (a second `PlayEvent`, since it is past the 5-minute replay window) and the iframe `src` changed, which
+  reloaded the video. Evidence: many second plays of the same learner and lesson 50 to 66 minutes after the first,
+  mostly "Video 1, Questions 1–8". The video has no stored duration, so the ~64-minute length is inferred.
+- **Fix:** `markDone(..., refresh = false)` for the player (no revalidation; the dashboard is `force-dynamic`), and
+  `VdoFrame` keeps its first `src` for its whole life, so no other action on the page can reload the video.
+- **Open:** no course has `maxPlays` today. With a cap, the old behaviour would also have replaced the player with the
+  "plays used" notice at 90%. Other actions on the lesson page (confidence, questions) still re-render the server side and
+  can log an extra play; the player itself no longer reloads. Ask one student to watch past minute 58 to confirm.
+
+## 2026-11-20: Google sign-ups with no country or grade (cause and fix)
+
+**What was seen.** 5 of the 33 Google sign-ups since 15 Nov have no grade (a student's country comes from the grade), phone or birth date. They are the 5 newest students (19 and 20 Nov).
+
+**Cause.** A first Google sign-in creates the STUDENT row at once (`src/auth.ts`); grade, phone, birth date and guardian come afterwards from `/complete-profile`. Only `/dashboard` sent an unfinished student there.
+- Google was sent to the `next` page (a course, the cart) instead, so the profile step was skipped.
+- One of the 5 then enrolled in a free course through checkout and opened a lesson without ever finishing the profile.
+- A missing birth date reads as an adult (`isMinor`), so that account also skipped the guardian check.
+
+**Fix.**
+- `src/lib/profile.ts`: `profileIncomplete` and `completeProfileUrl`.
+- `SocialButtons`: with a `next` page, Google goes to `/complete-profile?next=…`; `complete-profile` keeps `next` through errors and goes on there afterwards.
+- Checkout page and `/api/checkout` refuse an unfinished student (`profile_incomplete`; texts in `checkout.errors`).
+
+**Open.**
+- The 5 existing accounts stay as they are until they next open the dashboard or checkout, which now sends them to finish. They were not edited.
+- A student who browses without buying still has no grade; this is not forced anywhere except the dashboard.
+
+## 2026-11-20: site errors cleared (view transitions removed, WebGL guard, stale-chunk reload, log noise)
+
+I read the site log (`SiteLog`) for the last 7 days: 93 errors.
+- **Page-transition errors were most of them.** These were "Transition was aborted …", "View transition update callback timed out" and "Document hidden".
+  - `next-view-transitions` froze the old page until the new route mounted. On slow lesson pages that hit the browser's 4 s cap, and every aborted transition was an unhandled rejection.
+  - Fix: the package is removed. `src/i18n/link.tsx` is a plain `next/link`, `LocaleSwitch` uses `next/navigation`'s router, and the `<ViewTransitions>` wrapper and the `::view-transition` CSS are gone.
+- **"Error creating WebGL context".** The student-home trail (`Ride.tsx`) now catches a WebGL failure and hides the empty canvas. The subject buttons still work.
+- **ChunkLoadError after a deploy.** `reloadOnStaleChunk` (`src/lib/client-log.ts`) reloads the tab once, guarded by sessionStorage, from both error boundaries.
+- **Errors that were not ours.** These came from wallet extensions (`window.ethereum`), Firefox iOS (`__firefox__`), Android in-app browsers ("Java object is gone") and scripts from other origins. `isForeignError` now keeps them out of the log; there is a test.
+- **Not code, still open:**
+  - VdoCipher trial limit (4 videos): an owner plan decision.
+  - `CRON_SECRET` for the coworker cron (owner env; last seen 2026-11-16).
+  - One Gemini 503 (transient).
+  - auth "pkce cookie missing" / AccessDenied: user-side sign-in aborts.
+- **Local dev writes to the production log.** The 2026-11-18 23:18 to 23:20 `server.error` rows (Blob credentials, `referralPopupEnabled` missing) came from a local dev server on the live DB, not from production. Both routes answer 200 live.
+- **Unexplained.** "Cannot read properties of null (reading 'parentNode')" on the course page (5 times, no filename) is not in our code; most likely an in-app browser or translator script. It is left as is.
+
+## 2026-11-19: invite-a-friend ad (home popup, email, picture) with an admin switch
+
+Why: the referral link only lived on the account page, so few people saw it. Not committed, not pushed.
+- **Popup:** `src/components/home/ReferralPopup.tsx`, mounted on the home page. A native `<dialog>` (small centred card,
+  `backdrop:bg-black/15`, so the page stays visible). Opens once per visit (`sessionStorage["dh-referral-ad"]`) after the intro:
+  there is no end event, so it watches `data-intro` on `<html>` (`public/intro-guard.js`). `?referral=1` forces it for previews.
+  It asks `GET /api/referral-ad` (no-store), so the home page stays cached. Signed-in student or parent: their own link, copy,
+  share (`navigator.share`, else WhatsApp). Visitor: a sign-up button. Teacher and admin: nothing.
+- **Switch:** `PlatformSetting.referralPopupEnabled` (migration `20261130130000_referral_popup_switch`, default OFF, so deploying
+  changes nothing until the owner ticks it on Admin > Settings). It also needs the referral reward above 0. Action
+  `saveReferralPopup`, kept apart from `FinanceConfig`.
+- **Email:** `src/lib/referral-ad-email.ts` (direction on body and wrapper div, inline styles, one sign-up button, no personal
+  link). Admin > Settings has "Email me a test copy" (Arabic and English, to the admin only) and "Copy HTML" buttons.
+- **Picture:** `marketing/referral/render.mjs` (untracked, run from the worktree) writes feed 1080x1350 and story 1080x1920 PNGs
+  in Arabic and English. `next/og` was not used: the site's OG route has no Arabic font.
+- **One source of words:** `messages/*.json` `referralAd` (also listed in `src/i18n/client-messages.ts`). The ad promises only
+  what exists: the sender gets the reward, once, on one course, not combined, after the friend's first payment; the friend gets nothing.
+- **Checked:** tsc, eslint, 684 tests, `next build`; popup in a browser in `ar` and `en` (opens after a simulated intro, once per
+  visit, scrim and close work, no sideways scroll). Not checked: the API against a database (the live DB has no new column
+  until the build applies the migration, so the browser run stubbed the API answer), Gmail and Outlook rendering, the real test email.
+- **Open:** owner turns the switch on after the deploy and presses the test-copy button.
+
+## 2026-11-19: who bears a discount code (platform, shared, or teacher)
+
+- **Rule (owner):** every discount that existed before this is shared by teacher and platform, and stays so. A code now says who bears it: `PLATFORM` (platform only), `STANDARD` (teacher and platform, shared at the platform-share rate, the old default) or `TEACHER` (teacher only). A code a teacher generates is `TEACHER`; older teacher codes stay shared, and editing a teacher code never changes its funding.
+- **Money:** `splitLine` takes a `teacherDiscount`: the platform share is taken from the price before it, so the teacher bears all of it (capped at the teacher's share, so pay never goes below zero). `OrderItem.teacherDiscount` stores the part of the line's discount that is the teacher's alone; `payments.ts` adds it back before splitting. Bundles and package sale prices are unchanged (shared).
+- **Where:** `applyFundedCoupon` (`pricing-engine.ts`) is now the one place both the checkout page and `/api/checkout` apply a code; a teacher code is capped at `10000 - platformShareBp`; a course-limited platform code discounts only that course. Migration `20261130120000_coupon_teacher_funding` (enum value and column, additive). Admin: coupon form has the funding select and an optional course; platform-only needs a percent, teacher-only needs a course.
+- **Open:** admin referral reward coupons stay platform-funded. Not pushed; the migration runs with the build after the owner approves.
+
+## 2026-11-19: students moved to the UAE, country required at sign-up, invite email direction
+
+- **Why:** students skipped the country or picked a grade under the wrong one (the grade list was one long select grouped by country). A student's country is the country of their grade; there is no separate field.
+- **Migration** `20261130110000_students_to_uae`: every STUDENT with a grade in another country gets the UAE MOE general grade of the same level. No grade, or no active UAE grade at that level, means untouched. Runs with the production build after the owner approves the push; not run locally.
+- **Sign-up, WhatsApp sign-up and Google "complete profile"** now use `src/components/CountryGrade.tsx`: country first (no default), then only that country's grades. The three server actions check the pair with `gradeInCountry` (`src/lib/catalog.ts`); the schemas require `countryId` for a student. The grade picker in the account page is unchanged.
+- **Invite email (`course-email.ts`) and `emailLayout` (`mail.ts`):** direction was only on `<html>`, which Gmail and Outlook drop, so Arabic mail opened left to right. `dir`, `direction` and `text-align` are now on `<body>` and the wrapper div, and the gaps beside the lesson action and teacher photo follow the direction.
+- **Students with no grade** get UAE grade 12 in the same migration (owner decision; "13" was a typo).
+
+## 2026-11-17: invite unregistered students to a course (web notice and email)
+
+- `/admin/subscribers` has a panel: pick a published course, see how many students have never registered for it (no entitlement at all; a lapsed buyer is not counted) and how many can get email, edit the four short texts, tick the confirmation and send. Each send does at most 150 students: an in-app notice (kind `NEW_COURSE`, so it is optional mail with an unsubscribe link), then the email, one at a time with a 0.6 s pause. Press Send again until "still to reach" is 0; a student gets one notice per course (`dedupeKey invite:<courseId>:<userId>`) and a mailed notice is never mailed again. Failed emails are retried on the next press.
+- Code: `src/lib/course-invite.ts`, `src/app/[locale]/admin/subscribers/invite-actions.ts`, panel in `subscribers/page.tsx` (`maxDuration` 300). Strings in `messages/{ar,en}.json` under `office`.
+- Not yet run against live data or the real mail provider. Check on production with a small course first; the 300 s limit on a server action is unverified until it runs on Vercel.
+- Follow-up the same day: the owner's first press showed 0 emails with no way to tell why. The panel now has "Email me a test copy" (the exact invite to the signed-in admin's address only, nothing stored), a status line (notified in the app, emailed, waiting for email) and the result line also shows the in-app notices created. Students without an address, or who opted out of optional mail, still get only the in-app notice.
+- WhatsApp: the panel has an optional tick "Also send on WhatsApp" (off by default, shown only when `WHATSAPP_INVITE_TEMPLATE` is set to an approved Marketing template; setup in `docs/whatsapp-otp.md`). It goes through the existing Meta connection (`sendWhatsAppInvite` in `src/lib/whatsapp.ts`), only to WhatsApp-verified numbers in international form, never under 13 or opted out, 150 per press, stops after 3 refusals in a row and shows Meta's error code. Sends are recorded in the new `Notification.whatsappAt` (additive migration `20261129100000_notification_whatsapp`). The test button also sends the WhatsApp copy to the admin's own number. Not yet run against Meta: the template does not exist until the owner creates and gets it approved.
+
+## 2026-11-16: the second-country play block is off by default
+
+- A student left a VPN on and the lesson player refused them ("opened from a different country"). The rule in `src/lib/play-limits.ts` (a play from a second country within 6 hours of another play on the same account) is now a per-course option, `Course.blockCountryChange`, default off for every course. Nothing is stored per student, so everyone who was refused can watch again as soon as this ships. The owner switches it on per course with a checkbox on `/admin/courses/[id]` (admin only; a teacher saving the form does not change it). Migration `20261128120000_course_country_check` is additive.
+- Unchanged: "one person at a time" (parent and child), the IP cap `maxIps` (default 4 distinct IPs per day, which a VPN can also trip; clear or raise it on the course) and the device cap.
+
+## 2026-11-16: full logging and Sentinel, the log coworker
+
+- **Logging.** The site log now records what used to go to `console.*` or nowhere: payment failures (`payment.gateway`, `payment.orphan`, `payment.mismatch`, `payment.webhook`, post-commit steps), mail (`mail.send`), WhatsApp (`whatsapp.send`), video playback (`video.playback`), auth refusals (`auth.refused`), Gemini (`ai.error`), uploads and PDFs, database and schema health, rate-limit and OTP limits, Turnstile fail-open, support-ticket saves, cron heartbeats (`cron.<name>`), and browser errors (`client.*`, through the now public but rate-limited `/api/log` and the new `ErrorReporter`). Helpers: `src/lib/log-error.ts`, `src/lib/cron-log.ts`, `src/lib/client-log.ts`; `logEvent` gained a `sample` window to drop repeats. Every source is described in `docs/log-sources.md`.
+- **Known problems.** `src/lib/log-catalog.ts` explains each known failure in both languages and says who acts (owner, coworker or nobody); `/admin/logs` shows it beside each line and lists the catalog.
+- **Retention.** `/api/cron/retention` now prunes SiteLog too; an additive migration adds `SiteLog(level, createdAt)`.
+- **Sentinel.** `src/lib/coworker/*`, `GET /api/cron/coworker`, `.github/workflows/coworker.yml`, tables `CoworkerCase` and `CoworkerControl`, a panel on `/admin/ai`. Contract and limits: `docs/coworker.md`. It ships in shadow mode (auto-merge off). `AGENTS.md` records the owner's one exception to the no-push rule.
+- **Open (owner):** create the GitHub token and save it as `GITHUB_COWORKER_TOKEN` in Vercel; add the repository secrets `APP_URL` and `CRON_SECRET`; read its first pull requests, then turn auto-merge on at `/admin/ai`. Check whether `main` has branch protection that blocks the token. Not yet seen live: an end-to-end run against the real GitHub API (the engine is tested against a fake client only).
 
 ## 2026-11-10: open-items sweep (CI, Sentry, VdoCipher lock, least-privilege migrations, e2e)
 
@@ -1477,3 +1744,17 @@ lessons (or 30% once the plan ended), unsubscribed courses grey with a colour re
 - Site captures: `bs/capture.mjs` (Playwright, 540 px at 2x). It closes the referral popup, hides the price lines, and cuts the cover above its bottom bar, which carries his personal WhatsApp number. On the live site that number is still on the cover.
 - v2 (same day, owner: "all linguistic speech has wrong stuff"): the script is now correct simple Arabic instead of mixed dialect (يا طلاب، اقترب، لا تقلق، ستُّ سنوات، كاملًا، ثلاثةُ فيديوهات، ومعها، اخترِ، ابدأ), vowelled where the voice misreads; v1's tagline was heard as «نحو الدراسة». On-screen words match. New `marketing/reels/stt.py` (ElevenLabs speech-to-text) checks what is actually said: the v2 voice and the final mixed audio both transcribe word for word as written. Final file 33.4 s, -14.0 LUFS, HyperFrames check 0 errors.
 - Open: publishing (destination and caption awaiting the owner's yes). The course description on the site, written by the teacher, has spelling slips (الاحياء، علي، الي) that show small in the course-page shots.
+## 2026-11-18: referral v2 (sender 5%, one course, no stacking) and the course invite email as a copy of the course page
+
+- **Referral rules.** Only the sender is rewarded. When an invited friend's first order is paid, the sender gets one reward: `referralRewardPercentOff` (5) off ONE course, once, with no expiry. The friend's welcome discount is retired (`referralWelcomePercentOff` stays in the table, always 0, and its admin field is gone). Migration `20261130100000_referral_reward_five_percent` (additive) sets the reward to 5 and the welcome to 0 on the live settings row, so the program turns on when this deploys; an admin can set it to 0 to pause.
+- **How the reward appears.** It is never typed. `src/lib/referral-reward.ts` finds the buyer's unused reward and, at checkout (page and API both call it, so the amount agrees), applies it to the course with the most to pay, only when nothing else discounts the order: no bundle, no coupon, no temporary package price. If another discount is on the order the reward is kept and the page says so. It is platform-funded like the old reward (`applyPlatformDiscount`, now with an optional one-course scope), so teacher pay is unchanged. The order stores the reward coupon id, so a paid order uses it up.
+- **How a friend is credited.** Link `/{locale}/r/{code}` sets a 30-day cookie `dh_ref` and opens the catalogue; typing the code at checkout also works and now takes nothing off. The checkout API credits the sender only if the friend is not the sender's family, has no earlier paid order and no earlier referral.
+- **Account page.** Shows the invitation link and code, a "reward ready" line when one is waiting, and the number of friends who enrolled (hidden at 0).
+- **Course invite email.** `src/lib/course-email.ts` renders the course page as email HTML for a visitor who holds nothing: cover, grade, title, headline, description, Subscribe and free-lesson buttons, from-price, units and lessons (free lessons link in, others have a Rent button), teacher, live seats, plans with prices, per-lecture price, saving and Subscribe links to checkout. No site header or footer banner; the unsubscribe link stays at the bottom because optional mail must carry it. The admin's body text is a short note above it; the title is the subject. A long course lists the first 60 lessons and links to the rest. The in-app notice and the WhatsApp message are unchanged.
+- **Checks.** `tsc`, `npm test` (663 passing, new tests for the reward rule, the one-course discount, the referral link rules and the email), eslint on the changed files. The checkout flow was not run against a database, and no real email was sent.
+- **Open.** Owner approval to push and deploy (the migration turns the program on). A real test email to check the look in Gmail and Apple Mail.
+
+## 2026-11-22: Ziina status on the admin order, and teacher invitations by email (local, unpushed)
+- Admin order page shows Ziina's live status and last error for an unpaid Ziina order (`fetchIntent`); pushed as 902f9f3.
+- **Invite teachers by email** (admin, `/admin/teachers`, panel "Invite teachers by email"): up to 20 addresses per send, one email per address ever (`TeacherOutreach`, additive migration `20261201100000_teacher_outreach`), sent from the Dhirwa domain through Resend with Reply-To set to the admin's own address (there is no shared mailbox). Email copy in `src/lib/teacher-invite-email.ts` (ar and en, teacher share read from the finance settings, example price labelled illustrative); a test copy goes to the admin only. "Mark as asked to stop" keeps the address on file; nothing is mailed twice. Tests: `teacher-outreach.test.ts`.
+- Open: the Arabic copy needs the owner's read; replies to the invitation are handled by hand (no automatic unsubscribe link for non-users); the migration applies with the production build.

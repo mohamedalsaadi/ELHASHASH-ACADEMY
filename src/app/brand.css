@@ -53,6 +53,12 @@ html[data-intro="skip"] .as-hero-copy > * { animation: as-rise var(--dur-base) v
 
 @keyframes as-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 
+/* The invite-a-friend popup (components/home/ReferralPopup.tsx): a short fade and rise. Durations are 0 for reduced motion. */
+.as-pop[open] { animation: as-pop var(--dur-base) var(--ease-out); }
+.as-pop[open]::backdrop { animation: as-pop-fade var(--dur-base) var(--ease-out); }
+@keyframes as-pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes as-pop-fade { from { opacity: 0; } to { opacity: 1; } }
+
 /* Route loader: a hairline draws across the top while a page really loads. */
 .as-loader { position: fixed; inset-inline: 0; top: 0; z-index: 40; height: 2px; overflow: hidden; }
 .as-loader::after {
@@ -104,3 +110,8 @@ html[data-intro="skip"] .as-hero-copy > * { animation: as-rise var(--dur-base) v
   .roller-item { scroll-snap-align: start; }
   .roller-item[aria-hidden="true"] { display: none; }
 }
+
+/* The pulsing dot of a LIVE badge. */
+@keyframes as-live-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 60%, transparent); } 70%, 100% { box-shadow: 0 0 0 0.5rem transparent; } }
+.live-dot { animation: as-live-pulse 1.6s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }

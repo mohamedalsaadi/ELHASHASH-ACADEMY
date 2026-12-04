@@ -1,7 +1,7 @@
+import { logError } from "@/lib/log-error";
 import { pick } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { notFound, redirect } from "next/navigation";
-import { requireProfile } from "@/lib/profile-gate";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cookies, headers } from "next/headers";
@@ -10,7 +10,7 @@ import { Notice, oneDevice, secondaryButton } from "@/components/OneDevice";
 import { LessonRow } from "@/components/learning/LessonRow";
 import { Link } from "@/i18n/navigation";
 import { logEventLater } from "@/lib/analytics";
-import { canAsk, grantsFor, isCourseStaff, learnerFor, lessonScope } from "@/lib/catalog";
+import { canAsk, courseVisibleTo, grantsFor, isCourseStaff, learnerFor, lessonScope } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { DEVICE_COOKIE } from "@/lib/device";
 import { courseZone, formatDate } from "@/lib/format";
@@ -33,7 +33,7 @@ import { completeFromPlayer, markLessonComplete, setConfidence } from "./actions
 export const dynamic = "force-dynamic";
 
 /** DRM player: signed-in only, one device per account, watermark with name · phone · IP. */
-type Limits = { lessonId: string; learnerId: string; maxPlays: number | null; maxIps: number | null; maxDevices: number | null };
+type Limits = { lessonId: string; learnerId: string; maxPlays: number | null; maxIps: number | null; maxDevices: number | null; blockCountryChange: boolean };
 
 type Onward = { href: string; label: string; doneLabel: string } | null;
 
@@ -76,7 +76,7 @@ async function SecurePlayer({ videoId, title, path, limits, onward }: { videoId:
           }),
     ]);
     const events = recent.map((e) => ({ ...e, at: e.at.getTime() }));
-    const verdict = judgePlay({ now, viewerId: userId, lessonId: limits.lessonId, ip, country, events, lessonPlays, maxPlays: limits.maxPlays, maxIps: limits.maxIps, deviceId, knownDevices: devices.map((d) => d.deviceId!), maxDevices: limits.maxDevices });
+    const verdict = judgePlay({ now, viewerId: userId, lessonId: limits.lessonId, ip, country, events, lessonPlays, maxPlays: limits.maxPlays, maxIps: limits.maxIps, deviceId, knownDevices: devices.map((d) => d.deviceId!), maxDevices: limits.maxDevices, blockCountryChange: limits.blockCountryChange });
     if (verdict === "plays") return <Notice>{t("playsUsed", { count: limits.maxPlays ?? 0 })}</Notice>;
     if (verdict !== "ok") return <Notice>{t(verdict)}</Notice>;
     // A refresh is the same play: only a play that is not a repeat is stored.
@@ -90,6 +90,7 @@ async function SecurePlayer({ videoId, title, path, limits, onward }: { videoId:
     src = playerUrl(await getPlayback(videoId, [user.name, user.phone, ip].filter(Boolean).join(" · ")));
   } catch (e) {
     console.error(e);
+    await logError("video.playback", e, { message: "playback token failed", path, userId, meta: { lessonId: limits?.lessonId ?? null } });
     return <Notice>{t("unavailable")}</Notice>;
   }
   // A student finishing the video completes the lesson; staff previews do not touch progress.
@@ -109,9 +110,8 @@ export default async function LessonPage({ params }: { params: Promise<{ locale:
   const ar = locale === "ar";
   const now = new Date();
   const early = await auth();
-  if (early?.user) await requireProfile(early.user.id, locale);
   // The owner and the course's teacher can open a draft course's lessons; everyone else only published ones.
-  const visible = early?.user?.role === "ADMIN" ? {} : early?.user ? { OR: [{ published: true }, { instructorId: early.user.id }] } : { published: true };
+  const visible = courseVisibleTo(early?.user);
 
   const [lesson, outline] = await Promise.all([
     db.lesson.findFirst({
@@ -265,7 +265,7 @@ export default async function LessonPage({ params }: { params: Promise<{ locale:
             ) : lesson.pdfPages.length > 0 ? (
               <PdfPages lessonId={lesson.id} count={lesson.pdfPages.length} mark={pdfMark} title={title} />
             ) : (
-              <Notice>{tp("pdfUnavailable")}</Notice>
+              <Notice>{tp(staff ? "pdfNotSaved" : "pdfUnavailable")}</Notice>
             )
           ) : video?.provider === "YOUTUBE" ? (
             <iframe
@@ -279,7 +279,7 @@ export default async function LessonPage({ params }: { params: Promise<{ locale:
               videoId={video.externalId}
               title={title}
               path={`/${locale}/courses/${slug}/lessons/${lesson.id}`}
-              limits={staff || !learnerId ? null : { lessonId: lesson.id, learnerId, maxPlays: course.maxPlays, maxIps: course.maxIps, maxDevices: course.maxDevices }}
+              limits={staff || !learnerId ? null : { lessonId: lesson.id, learnerId, maxPlays: course.maxPlays, maxIps: course.maxIps, maxDevices: course.maxDevices, blockCountryChange: course.blockCountryChange }}
               onward={onward ? { href: lessonHref(onward.lesson.id), label: tp("nextAfterComplete"), doneLabel: tp("completed") } : { href: "", label: "", doneLabel: tp("completed") }}
             />
           ) : (

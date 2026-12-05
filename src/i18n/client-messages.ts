@@ -14,6 +14,7 @@ export const PUBLIC_CLIENT_NAMESPACES = [
   "verify",
   "reset",
   "questions",
+  "report",
   "assistant",
   "pwa",
   "parent",

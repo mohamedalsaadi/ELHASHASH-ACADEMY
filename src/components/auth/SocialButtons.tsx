@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { signIn } from "@/auth";
 import { Link } from "@/i18n/navigation";
+import { appPlatform } from "@/lib/app-platform";
 import { completeProfileUrl } from "@/lib/profile";
 import { safeNext } from "@/lib/safe-redirect";
 
@@ -10,8 +11,12 @@ const PROVIDERS = [
   { id: "microsoft-entra-id", label: "microsoft", on: () => Boolean(process.env.AUTH_MICROSOFT_ENTRA_ID_ID && process.env.AUTH_MICROSOFT_ENTRA_ID_SECRET) },
 ] as const;
 
-/** "Continue with Google / Microsoft" above a form, with the "or" rule. Renders nothing while no provider is configured. */
+/**
+ * "Continue with Google / Microsoft" above a form, with the "or" rule. Renders nothing while no provider is configured,
+ * and nothing in the store apps: Google refuses OAuth inside a WebView, and App Store 4.8 would then ask for Sign in with Apple.
+ */
 export async function SocialButtons({ locale, next }: { locale: string; next?: string }) {
+  if (await appPlatform()) return null;
   const shown = PROVIDERS.filter((p) => p.on());
   if (shown.length === 0) return null;
   const t = await getTranslations("signin");
@@ -19,7 +24,7 @@ export async function SocialButtons({ locale, next }: { locale: string; next?: s
   async function go(form: FormData) {
     "use server";
     const provider = PROVIDERS.find((p) => p.id === form.get("provider"));
-    if (!provider?.on()) return;
+    if (!provider?.on() || (await appPlatform())) return;
     // A new account picks its grade and gives a birth date (a guardian under 13) before anything else; the phone waits
     // for checkout. With no page to return to the dashboard asks; with one (a course, the cart) the profile page does.
     const next = safeNext(String(form.get("next") ?? ""), "");

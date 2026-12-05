@@ -6,6 +6,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/brand/Mark";
 import { SubjectIcon } from "@/components/brand/SubjectIcon";
 import { Link } from "@/i18n/navigation";
+import { AppBuy } from "@/components/AppBuy";
+import { appOffers } from "@/lib/app-offer";
+import { appPlatform } from "@/lib/app-platform";
 import { cardInclude } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/format";
@@ -62,6 +65,8 @@ export default async function GradePage({ params }: { params: Promise<{ locale: 
   // The owner's subject list first, then any active subject that has a course but isn't on the list yet.
   const listed = grade.subjects.map((s) => s.subject);
   const extra = grade.courses.flatMap((c) => (c.subject && c.subject.active && !listed.some((s) => s.id === c.subject!.id) ? [c.subject] : []));
+  // In a store app the price spot is AppBuy.
+  const inApp = Boolean(await appPlatform());
   const tiles = [...listed, ...extra.filter((s, i) => extra.findIndex((x) => x.id === s.id) === i)].map((subject) => {
     const courses = grade.courses.filter((c) => c.subjectId === subject.id);
     // Every teacher's course of this subject lives on the subject page; the tile shows how many and the lowest price.
@@ -118,7 +123,9 @@ export default async function GradePage({ params }: { params: Promise<{ locale: 
                   {label}
                   <span className="mt-auto flex items-baseline justify-between gap-2 border-t border-hairline pt-2 text-small">
                     <span className="text-pen">{t("available", { count })}</span>
-                    {from && (
+                    {from && inApp ? (
+                      <AppBuy variant="price" offers={appOffers([from], now)} />
+                    ) : from && (
                       <span className="grid justify-items-end gap-0.5">
                         <span className="num font-bold">{formatMoney(effectivePrice(from, now), from.currency, locale)}</span>
                         {aed == null || !canCharge("AED") ? (

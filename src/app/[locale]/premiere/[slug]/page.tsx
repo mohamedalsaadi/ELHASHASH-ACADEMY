@@ -13,6 +13,7 @@ import { logEventLater } from "@/lib/analytics";
 import { isCourseStaff } from "@/lib/catalog";
 import { clientIp } from "@/lib/client-ip";
 import { pick } from "@/lib/content";
+import { appPlatform } from "@/lib/app-platform";
 import { db } from "@/lib/db";
 import { courseZone, formatWhen } from "@/lib/format";
 import { logError } from "@/lib/log-error";
@@ -117,7 +118,9 @@ export default async function PremierePage({
   ]);
   const reminded = userId && stage === "countdown" ? !!(await db.premiereRsvp.findUnique({ where: { userId_premiereId: { userId, premiereId: p.id } } })) : false;
   // The attendee's discount from this stream, shown with its clock while it can still be used.
-  const offerEnds = userId && started && !staff ? await attendOfferEnds(p.id, userId, now) : null;
+  // The store apps are learn-only: no discount offer.
+  const inApp = Boolean(await appPlatform());
+  const offerEnds = userId && started && !staff && !inApp ? await attendOfferEnds(p.id, userId, now) : null;
 
   // One event per viewer per day; `src` says which ad or message sent them (ig-story, wa, ...).
   void logEventLater({ name: "premiere_viewed", userId, courseId: course.id, props: { slug: p.slug, stage, src: (src ?? "").slice(0, 40) }, dedupeScope: p.id });
@@ -149,7 +152,7 @@ export default async function PremierePage({
             <span className="num">{when}</span>
           </div>
           {joinedBefore && <p className="num text-small font-semibold">{t("joinedBefore", { count: joinedBefore })}</p>}
-          {p.attendReward && !p.cancelledAt && (!started || liveWindow) && (
+          {p.attendReward && !inApp && !p.cancelledAt && (!started || liveWindow) && (
             <p className="num text-small font-semibold text-up">{t("attendReward", { pct: ATTEND_REWARD_PERCENT, hours: ATTEND_REWARD_HOURS })}</p>
           )}
         </div>

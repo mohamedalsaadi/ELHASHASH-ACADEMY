@@ -5,7 +5,7 @@ import { field, label } from "@/components/ui/form";
 import { useActionState, useState, useTransition } from "react";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { PasswordField } from "@/components/ui/PasswordField";
-import { changeOwnPassword, deleteAccount, generateParentCode, sendAccountCode, sendPasswordLink, updateProfile } from "./actions";
+import { changeOwnPassword, deleteAccount, generateParentCode, requestAccountDeletion, sendAccountCode, sendPasswordLink, updateProfile } from "./actions";
 
 const button =
   "btn btn-primary w-fit text-small";
@@ -191,6 +191,30 @@ export function DeleteAccountForm({ canCode = false }: { canCode?: boolean }) {
       >
         {t("dangerDelete")}
       </button>
+    </form>
+  );
+}
+
+/** A teacher's way out: a request an admin carries out, since courses and payouts must be settled first. */
+export function RequestDeletionForm() {
+  const t = useTranslations("account");
+  const [state, action, pending] = useActionState(requestAccountDeletion, null);
+  return (
+    <form id="delete-account" action={action} className="grid gap-3">
+      <p className="text-small text-ink-muted">{t("deletionRequestHint")}</p>
+      {state && (
+        <p role={state === "ok" ? "status" : "alert"} className={`text-small ${state === "ok" ? "text-up" : "text-down"}`}>
+          {t(`deletionRequest.${state}`)}
+        </p>
+      )}
+      {state !== "ok" && (
+        <button
+          disabled={pending}
+          className="inline-flex min-h-(--control-h) w-fit items-center rounded-full border border-down px-4 py-2 font-display text-small font-semibold text-down"
+        >
+          {t("deletionRequestButton")}
+        </button>
+      )}
     </form>
   );
 }

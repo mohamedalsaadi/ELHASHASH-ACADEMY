@@ -11,10 +11,11 @@ import { gradeGroups } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/format";
 import { appUrl } from "@/lib/mail";
+import { appPlatform } from "@/lib/app-platform";
 import { getOrCreateReferralCode } from "@/lib/referral";
 import { findReward } from "@/lib/referral-reward";
 import { whatsappEnabled } from "@/lib/whatsapp";
-import { DeleteAccountForm, ParentCodeForm, PasswordForm, ProfileForm } from "./AccountForms";
+import { DeleteAccountForm, ParentCodeForm, PasswordForm, ProfileForm, RequestDeletionForm } from "./AccountForms";
 import { sendVerification, setEmailOptOut, unlinkParent } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -54,7 +55,9 @@ export default async function AccountPage({
   // Phone and Google accounts have no password of their own; a WhatsApp code to their number proves who is asking.
   const canCode = (u.role === "STUDENT" || u.role === "PARENT") && Boolean(u.phone?.startsWith("+")) && whatsappEnabled();
   const ar = locale === "ar";
-  const receipts = await db.order.findMany({
+  // The store apps are learn-only: no receipts with amounts, no invite reward.
+  const inApp = Boolean(await appPlatform());
+  const receipts = inApp ? [] : await db.order.findMany({
     where: {
       status: { in: ["PAID", "REFUNDED"] },
       OR: [{ userId: u.id }, { beneficiaryId: u.id }],
@@ -72,7 +75,7 @@ export default async function AccountPage({
     },
   });
   const day = new Intl.DateTimeFormat(ar ? "ar-EG-u-nu-latn" : "en-GB", { dateStyle: "medium", timeZone: "Asia/Dubai" });
-  const referral = u.role === "STUDENT" || u.role === "PARENT" ? await getOrCreateReferralCode(u.id) : null;
+  const referral = !inApp && (u.role === "STUDENT" || u.role === "PARENT") ? await getOrCreateReferralCode(u.id) : null;
   const inviteLink = referral ? `${appUrl()}/${locale}/r/${referral.code}` : "";
   const shareText = referral
     ? ar
@@ -263,6 +266,13 @@ export default async function AccountPage({
         <section className={`${panel} border-down/40`}>
           <h2 className="font-display text-h3 font-semibold text-down">{t("dangerTitle")}</h2>
           <DeleteAccountForm canCode={canCode} />
+        </section>
+      )}
+
+      {u.role === "INSTRUCTOR" && (
+        <section className={`${panel} border-down/40`}>
+          <h2 className="font-display text-h3 font-semibold text-down">{t("dangerTitle")}</h2>
+          <RequestDeletionForm />
         </section>
       )}
 

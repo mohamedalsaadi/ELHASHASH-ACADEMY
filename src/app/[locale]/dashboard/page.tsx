@@ -7,6 +7,7 @@ import { auth } from "@/auth";
 import { EmptyState } from "@/components/brand/Mark";
 import { LiveRow } from "@/components/learning/LiveRow";
 import { Link } from "@/i18n/navigation";
+import { appPlatform } from "@/lib/app-platform";
 import { db } from "@/lib/db";
 import { courseZone, currencyZone, formatDate, formatMoney, formatWhen } from "@/lib/format";
 import { opensAssignment } from "@/lib/assignments";
@@ -241,7 +242,9 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
 
 
   // ---- next action: one primary on the page ------------------------------------------------
-  const pending = orders.find((o) => o.status === "PENDING");
+  // The store apps are learn-only: no pending payment, no receipts and no amounts.
+  const inApp = Boolean(await appPlatform());
+  const pending = inApp ? undefined : orders.find((o) => o.status === "PENDING");
   const hasAccess = liveCourses.length > 0 || rentals.length > 0 || seats.length > 0;
 
   const lastOpen =
@@ -312,7 +315,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
     },
   ].filter((s) => s.n > 0);
 
-  const paid = orders.filter((o) => o.status === "PAID" || o.status === "REFUNDED").slice(0, 3);
+  const paid = inApp ? [] : orders.filter((o) => o.status === "PAID" || o.status === "REFUNDED").slice(0, 3);
 
   return (
     <main className="mx-auto grid max-w-3xl gap-8 px-4 py-12">
@@ -477,7 +480,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
               return (
                 <li key={courseId}>
                   <Link
-                    href={active ? `/courses/${course.slug}${rateable ? "#rate" : ""}` : `/courses/${course.slug}#packages`}
+                    href={active ? `/courses/${course.slug}${rateable ? "#rate" : ""}` : `/courses/${course.slug}${inApp ? "" : "#packages"}`}
                     className="grid gap-2 card p-4 transition-colors duration-(--dur-fast) ease-(--ease-out) hover:bg-raised"
                   >
                     <span className="flex flex-wrap items-center justify-between gap-2">

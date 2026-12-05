@@ -17,13 +17,16 @@ import { isLimited, recordAttempt } from "@/lib/rate-limit";
 const DAY_MS = 86_400_000;
 
 /** A student's question under a lecture: monthly and semester subscribers only, 5 a day. */
-export async function askQuestion(_: unknown, form: FormData): Promise<"ok" | "masked" | "limited" | "invalid"> {
+export async function askQuestion(_: unknown, form: FormData): Promise<"ok" | "masked" | "limited" | "invalid" | "blocked"> {
   const session = await auth();
   if (!session?.user) notFound();
   const d = z.object({ lessonId: z.string(), body: z.string().trim().min(3).max(1500) }).safeParse(Object.fromEntries(form));
   if (!d.success) return "invalid";
   const lesson = await db.lesson.findUnique({ where: { id: d.data.lessonId }, include: { unit: { include: { course: { select: { instructorId: true, titleAr: true, titleEn: true } } } } } });
   if (!lesson || !(await canAsk(session.user.id, lesson.unit.courseId, lessonScope(lesson)))) notFound();
+  // A teacher can stop a student from asking them anything (App Store 1.2).
+  const teacherId = lesson.unit.course.instructorId;
+  if (await db.questionBlock.findUnique({ where: { teacherId_studentId: { teacherId, studentId: session.user.id } } })) return "blocked";
 
   const key = `ask:${session.user.id}`;
   if (await isLimited(key, 5, DAY_MS)) return "limited";

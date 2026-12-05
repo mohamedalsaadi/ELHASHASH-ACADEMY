@@ -1,11 +1,14 @@
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { StatusChip } from "@/components/ui/StatusChip";
 import type { Rating } from "@/lib/reviews";
 import { pick } from "@/lib/content";
 import { SubjectIcon } from "@/components/brand/SubjectIcon";
 import { Link } from "@/i18n/navigation";
 import type { cardInclude } from "@/lib/catalog";
+import { AppBuy } from "@/components/AppBuy";
+import { appOffers } from "@/lib/app-offer";
+import { appPlatform } from "@/lib/app-platform";
 import { formatMoney } from "@/lib/format";
 import { canCharge } from "@/lib/gateway";
 import { aedPriceOf, cheapestSku, discountPercent, effectivePrice } from "@/lib/pricing-engine";
@@ -18,13 +21,15 @@ export type CardCourse = Prisma.CourseGetPayload<{ include: ReturnType<typeof ca
  * `owned` is only passed on the student home: true marks a course the student has, false one they have not
  * (grey cover that lights up on hover or tap, dashed edge, a lock chip), so state shows by shape and word, not colour alone.
  * `rating` is a real average of published reviews, passed only when there are enough of them.
+ * In a store app the price spot is AppBuy, which shows nothing for now.
  */
-export function CourseCard({ course: c, locale, owned, rating }: { course: CardCourse; locale: string; owned?: boolean; rating?: Rating | null }) {
-  const t = useTranslations("catalog");
-  const tr = useTranslations("reviews");
+export async function CourseCard({ course: c, locale, owned, rating }: { course: CardCourse; locale: string; owned?: boolean; rating?: Rating | null }) {
+  const t = await getTranslations("catalog");
+  const tr = await getTranslations("reviews");
   const locked = owned === false;
   const ar = locale === "ar";
   const now = new Date();
+  const inApp = Boolean(await appPlatform());
   const from = cheapestSku(c.skus, now);
   // Only a sale the SKU really carries right now; never a made-up "was" price.
   const off = from ? discountPercent(from, now) : null;
@@ -69,7 +74,9 @@ export function CourseCard({ course: c, locale, owned, rating }: { course: CardC
           {rating && <span className="num text-ink-muted">{tr("ratingLine", { avg: String(rating.avg), count: String(rating.count) })}</span>}
         </span>
       </span>
-      {from && (
+      {from && inApp ? (
+        <AppBuy variant="price" offers={appOffers([from], now)} />
+      ) : from && (
         <span className="mx-5 mb-5 flex flex-wrap items-end justify-between gap-2 border-t border-hairline pt-3">
           <span className="grid gap-0.5">
             <span className="text-label text-ink-muted">

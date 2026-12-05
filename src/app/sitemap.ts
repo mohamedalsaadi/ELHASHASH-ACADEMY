@@ -34,7 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [];
 
   for (const locale of ["ar", "en"]) {
-    for (const path of ["", "/courses", "/teach", "/contact", "/faq", "/privacy", "/terms", "/refund", "/accessibility"]) {
+    for (const path of ["", "/courses", "/teach", "/contact", "/faq", "/privacy", "/terms", "/refund", "/accessibility", "/delete-account"]) {
       entries.push({
         url: `${siteUrl}/${locale}${path}`,
         changeFrequency: "weekly",

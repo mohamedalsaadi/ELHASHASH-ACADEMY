@@ -41,7 +41,8 @@
     "back": "Back",
     "lessonProgress": "Lesson progress: {done} of {total}",
     "search": "Search",
-    "searchNoMatch": "Nothing matches your search."
+    "searchNoMatch": "Nothing matches your search.",
+    "notInApp": "Subscriptions are not available in the app."
   },
   "contactForm": {
     "title": "Send us a message",
@@ -976,7 +977,8 @@
     "rights": "Dhirwa (ذروة), United Arab Emirates",
     "tagline": "Every lesson is a step toward the peak.",
     "sellerLicence": "Trade licence no. {no}",
-    "suggest": "Suggestion box"
+    "suggest": "Suggestion box",
+    "deleteAccount": "Delete your account"
   },
   "teacher": {
     "navCoupons": "Discount codes",
@@ -1275,8 +1277,12 @@
       "ok": "Sent. Your teacher will answer here.",
       "masked": "Sent. We hid the contact details; please use the official channels.",
       "limited": "You've asked 5 questions today. Try again tomorrow.",
-      "invalid": "Write your question (3 to 1500 characters)."
-    }
+      "invalid": "Write your question (3 to 1500 characters).",
+      "blocked": "You can't send questions to this teacher."
+    },
+    "block": "Stop this student asking you",
+    "unblock": "Let this student ask you again",
+    "blockedNote": "This student cannot ask you questions."
   },
   "referralAd": {
     "title": "Invite a friend, get {pct}% off",
@@ -1602,7 +1608,9 @@
         "general": "General",
         "billing": "Billing",
         "technical": "Technical",
-        "privacy": "Privacy"
+        "privacy": "Privacy",
+        "report": "Content report",
+        "deletion": "Account deletion request"
       },
       "status": {
         "OPEN": "Open",
@@ -1867,7 +1875,14 @@
     "emailTitle": "Email",
     "emailHint": "Receipts and account security emails always reach you. Reminders, answers and progress notes are optional.",
     "emailStop": "Turn off optional emails",
-    "emailResume": "Turn optional emails back on"
+    "emailResume": "Turn optional emails back on",
+    "deletionRequestHint": "A teacher account is not deleted at once: your courses and payouts are settled first. Send a request and we will delete the account within 30 days and tell you.",
+    "deletionRequestButton": "Request account deletion",
+    "deletionRequest": {
+      "ok": "Request sent. We will contact you before deleting.",
+      "limited": "You already sent a request today; it is being reviewed.",
+      "denied": "This request is for teachers only."
+    }
   },
   "forgot": {
     "title": "Forgot your password?",
@@ -2469,5 +2484,11 @@
     "needsAck": "Not acknowledged yet",
     "needsDetails": "No bank details saved",
     "paid": "Paid recently"
+  },
+  "report": {
+    "report": "Report",
+    "done": "Thanks, the Dhirwa team will review it.",
+    "limited": "You've sent many reports today. Try again tomorrow.",
+    "invalid": "The report could not be sent."
   }
 }

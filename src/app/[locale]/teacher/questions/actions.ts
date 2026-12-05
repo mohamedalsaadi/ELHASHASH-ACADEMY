@@ -7,6 +7,24 @@ import { db } from "@/lib/db";
 import { notifyAnswer } from "@/lib/notify";
 import { assertCourse, requireStaff } from "@/lib/staff";
 
+/**
+ * Blocks (or lets back) the student who asked this question from asking the course's teacher anything more.
+ * The block belongs to the course's teacher, also when an admin sets it.
+ */
+export async function setQuestionBlock(form: FormData) {
+  const me = await requireStaff();
+  const d = z.object({ id: z.string(), on: z.enum(["0", "1"]) }).parse(Object.fromEntries(form));
+  const q = await db.question.findUniqueOrThrow({
+    where: { id: d.id },
+    select: { userId: true, lesson: { select: { unit: { select: { courseId: true, course: { select: { instructorId: true } } } } } } },
+  });
+  await assertCourse(me, q.lesson.unit.courseId);
+  const key = { teacherId: q.lesson.unit.course.instructorId, studentId: q.userId };
+  if (d.on === "1") await db.questionBlock.upsert({ where: { teacherId_studentId: key }, create: key, update: {} });
+  else await db.questionBlock.deleteMany({ where: key });
+  revalidatePath("/[locale]/teacher/questions", "page");
+}
+
 /** A teacher answers (or corrects their answer to) a question on one of their own courses. */
 export async function answerQuestion(form: FormData) {
   const me = await requireStaff();

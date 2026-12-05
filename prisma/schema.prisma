@@ -150,6 +150,8 @@ model User {
   recorded            Lesson[]                @relation("LessonInstructor")
   questions           Question[]              @relation("Asker")
   answers             Question[]              @relation("Answerer")
+  blocksMade          QuestionBlock[]         @relation("BlocksMade")
+  blocksReceived      QuestionBlock[]         @relation("BlocksReceived")
   tokens              Token[]
   notifications       Notification[]
   parentCode          ParentCode?
@@ -1011,6 +1013,21 @@ model Question {
 
   @@index([lessonId])
   @@index([userId])
+}
+
+/// A teacher stopped a student from asking them questions (App Store 1.2). Asking is refused while the row exists;
+/// deleting it lifts the block.
+model QuestionBlock {
+  id        String   @id @default(cuid())
+  teacherId String
+  studentId String
+  createdAt DateTime @default(now())
+
+  teacher User @relation("BlocksMade", fields: [teacherId], references: [id], onDelete: Cascade)
+  student User @relation("BlocksReceived", fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([teacherId, studentId])
+  @@index([studentId])
 }
 
 // ---- Homework, submissions, grades and special requests --------------------

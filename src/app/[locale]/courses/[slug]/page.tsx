@@ -15,6 +15,9 @@ import { Link } from "@/i18n/navigation";
 import { courseVisibleTo, grantsFor, isCourseStaff, onSale } from "@/lib/catalog";
 import { pick } from "@/lib/content";
 import { db } from "@/lib/db";
+import { AppBuy } from "@/components/AppBuy";
+import { appOffers } from "@/lib/app-offer";
+import { appPlatform } from "@/lib/app-platform";
 import { courseZone, formatDate, formatMoney, formatWhen, minorPerUnit } from "@/lib/format";
 import { canCharge } from "@/lib/gateway";
 import { formatRate } from "@/lib/fx";
@@ -155,6 +158,8 @@ export default async function CoursePage({
   const session = await auth();
   const course = await getCourse(slug, session?.user?.id, session?.user?.role);
   if (!course) notFound();
+  // In a store app every buy spot renders AppBuy instead of the web price and checkout link.
+  const inApp = Boolean(await appPlatform());
 
   // The market the course is sold in. Its local currency is the display; AED is the charge.
   const countryCurrency = course.grade?.country.currency ?? "AED";
@@ -296,7 +301,7 @@ export default async function CoursePage({
     description: (pick(ar, course.descAr, course.descEn)) ?? undefined,
     provider: { "@type": "Organization", name: ar ? "ذروة" : "Dhirwa", sameAs: siteUrl },
     url: courseUrl,
-    offers: course.skus.map((s) => ({
+    offers: (inApp ? [] : course.skus).map((s) => ({
       "@type": "Offer",
       price: (effectivePrice(s, now) / minorPerUnit(s.currency)).toFixed(minorPerUnit(s.currency) === 1000 ? 3 : 2),
       priceCurrency: s.currency,
@@ -377,6 +382,15 @@ export default async function CoursePage({
                 {t("continueCourse")}
                 <Arrow aria-hidden="true" className="size-5" strokeWidth={2.5} />
               </Link>
+            ) : inApp ? (
+              <>
+                {freeEntry && level === "none" && !staff && (
+                  <Link href={lessonHref(freeEntry.lesson.id)} className="btn btn-outline font-display">
+                    {t("tryFree")}
+                  </Link>
+                )}
+                {buyFrom && <AppBuy variant="price" offers={appOffers([buyFrom], now)} />}
+              </>
             ) : lapsed ? (
               <Link href="#packages" className="btn btn-primary">
                 {t("planPanel.renew")}
@@ -407,7 +421,7 @@ export default async function CoursePage({
         </div>
       </header>
 
-      {countryCurrency !== "AED" && (
+      {countryCurrency !== "AED" && !inApp && (
         <p className="rounded-lg bg-raised p-3 text-small text-ink-muted">
           {fxRate != null
             ? t("conversionNoticeRate", { currency: countryCurrency, rate: formatRate(fxRate, locale) })
@@ -435,10 +449,12 @@ export default async function CoursePage({
               <StatusChip tone="expired">
                 {t("planPanel.expired", { date: formatDate(lapsed!.endsAt!, zone, locale) })}
               </StatusChip>
-              <Link href="#packages" className="w-fit text-pen underline underline-offset-4">
-                {t("planPanel.renew")}
-                <Arrow aria-hidden="true" className="size-5" strokeWidth={2.5} />
-              </Link>
+              {!inApp && (
+                <Link href="#packages" className="w-fit text-pen underline underline-offset-4">
+                  {t("planPanel.renew")}
+                  <Arrow aria-hidden="true" className="size-5" strokeWidth={2.5} />
+                </Link>
+              )}
             </>
           )}
           {level === "partial" && openPaid < paidEntries.length && (
@@ -597,6 +613,8 @@ export default async function CoursePage({
                                 <span className="text-label text-ink-muted">{tg("lockedRow")}</span>
                               ) : open ? null : level !== "none" ? (
                                 <span className="text-label text-ink-muted">{t("outsidePlan")}</span>
+                              ) : rent && inApp ? (
+                                <AppBuy variant="row" offers={appOffers([rent], now)} />
                               ) : rent ? (
                                 <span className="grid justify-items-end gap-0.5">
                                   <Link href={{ pathname: "/checkout", query: { sku: rent.id } }} className="btn btn-outline px-3 py-1.5 text-small">
@@ -667,6 +685,8 @@ export default async function CoursePage({
                         <span className="btn btn-outline px-3 py-1.5 text-small">{tl("joinNow")}</span>
                       ) : canJoin ? (
                         <span className="text-up">{t("liveIncluded")}</span>
+                      ) : seat && inApp ? (
+                        <AppBuy variant="row" offers={appOffers([seat], now)} />
                       ) : seat ? (
                         <span className="grid justify-items-end gap-0.5">
                           <Link href={{ pathname: "/checkout", query: { sku: seat.id } }} className="btn btn-outline px-3 py-1.5 text-small">
@@ -690,7 +710,7 @@ export default async function CoursePage({
         </section>
       )}
 
-      {level === "partial" && upgrades.length > 0 && (
+      {!inApp && level === "partial" && upgrades.length > 0 && (
         <section id="packages" className="grid gap-4">
           <h2 className="font-display text-h2 font-bold">{t("upgradeTitle")}</h2>
           <ul className="grid gap-3">
@@ -724,7 +744,7 @@ export default async function CoursePage({
         </section>
       )}
 
-      {showPlans && (single || months.length > 0 || terms.length > 0) && (
+      {!inApp && showPlans && (single || months.length > 0 || terms.length > 0) && (
         <section id="packages" className="grid gap-4">
           <h2 className="font-display text-h2 font-bold">{lapsed ? t("renewTitle") : tp("title")}</h2>
           <ul className="grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]">
@@ -783,14 +803,27 @@ export default async function CoursePage({
         </section>
       )}
 
-      {level === "none" && !lapsed && !single && months.length === 0 && terms.length === 0 && (
-        <section className="grid gap-2">
-          <h2 className="font-display text-h2 font-bold">{tp("title")}</h2>
-          <p className="text-ink-muted">{t("noPackages")}</p>
-        </section>
+      {inApp ? (
+        !staff &&
+        level !== "full" && (
+          <section id="packages" className="grid gap-4">
+            <AppBuy variant="plans" offers={appOffers(level === "partial" ? upgrades : showPlans ? [single, ...months, ...terms, ...(level === "none" ? others : [])] : [], now)} />
+          </section>
+        )
+      ) : (
+        level === "none" &&
+        !lapsed &&
+        !single &&
+        months.length === 0 &&
+        terms.length === 0 && (
+          <section className="grid gap-2">
+            <h2 className="font-display text-h2 font-bold">{tp("title")}</h2>
+            <p className="text-ink-muted">{t("noPackages")}</p>
+          </section>
+        )
       )}
 
-      {level === "none" && others.length > 0 && (
+      {!inApp && level === "none" && others.length > 0 && (
         <section id={single || months.length > 0 || terms.length > 0 ? undefined : "packages"} className="grid gap-4">
           <h2 className="font-display text-h2 font-bold">{tp("other")}</h2>
           <ul className="grid gap-3">

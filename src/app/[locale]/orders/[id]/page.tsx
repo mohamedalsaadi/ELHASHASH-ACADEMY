@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { auth } from "@/auth";
 import { Link } from "@/i18n/navigation";
+import { appPlatform } from "@/lib/app-platform";
 import { db } from "@/lib/db";
 import { issueDocument } from "@/lib/documents";
 import { formatMoney } from "@/lib/format";
@@ -19,6 +20,8 @@ export function generateMetadata({ params }: { params: Promise<{ locale: string 
 export default async function ReceiptPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
   setRequestLocale(locale);
+  // The store apps show no amounts; receipts stay on the website.
+  if (await appPlatform()) redirect(`/${locale}/dashboard`);
   const session = await auth();
   if (!session?.user) redirect(`/${locale}/signin?next=${encodeURIComponent(`/${locale}/orders/${id}`)}`);
   const t = await getTranslations("receipt");

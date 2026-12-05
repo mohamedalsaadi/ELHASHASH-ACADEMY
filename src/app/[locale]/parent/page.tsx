@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { auth } from "@/auth";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Link } from "@/i18n/navigation";
+import { appPlatform } from "@/lib/app-platform";
 import { db } from "@/lib/db";
 import { dbRole } from "@/lib/staff";
 import { ParentNav } from "./ParentNav";
@@ -40,6 +41,8 @@ export default async function ParentPage({ params }: { params: Promise<{ locale:
   const th = await getTranslations("homework");
   const ar = locale === "ar";
   const now = new Date();
+  // The store apps are learn-only: no amounts and no "buy for" link.
+  const inApp = Boolean(await appPlatform());
   const weekStart = new Date(now.getTime() - 7 * DAY);
   const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
   const date = new Intl.DateTimeFormat(ar ? "ar-EG-u-nu-latn" : "en-GB", { dateStyle: "long", timeZone: "Asia/Dubai" });
@@ -151,8 +154,12 @@ export default async function ParentPage({ params }: { params: Promise<{ locale:
                 <dd className="num">{homeworkAverage ? `${homeworkAverage.avg}%` : "—"}</dd>
                 <dt>{th("overdue")}</dt>
                 <dd className="num">{overdue}</dd>
-                <dt>{t("lastPayment")}</dt>
-                <dd>{lastOrder?.paidAt ? `${formatMoney(lastOrder.total, lastOrder.currency, locale)} · ${date.format(lastOrder.paidAt)}` : t("noPayment")}</dd>
+                {!inApp && (
+                  <>
+                    <dt>{t("lastPayment")}</dt>
+                    <dd>{lastOrder?.paidAt ? `${formatMoney(lastOrder.total, lastOrder.currency, locale)} · ${date.format(lastOrder.paidAt)}` : t("noPayment")}</dd>
+                  </>
+                )}
               </dl>
               {/* Live lectures open an external meeting, so a guardian consents once per child. */}
               {link.student.guardianConsent?.verifiedAt ? (
@@ -176,9 +183,11 @@ export default async function ParentPage({ params }: { params: Promise<{ locale:
                   {th("requests")}
                 </Link>
                 {/* Checkout asks which linked child the course is for. */}
-                <Link href="/courses" className="link-tap text-pen underline underline-offset-4">
-                  {t("buyFor", { name: link.student.name })}
-                </Link>
+                {!inApp && (
+                  <Link href="/courses" className="link-tap text-pen underline underline-offset-4">
+                    {t("buyFor", { name: link.student.name })}
+                  </Link>
+                )}
               </div>
             </li>
           ))}

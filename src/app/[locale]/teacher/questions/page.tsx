@@ -9,7 +9,8 @@ import { requireStaff } from "@/lib/staff";
 import { field } from "@/components/ui/form";
 import { SaveButton } from "../../admin/ui";
 import { TeacherNav } from "../TeacherNav";
-import { answerQuestion } from "./actions";
+import { ReportButton } from "@/components/ReportButton";
+import { answerQuestion, setQuestionBlock } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -37,12 +38,17 @@ export default async function TeacherQuestionsPage({
   const include = {
     user: { select: { name: true } },
     answeredBy: { select: { name: true } },
-    lesson: { select: { id: true, titleAr: true, titleEn: true, unit: { select: { course: { select: { slug: true, titleAr: true, titleEn: true } } } } } },
+    lesson: { select: { id: true, titleAr: true, titleEn: true, unit: { select: { course: { select: { slug: true, titleAr: true, titleEn: true, instructorId: true } } } } } },
   };
   const [open, answered] = await Promise.all([
     db.question.findMany({ where: { ...mine, answeredAt: null }, orderBy: { createdAt: "asc" }, include }),
     db.question.findMany({ where: { ...mine, answeredAt: { not: null } }, orderBy: { answeredAt: "desc" }, take: 20, include }),
   ]);
+  const blocks = await db.questionBlock.findMany({
+    where: { studentId: { in: [...new Set([...open, ...answered].map((x) => x.userId))] } },
+    select: { teacherId: true, studentId: true },
+  });
+  const blocked = (x: (typeof open)[number]) => blocks.some((b) => b.studentId === x.userId && b.teacherId === x.lesson.unit.course.instructorId);
   const when = new Intl.DateTimeFormat(ar ? "ar-EG-u-nu-latn" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dubai" });
   const hit = (x: (typeof open)[number]) =>
     matchesQuery([x.body, x.user.name, x.lesson.titleAr, x.lesson.titleEn, x.lesson.unit.course.titleAr, x.lesson.unit.course.titleEn], q);
@@ -69,6 +75,15 @@ export default async function TeacherQuestionsPage({
           <SaveButton>{q.answer ? t("update") : t("send")}</SaveButton>
         </div>
       </form>
+      <div className="flex flex-wrap items-center gap-4 border-t border-hairline pt-2">
+        <form action={setQuestionBlock}>
+          <input type="hidden" name="id" value={q.id} />
+          <input type="hidden" name="on" value={blocked(q) ? "0" : "1"} />
+          <button className="link-tap text-label text-ink-muted underline underline-offset-4">{blocked(q) ? t("unblock") : t("block")}</button>
+        </form>
+        {blocked(q) && <span className="text-label text-down">{t("blockedNote")}</span>}
+        <ReportButton kind="question" id={q.id} />
+      </div>
     </li>
   );
 

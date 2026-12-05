@@ -3,6 +3,7 @@ import { field } from "@/components/ui/form";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { appPlatform } from "@/lib/app-platform";
 import { db } from "@/lib/db";
 import { Link } from "@/i18n/navigation";
 import { priceSkus } from "@/lib/checkout";
@@ -50,6 +51,12 @@ export default async function CheckoutPage({
   setRequestLocale(locale);
   const t = await getTranslations("checkout");
   const skuIds = [sku ?? []].flat();
+
+  // The store apps are learn-only: no checkout inside them, back to the course the link was for.
+  if (await appPlatform()) {
+    const row = skuIds.length ? await db.sku.findFirst({ where: { id: { in: skuIds } }, select: { course: { select: { slug: true } } } }) : null;
+    redirect(row ? `/${locale}/courses/${row.course.slug}` : `/${locale}/courses`);
+  }
 
   const session = await auth();
   const user = session?.user;

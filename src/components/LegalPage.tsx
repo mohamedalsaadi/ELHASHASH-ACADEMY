@@ -38,7 +38,7 @@ export function LegalPage({
             {numbered && <span className="num text-small text-ink-muted">{String(i + 1).padStart(2, "0")}</span>}
             {s.h}
           </h2>
-          <div className="grid gap-3 text-ink [&_a]:text-pen [&_a]:underline [&_a]:underline-offset-4 [&_li]:ms-5 [&_ul]:grid [&_ul]:list-disc [&_ul]:gap-1">
+          <div className="grid gap-3 text-ink [&_a]:text-pen [&_a]:underline [&_a]:underline-offset-4 [&_li]:ms-5 [&_ul]:grid [&_ul]:list-disc [&_ul]:gap-1 [&_ol]:grid [&_ol]:list-decimal [&_ol]:gap-1">
             {s.body}
           </div>
         </section>

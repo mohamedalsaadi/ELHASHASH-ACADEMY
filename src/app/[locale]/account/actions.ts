@@ -16,6 +16,7 @@ import { db } from "@/lib/db";
 import { eraseAccount } from "@/lib/erasure";
 import { checkOtp, issueOtp } from "@/lib/otp";
 import { isLimited, recordAttempt } from "@/lib/rate-limit";
+import { openSiteTicket, ticketMessage } from "@/lib/report";
 import { appUrl, emailLayout, sendMail } from "@/lib/mail";
 import { newCode, hashToken } from "@/lib/token-utils";
 import { issueToken, VERIFY_TTL } from "@/lib/tokens";
@@ -202,5 +203,24 @@ export async function deleteAccount(_: unknown, form: FormData): Promise<"ok" | 
   await eraseAccount(user.id);
   // The session is now invalid, but sign out so the browser stops presenting it.
   await signOut({ redirectTo: `/${await getLocale()}` });
+  return "ok";
+}
+
+/**
+ * A teacher cannot erase their own account: their courses, students' grants and money owed must be settled first.
+ * They ask instead, and an admin handles it from the support inbox. Once a day is enough.
+ */
+export async function requestAccountDeletion(): Promise<"ok" | "limited" | "denied"> {
+  const user = await me();
+  if (user.role !== "INSTRUCTOR") return "denied";
+  const key = `delete-request:${user.id}`;
+  if (await isLimited(key, 1, 86_400_000)) return "limited";
+  await recordAttempt(key);
+  const courses = await db.course.count({ where: { instructorId: user.id } });
+  await openSiteTicket(
+    user.id,
+    "deletion",
+    ticketMessage([`Teacher asks to delete their account: user ${user.id}`, `Courses they teach: ${courses}`, "Settle payouts and move or close the courses, then erase the account."]),
+  );
   return "ok";
 }

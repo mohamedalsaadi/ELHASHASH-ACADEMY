@@ -2,7 +2,9 @@ import { cache } from "react";
 import { Motion } from "@/components/motion/Motion";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { auth } from "@/auth";
 import { CourseCard } from "@/components/CourseCard";
+import { ReportButton } from "@/components/ReportButton";
 import { cardInclude } from "@/lib/catalog";
 import { pick } from "@/lib/content";
 import { db } from "@/lib/db";
@@ -59,6 +61,8 @@ export default async function PublicTeacherPage({ params }: { params: Promise<{ 
     }),
   ]);
   const tr = await getTranslations("reviews");
+  // Reporting needs an account, so a report has someone to answer.
+  const signedIn = Boolean((await auth())?.user);
   const subjects = [...new Set(user.courses.map((c) => pick(ar, c.subject?.nameAr, c.subject?.nameEn)).filter(Boolean))];
 
   return (
@@ -115,6 +119,7 @@ export default async function PublicTeacherPage({ params }: { params: Promise<{ 
                 <span className="text-label text-ink-muted">
                   {tr("studentOf", { grade: pick(ar, r.student.grade?.nameAr, r.student.grade?.nameEn) || "-" })} · {pick(ar, r.course.titleAr, r.course.titleEn)}
                 </span>
+                {signedIn && <ReportButton kind="review" id={r.id} />}
               </li>
             ))}
           </ul>

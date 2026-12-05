@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { Link } from "@/i18n/navigation";
+import { appPlatform } from "@/lib/app-platform";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/format";
 import { stripe, syncCheckoutSession } from "@/lib/stripe";
@@ -26,6 +27,8 @@ export default async function ResultPage({
   const { locale } = await params;
   const { order: orderId } = await searchParams;
   setRequestLocale(locale);
+  // Nothing is paid inside the store apps.
+  if (await appPlatform()) redirect(`/${locale}/dashboard`);
   const t = await getTranslations("checkout.result");
 
   const session = await auth();

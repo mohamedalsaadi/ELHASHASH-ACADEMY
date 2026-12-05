@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { platformOf } from "@/lib/app-platform";
 import { currentSrc, logEvent } from "@/lib/analytics";
 import { priceSkus } from "@/lib/checkout";
 import { isMinor } from "@/lib/age";
@@ -32,6 +33,8 @@ const STRIPE_TTL_S = 60 * 60;
 type ReferralDiscount = Extract<Awaited<ReturnType<typeof resolveDiscount>>, { ok: true; kind: "referral" }>;
 
 export async function POST(req: Request) {
+  // The store apps are learn-only: nothing is sold inside them (App Store 3.1.1, Google Play payments policy).
+  if (platformOf(req.headers.get("user-agent"))) return NextResponse.json({ error: "not_in_app" }, { status: 403 });
   const session = await auth();
   if (!session?.user) return NextResponse.json({ error: "unauthenticated" }, { status: 401 });
   // Every request creates an order and a live gateway intent, and scans the month's paid orders.

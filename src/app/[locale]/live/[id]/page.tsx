@@ -10,6 +10,9 @@ import { StatusChip } from "@/components/ui/StatusChip";
 import { logEventLater } from "@/lib/analytics";
 import { liveRole } from "@/lib/catalog";
 import { db } from "@/lib/db";
+import { AppBuy } from "@/components/AppBuy";
+import { appOffers } from "@/lib/app-offer";
+import { appPlatform } from "@/lib/app-platform";
 import { courseZone, formatMoney, formatWhen } from "@/lib/format";
 import { LIVE_LEAD_MIN, livePhase, roomOpensAt } from "@/lib/learning";
 import { hasGuardianConsent, liveApprovedOn } from "@/lib/live";
@@ -91,6 +94,16 @@ export default async function LivePage({ params }: { params: Promise<{ locale: s
     if (!role) {
       const sku = s!.sku;
       const seat = sku?.active && (!sku.saleTo || sku.saleTo > now) ? sku : null;
+      // In a store app the seat is offered through AppBuy, never the web checkout.
+      if (await appPlatform()) {
+        return (
+          <Notice>
+            <p className="max-w-[45ch]">{t("noSeat")}</p>
+            <AppBuy variant="plans" offers={appOffers([seat], now)} />
+            {exits}
+          </Notice>
+        );
+      }
       return (
         <Notice>
           <p className="max-w-[45ch]">{t("noSeat")}</p>

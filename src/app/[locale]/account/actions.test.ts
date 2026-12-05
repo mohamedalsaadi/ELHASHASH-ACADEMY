@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   auth: vi.fn(),
   signOut: vi.fn(),
-  db: { user: { findUniqueOrThrow: vi.fn(), update: vi.fn() } },
+  db: { user: { findUniqueOrThrow: vi.fn(), update: vi.fn() }, course: { count: vi.fn() } },
+  ticket: vi.fn(),
   erase: vi.fn(),
   limited: vi.fn(),
   record: vi.fn(),
@@ -17,6 +18,7 @@ vi.mock("@/auth", () => ({ auth: h.auth, signOut: h.signOut }));
 vi.mock("@/generated/prisma/client", () => ({ Prisma: { PrismaClientKnownRequestError: class extends Error {} } }));
 vi.mock("@/lib/db", () => ({ db: h.db }));
 vi.mock("@/lib/erasure", () => ({ eraseAccount: h.erase }));
+vi.mock("@/lib/report", () => ({ openSiteTicket: h.ticket, ticketMessage: (lines: string[]) => lines.join(" ") }));
 vi.mock("@/lib/rate-limit", () => ({ isLimited: h.limited, recordAttempt: h.record }));
 vi.mock("@/lib/otp", () => ({ checkOtp: h.checkOtp, issueOtp: h.issueOtp }));
 vi.mock("@/lib/whatsapp", () => ({ sendWhatsAppCode: h.send, whatsappEnabled: h.whatsapp }));
@@ -36,7 +38,7 @@ vi.mock("next-intl/server", () => ({ getLocale: async () => "ar" }));
 // A phone or Google account holds the hash of a random string nobody knows; only "hash:<typed>" compares equal.
 vi.mock("bcryptjs", () => ({ default: { hash: async (p: string) => `hash:${p}`, compare: async (p: string, hash: string) => hash === `hash:${p}` } }));
 
-import { changeOwnPassword, deleteAccount, sendAccountCode } from "./actions";
+import { changeOwnPassword, deleteAccount, requestAccountDeletion, sendAccountCode } from "./actions";
 
 const form = (o: Record<string, string>) => {
   const f = new FormData();
@@ -136,5 +138,27 @@ describe("sendAccountCode", () => {
     h.db.user.findUniqueOrThrow.mockResolvedValue({ ...phoneOnly, phone: "0501234567" });
     expect(await sendAccountCode()).toEqual({ ok: false, error: "send_failed" });
     expect(h.send).not.toHaveBeenCalled();
+  });
+});
+
+describe("requestAccountDeletion", () => {
+  it("opens a deletion ticket for a teacher, instead of erasing", async () => {
+    h.auth.mockResolvedValue({ user: { id: "t1", name: "Sayed", role: "INSTRUCTOR" } });
+    h.db.course.count.mockResolvedValue(2);
+    expect(await requestAccountDeletion()).toBe("ok");
+    expect(h.ticket).toHaveBeenCalledWith("t1", "deletion", expect.stringContaining("user t1"));
+    expect(h.erase).not.toHaveBeenCalled();
+  });
+
+  it("is for teachers only", async () => {
+    expect(await requestAccountDeletion()).toBe("denied");
+    expect(h.ticket).not.toHaveBeenCalled();
+  });
+
+  it("allows one request a day", async () => {
+    h.auth.mockResolvedValue({ user: { id: "t1", name: "Sayed", role: "INSTRUCTOR" } });
+    h.limited.mockResolvedValue(true);
+    expect(await requestAccountDeletion()).toBe("limited");
+    expect(h.ticket).not.toHaveBeenCalled();
   });
 });

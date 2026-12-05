@@ -50,7 +50,7 @@ const ar: Section[] = [
     body: (
       <p>
         نستخدم مزودين يعالجون البيانات نيابة عنا: Neon (قاعدة البيانات)، Vercel (الاستضافة)، Ziina (الدفع)،
-        VdoCipher (حماية الفيديو)، وResend (البريد). تُفتح الحصص المباشرة عبر رابط يقدّمه المدرّس (Zoom أو Microsoft Teams أو Google Meet)، ويُستضاف الاجتماع خارج ذروة ولا تسجّله. وعند تفعيل التصحيح الآلي لكورس، يُرسل
+        VdoCipher (حماية الفيديو)، وResend (البريد)، وCloudflare Turnstile (فحص يتأكد أن نماذج التسجيل والتواصل يرسلها إنسان، يقرأ إشارات تقنية من المتصفح وعنوان IP ولا يضع كوكي تتبع). تُفتح الحصص المباشرة عبر رابط يقدّمه المدرّس (Zoom أو Microsoft Teams أو Google Meet)، ويُستضاف الاجتماع خارج ذروة ولا تسجّله. وعند تفعيل التصحيح الآلي لكورس، يُرسل
         نص إجابة الطالب والصور التي يرفعها إلى Google (Gemini) لاقتراح درجة يراجعها المدرّس. وصندوق الاقتراحات مجهول: لا نحفظ اسمًا ولا بريدًا، ونُخفي أرقام الهاتف والبريد داخل النص، ثم يُرسل النص إلى Google (Gemini) ليلخّصه للمالك. والملاحظة الأسبوعية لوليّ الأمر يكتبها الذكاء الاصطناعي (Google Gemini) من أرقام التقدّم المخزّنة وتعليقات المدرّس الأخيرة فقط، ولا يُرسل اسم حساب الطفل ولا بريده ولا هاتفه. وعند تفعيل «اسأل عن هذا الدرس» لكورس، يُرسل سؤال الطالب مع ملخص الدرس وصفحاته إلى Google (Gemini) ليجيب منها فقط، ولا نحفظ السؤال ولا الجواب. لا نبيع بياناتك.
       </p>
     ),
@@ -91,7 +91,8 @@ const ar: Section[] = [
     body: (
       <p>
         يمكنك طلب نسخة من بياناتك أو تصحيحها أو حذفها عبر <Link href="/contact">صفحة التواصل</Link> باختيار موضوع
-        «طلب خصوصية». نستهدف الرد خلال 30 يومًا. ويستطيع الطالب وولي الأمر حذف الحساب بأنفسهم من صفحة الحساب.
+        «طلب خصوصية». نستهدف الرد خلال 30 يومًا. ويستطيع الطالب وولي الأمر حذف الحساب بأنفسهم من صفحة الحساب، ويطلب المدرّس
+        الحذف من الصفحة نفسها. الخطوات في <Link href="/delete-account">صفحة حذف الحساب</Link>.
         تحمل الرسائل الاختيارية (التذكيرات والإجابات وتقارير التقدم) رابطًا لإيقافها، ويمكن إيقافها من صفحة الحساب أيضًا،
         أما إيصالات الدفع ورسائل أمان الحساب فتصلك دائمًا. قد نحتفظ بسجلات الدفع التي يفرض القانون الاحتفاظ بها.
       </p>
@@ -115,6 +116,16 @@ const ar: Section[] = [
         نعالج بياناتك لتنفيذ العقد بيننا (الحساب والدروس والدفع)، وبموافقتك حين تضع علامة في مربع الشروط وسياسة الخصوصية عند
         التسجيل، ويوافق ولي الأمر عمّن هم دون 13 عامًا، وللوفاء بالتزامات قانونية مثل المحاسبة. يمكنك سحب موافقتك في أي وقت
         بحذف حسابك.
+      </p>
+    ),
+  },
+  {
+    h: "التطبيقات",
+    body: (
+      <p>
+        تطبيقا ذروة على iPhone وAndroid يفتحان هذا الموقع نفسه، فتنطبق عليهما هذه السياسة. إذا سمحت بالإشعارات نحفظ رمز
+        الإشعارات الخاص بجهازك مع حسابك لنرسل التذكيرات والإجابات إلى ذلك الجهاز فقط، ويُحذف مع حسابك. لا يحتوي التطبيقان على
+        أي أداة إعلانات أو تتبّع، ولا نتتبعك عبر تطبيقات أو مواقع أخرى.
       </p>
     ),
   },
@@ -165,7 +176,7 @@ const en: Section[] = [
     body: (
       <p>
         We use providers that process data on our behalf: Neon (database), Vercel (hosting), Ziina (payments),
-        VdoCipher (video protection) and Resend (email). Live lectures open through a link the teacher provides (Zoom, Microsoft Teams or Google Meet); the meeting is hosted outside Dhirwa and Dhirwa does not record it. When automatic grading is switched on
+        VdoCipher (video protection), Resend (email) and Cloudflare Turnstile (a check that sign-up and contact forms are sent by a person; it reads technical browser signals and the IP address and sets no tracking cookie). Live lectures open through a link the teacher provides (Zoom, Microsoft Teams or Google Meet); the meeting is hosted outside Dhirwa and Dhirwa does not record it. When automatic grading is switched on
         for a course, the written answer a student submits and any uploaded photos are sent to Google (Gemini) for a suggested
         mark that the teacher reviews. The suggestion box is anonymous: we keep no name or email, mask any phone number or email typed into the text, and send the text to Google (Gemini) to summarise it for the owner. The weekly note to a parent is written by AI (Google Gemini) from stored progress numbers and the latest teacher comments only. The account name, email and phone number of the child are not sent. When Ask about this lesson is switched on for a course, the question a student types is sent with the lesson notes and pages to Google (Gemini) so it can answer from them only; we do not keep the question or the answer. We do not sell your data.
       </p>
@@ -212,7 +223,8 @@ your account at any time.
       <p>
         You can request a copy of your data, correct it, or delete it through the <Link href="/contact">contact page</Link> by
         choosing the “Privacy request” topic. We aim to reply within 30 days. Students and parents can also delete their own
-        account from the account page. Optional emails (reminders, answers and progress notes) carry a link to switch them off,
+        account from the account page, and teachers ask for deletion on the same page. The steps are on the{" "}
+        <Link href="/delete-account">account deletion page</Link>. Optional emails (reminders, answers and progress notes) carry a link to switch them off,
         and the account page has the same switch. Payment receipts and account security emails always reach you. Some payment
         records must be kept where the law requires it.
       </p>
@@ -237,6 +249,17 @@ your account at any time.
         We process your data to carry out the contract between us (your account, lessons and payments), with your consent when
         you tick the terms and privacy policy box at sign-up (a guardian agrees for anyone under 13), and to meet legal duties
         such as accounting. You can withdraw your consent at any time by deleting your account.
+      </p>
+    ),
+  },
+  {
+    h: "Apps",
+    body: (
+      <p>
+        The Dhirwa apps for iPhone and Android open this same site, so this policy covers them. If you allow notifications, we
+        store your device&apos;s notification token with your account to send reminders and answers to that device only, and it
+        is erased with your account. The apps contain no advertising or tracking tool, and we do not track you across other
+        apps or websites.
       </p>
     ),
   },

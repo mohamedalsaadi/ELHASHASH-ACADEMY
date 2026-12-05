@@ -2,6 +2,7 @@ import { pick } from "@/lib/content";
 import { unstable_cache } from "next/cache";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { appPlatform } from "@/lib/app-platform";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/format";
 import type { Currency } from "@/lib/pricing-engine";
@@ -65,7 +66,9 @@ const latest = unstable_cache(
 
 /** A static strip above the header. No autoplay or marquee: on a phone the row scrolls sideways under the finger. */
 export async function NewsBanner() {
-  const items = await latest();
+  // The store apps show no prices and no offers, only new courses.
+  const inApp = Boolean(await appPlatform());
+  const items = (await latest()).filter((it) => !inApp || it.kind === "course");
   if (!items.length) return null;
   const [t, locale] = await Promise.all([getTranslations("news"), getLocale()]);
   const ar = locale === "ar";

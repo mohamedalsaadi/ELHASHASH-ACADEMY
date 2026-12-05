@@ -8,6 +8,7 @@ import { cookies, headers } from "next/headers";
 import { auth } from "@/auth";
 import { Notice, oneDevice, secondaryButton } from "@/components/OneDevice";
 import { LessonRow } from "@/components/learning/LessonRow";
+import { ReportButton } from "@/components/ReportButton";
 import { Link } from "@/i18n/navigation";
 import { logEventLater } from "@/lib/analytics";
 import { canAsk, courseVisibleTo, grantsFor, isCourseStaff, learnerFor, lessonScope } from "@/lib/catalog";
@@ -401,6 +402,7 @@ export default async function LessonPage({ params }: { params: Promise<{ locale:
                   ) : (
                     <p className="text-label text-ink-muted">{tq("waiting")}</p>
                   )}
+                  {q.answer && <ReportButton kind="question" id={q.id} />}
                 </li>
               ))}
             </ul>

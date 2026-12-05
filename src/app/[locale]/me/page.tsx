@@ -9,6 +9,7 @@ import { GradePicker } from "@/components/GradePicker";
 import { NewRoller } from "@/components/home/NewRoller";
 import { Ride, type RideSubject } from "@/components/three/Ride";
 import { Link } from "@/i18n/navigation";
+import { appPlatform } from "@/lib/app-platform";
 import { gradeGroups } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { formatMoney, formatWhen } from "@/lib/format";
@@ -92,7 +93,10 @@ export default async function StudentHome({ params }: { params: Promise<{ locale
     );
   }
 
-  const { grade, subjects, owned, bundle, live } = home;
+  const { grade, subjects, owned, live } = home;
+  // The store apps show no prices and no bundle offer.
+  const inApp = Boolean(await appPlatform());
+  const bundle = inApp ? null : home.bundle;
   const gradeName = pickText(ar, grade.nameAr, grade.nameEn);
   const countryName = pickText(ar, grade.country.nameAr, grade.country.nameEn);
   const code = grade.country.code.toLowerCase();
@@ -114,7 +118,7 @@ export default async function StudentHome({ params }: { params: Promise<{ locale
     name: name(s),
     icon: s.icon,
     meta: s.owned ? t("yours") : t("courses", { count: s.courses.length }),
-    price: s.from && !s.owned ? t("from", { price: formatMoney(s.from.amount, s.from.currency, locale) }) : "",
+    price: s.from && !s.owned && !inApp ? t("from", { price: formatMoney(s.from.amount, s.from.currency, locale) }) : "",
     cta: t("see", { subject: name(s) }),
   }));
   const bundleNames = bundle ? subjects.filter((s) => bundle.subjectIds.includes(s.id)).map(name) : [];

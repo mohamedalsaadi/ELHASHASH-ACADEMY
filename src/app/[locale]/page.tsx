@@ -11,6 +11,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { Motion } from "@/components/motion/Motion";
 import { PromoBand } from "@/components/PromoBand";
 import { Link } from "@/i18n/navigation";
+import { appPlatform } from "@/lib/app-platform";
 import { cardInclude } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { alternates, siteUrl } from "@/lib/seo";
@@ -71,6 +72,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     getHome(),
   ]);
   const latest = cachedLatest.map(reviveSkuDates);
+  // The store apps are learn-only: no invite reward popup and no owner offers.
+  const inApp = Boolean(await appPlatform());
   const ar = locale === "ar";
   const Arrow = ar ? ArrowLeft : ArrowRight;
 
@@ -97,7 +100,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     <main className="overflow-x-clip">
       <JsonLd data={jsonLd} />
       <Intro skipLabel={t("skipIntro")} rtl={ar} />
-      <ReferralPopup />
+      {!inApp && <ReferralPopup />}
       <Motion />
 
       <section className="mx-auto grid max-w-(--container-page) justify-items-center px-4 pt-20 pb-16 text-center md:pt-32">
@@ -181,7 +184,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             ))}
           </ul>
         )}
-        <PromoBand promos={cards} locale={locale} variant="CARD" label={t("promotions")} />
+        <PromoBand promos={inApp ? [] : cards} locale={locale} variant="CARD" label={t("promotions")} />
       </section>
 
       {/* From lesson to mark: the text scrolls, the panel stays. Phones read each panel under its text. */}

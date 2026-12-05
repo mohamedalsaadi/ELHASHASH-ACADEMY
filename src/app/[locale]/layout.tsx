@@ -45,6 +45,8 @@ const reem = Reem_Kufi({
 });
 
 export const viewport: Viewport = {
+  // Edge to edge in the store apps and on notched phones; safe-area padding lives in globals.css.
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#D7E6F8" },
     { media: "(prefers-color-scheme: dark)", color: "#050812" },
@@ -70,9 +72,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function LocaleLayout({
   children,
+  modal,
   params,
 }: {
   children: React.ReactNode;
+  modal: React.ReactNode;
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
@@ -106,6 +110,7 @@ export default async function LocaleLayout({
             {children}
           </div>
           <SiteFooter />
+          {modal}
         </NextIntlClientProvider>
         <RouteAnnouncer />
       </body>

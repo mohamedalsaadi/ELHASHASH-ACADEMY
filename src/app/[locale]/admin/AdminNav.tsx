@@ -36,7 +36,7 @@ export async function AdminNav({ current, title }: { current: AdminTab; title?: 
   return (
     <div className="grid gap-4">
       <h1 className="font-display text-h1 font-semibold">{title ?? t(current)}</h1>
-      <nav className="subnav">
+      <nav className="subnav" data-section="admin">
         {TABS.map(([key, href]) => (
           <Link
             key={key}
@@ -50,6 +50,12 @@ export async function AdminNav({ current, title }: { current: AdminTab; title?: 
       </nav>
     </div>
   );
+}
+
+/** The back office's sections for the desktop rail. */
+export async function adminNavItems() {
+  const t = await getTranslations("office.nav");
+  return TABS.map(([key, href]) => ({ href, label: t(key) }));
 }
 
 /** Shared table look for back-office lists. */

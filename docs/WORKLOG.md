@@ -24,6 +24,23 @@ Git history has the rest (`git log --oneline`).
   - The old plan ideas (monthly plan, "ways to learn") are hidden, not deleted.
   - Migrations stay additive. Keep the `2027-full-release` tag (`f0bf453`).
 
+## 2026-12-05: TRIAL dashboard shell (worktree `.claude/worktrees/dashboard-shell`, branch `trial/dashboard-shell`, uncommitted)
+
+- **Why.** The owner dislikes page-to-page hopping in the signed-in app. Trial only: nothing committed, nothing pushed; delete the worktree if rejected.
+- **Rail.** Signed-in desktop (md and up) gets a fixed rail at the inline-start edge (`src/components/AppRail.tsx`, rendered by `SiteHeader`): main items, the role's sections (admin 23, teacher 13-14, parent 2, reusing `adminNavItems()` / `teacherNavItems()` exported from the section navs), then notifications, suggest, account, theme, locale, sign out, collapse. 15rem expanded, 4.5rem icons-only (`--rail-w`, `--rail-w-collapsed` in tokens). The collapsed state lives in `localStorage.rail` and is applied before paint by `public/theme-guard.js`. While the rail shows, the site header and the role's own `.subnav` row (`data-section`) are hidden; the footer stays. Phones are unchanged (header + TabBar).
+- **Popups.** `/account`, `/notifications` and `/suggest` open over the current page through intercepting routes (`src/app/[locale]/@modal/(.)*`), wrapped in `src/components/RouteModal.tsx` (native dialog; Esc, backdrop, close and Back all close it; after a form was sent inside, the page behind is refreshed on close). A direct load is still the full page. `@modal/page.tsx` (empty) is required: without a match for `/{locale}`, sign-out (a server-action redirect to `/{locale}`) left the page stuck pending.
+- **Checked.** tsc, unit tests, build clean. In the browser (seeded preview): student, admin, teacher, parent; ar and en; 1440 and 375 wide; every teacher section from the rail; saving the profile and sending a suggestion inside the popups; collapse surviving a reload; sign-out from a popup and from a directly loaded `/account`.
+- **Screen sizes (same day, second pass).**
+  - Below 48rem (phones, folded foldables down to 280px, an open Fold at ~690px): header + TabBar, popups full screen.
+  - 48-80rem (tablets, iPads in both orientations, landscape phones): rail as icons by default.
+  - 80rem and up: rail with labels.
+  - The reader's own choice still wins (`localStorage.rail`), and `public/theme-guard.js` follows rotation. The toggle has no React state: CSS shows the half matching `html[data-rail]`.
+  - Short screens (height under 35rem) scroll the whole rail.
+  - `viewportFit: "cover"` with safe-area padding on the body (`--safe-x`), header, rail, phone popups and `MobileNav`.
+  - On dual-screen foldables (`horizontal-viewport-segments: 2`) the popup stays on one screen.
+  - Matrix of 13 sizes × ar/en (280x653 to 1920x1080): no sideways scroll, right layout, popups inside the screen.
+- **Open.** Collapsed icons show their names only on hover (`title`), not on keyboard focus. The greeting on `/dashboard` reads the session name, so a renamed profile shows there only after the session refresh (same on main). Closing a popup with the browser Back button does not return focus to the rail.
+
 ## 2026-12-05: email optional, terms allow WhatsApp promotions (phone gate dropped)
 
 - **Phone gate dropped.** The first version (2633e05) sent every signed-in person without a phone to `/complete-profile`. Main's newer profile flow (country, grade and birth date after sign-in, the phone asked at checkout, `src/lib/profile.ts`) won, so the gate and `profile-gate.ts` are gone. A phone is still required at password sign-up and before any purchase.

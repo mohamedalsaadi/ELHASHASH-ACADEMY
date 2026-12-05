@@ -169,3 +169,107 @@ textarea:focus-visible {
     }
   }
 }
+
+/* App shell (trial): signed-in desktop gets a fixed rail at the start edge; the page is the main panel.
+   Unlayered on purpose: the collapsed state has to beat the rail's own utility classes. */
+@media all {
+  /* Notches and rounded corners (viewport-fit=cover): iPhone landscape insets are equal on both sides. */
+  :root {
+    --safe-x: max(env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  body {
+    padding-inline: var(--safe-x);
+  }
+  .site-header {
+    padding-top: env(safe-area-inset-top);
+  }
+  .app-rail {
+    display: none;
+  }
+  .rail-when-open,
+  .rail-when-closed {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  :root[data-rail="closed"] .rail-when-open,
+  :root:not([data-rail="closed"]) .rail-when-closed {
+    display: none;
+  }
+  @media (min-width: 48rem) {
+    :root[data-rail="closed"] {
+      --rail-w: var(--rail-w-collapsed);
+    }
+    .app-rail {
+      position: fixed;
+      inset-block: 0;
+      inset-inline-start: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      width: calc(var(--rail-w) + var(--safe-x));
+      padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+      padding-inline-start: var(--safe-x);
+      border-inline-end: 1px solid var(--color-hairline);
+      background: var(--color-surface);
+    }
+    body:has(.app-rail) {
+      padding-inline-start: calc(var(--rail-w) + var(--safe-x));
+    }
+    body:has(.app-rail) .site-header,
+    body:has(.app-rail[data-section="admin"]) .subnav[data-section="admin"],
+    body:has(.app-rail[data-section="teacher"]) .subnav[data-section="teacher"],
+    body:has(.app-rail[data-section="parent"]) .subnav[data-section="parent"] {
+      display: none;
+    }
+    /* Collapsed: icons only. Labels stay for screen readers; tooltips come from title. */
+    :root[data-rail="closed"] .app-rail .rail-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    :root[data-rail="closed"] .app-rail .rail-wide {
+      display: none;
+    }
+    :root[data-rail="closed"] .app-rail .rail-link,
+    :root[data-rail="closed"] .app-rail button {
+      justify-content: center;
+    }
+    :root[data-rail="closed"] .app-rail .rail-badge {
+      position: absolute;
+      inset-block-start: 0.25rem;
+      inset-inline-end: 0.25rem;
+    }
+  }
+  /* Short screens (a phone on its side): the whole rail scrolls as one column instead of squeezing the menu away. */
+  @media (min-width: 48rem) and (max-height: 35rem) {
+    .app-rail {
+      overflow-y: auto;
+    }
+    .app-rail > nav {
+      flex: none;
+      overflow: visible;
+    }
+  }
+}
+
+/* A page opened as a popup over the current one: less air than a full page. Unlayered, so it beats the page's own py-*. */
+.route-modal main {
+  padding-block: 0 1.5rem;
+}
+/* Full-screen on phones: keep the close button and the last field clear of the status bar and home indicator. */
+@media (max-width: 47.99rem) {
+  .route-modal > div {
+    padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+  }
+}
+/* Dual-screen foldables (a window spanning the hinge): the popup sits on one screen, never across the fold. */
+@media (horizontal-viewport-segments: 2) {
+  .route-modal {
+    width: calc(env(viewport-segment-width 1 0) - 3rem);
+    margin-left: calc(env(viewport-segment-left 1 0) + 1.5rem);
+  }
+}

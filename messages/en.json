@@ -83,6 +83,11 @@
     "parent": "Parent dashboard",
     "notifications": "Notifications",
     "account": "My account",
+    "home": "Home",
+    "review": "Review",
+    "suggest": "Suggest",
+    "collapseNav": "Collapse menu",
+    "expandNav": "Expand menu",
     "theme": {
       "system": "Appearance: device",
       "light": "Appearance: light",

@@ -17,7 +17,11 @@ const out = (buf, file) => sharp(buf).png().toFile(`assets/${file}`);
 
 // Same proportion as the site's apple-icon (128 of 180); the adaptive foreground keeps the mark inside the 66% safe zone.
 await out(svg(1024, 728, INK, PAPER), "icon-only.png");
-await out(svg(1024, 560, INK, null), "icon-foreground.png");
+// @capacitor/assets writes adaptive icons as <inset 16.7%> over @mipmap/ic_launcher_foreground and
+// @mipmap/ic_launcher_background, so both layers must exist as images (a colour flag does not fill the background).
+// 760 keeps the mark's feet inside the 66 dp safe circle after that inset.
+await out(svg(1024, 760, INK, null), "icon-foreground.png");
+await sharp({ create: { width: 1024, height: 1024, channels: 3, background: PAPER } }).png().toFile("assets/icon-background.png");
 await out(svg(512, 364, INK, PAPER), "play-icon-512.png"); // Play Console listing icon
 await out(svg(2732, 640, INK, PAPER), "splash.png");
 await out(svg(2732, 640, SNOW, NIGHT), "splash-dark.png");

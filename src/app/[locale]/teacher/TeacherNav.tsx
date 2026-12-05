@@ -25,11 +25,30 @@ export async function TeacherNav({
     | "earnings"
     | "coupons";
 }) {
+  const items = await teacherNavItems();
+  return (
+    <nav className="subnav" data-section="teacher">
+      {items.map((i) => (
+        <Link
+          key={i.key}
+          href={i.href}
+          aria-current={current === i.key ? "page" : undefined}
+          className={`${tab} ${current === i.key ? "bg-surface text-ink shadow-paper" : "text-ink-muted hover:text-ink"}`}
+        >
+          {i.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** The teacher's sections; also feeds the desktop rail. */
+export async function teacherNavItems() {
   const t = await getTranslations("teacher");
   // The discount-codes tab is for the teachers the admin has allowed.
   const session = await auth();
   const canCoupons = session?.user ? !!(await db.user.findUnique({ where: { id: session.user.id }, select: { canManageCoupons: true } }))?.canManageCoupons : false;
-  const items = [
+  return [
     { key: "home", href: "/teacher", label: t("navHome") },
     { key: "courses", href: "/teacher#courses", label: t("navCourses") },
     { key: "subjects", href: "/teacher/subjects", label: t("navSubjects") },
@@ -49,18 +68,4 @@ export async function TeacherNav({
     ...(canCoupons ? [{ key: "coupons" as const, href: "/teacher/coupons", label: t("navCoupons") }] : []),
     { key: "profile", href: "/teacher/profile", label: t("navProfile") },
   ] as const;
-  return (
-    <nav className="subnav">
-      {items.map((i) => (
-        <Link
-          key={i.key}
-          href={i.href}
-          aria-current={current === i.key ? "page" : undefined}
-          className={`${tab} ${current === i.key ? "bg-surface text-ink shadow-paper" : "text-ink-muted hover:text-ink"}`}
-        >
-          {i.label}
-        </Link>
-      ))}
-    </nav>
-  );
 }

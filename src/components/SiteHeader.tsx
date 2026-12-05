@@ -1,6 +1,9 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { auth, signOut } from "@/auth";
+import { adminNavItems } from "@/app/[locale]/admin/AdminNav";
+import { teacherNavItems } from "@/app/[locale]/teacher/TeacherNav";
 import { ActiveLink } from "@/components/ActiveLink";
+import { AppRail, type RailItem } from "@/components/AppRail";
 import { LocaleSwitch } from "@/components/LocaleSwitch";
 import { MobileNav } from "@/components/MobileNav";
 import { TabBar } from "@/components/TabBar";
@@ -36,10 +39,38 @@ export async function SiteHeader() {
     items.push({ href: "/signin", label: t("signIn") }, { href: "/signup", label: t("signUp"), primary: true });
   }
 
+  // Desktop rail (trial): the same destinations plus the role's sections. Settings-like pages open as popups.
+  let rail: React.ReactNode = null;
+  if (session?.user) {
+    const main: RailItem[] = [];
+    if (role === "STUDENT") main.push({ href: "/", label: t("home") });
+    for (const i of items) if (i.href !== "/notifications" && i.href !== "/account" && i.href !== "/teacher" && i.href !== "/parent" && i.href !== "/admin") main.push(i);
+    if (role === "STUDENT") main.push({ href: "/review", label: t("review") });
+    const section =
+      role === "ADMIN" ? { name: "admin", label: t("admin"), items: await adminNavItems() }
+      : role === "INSTRUCTOR" ? { name: "teacher", label: t("teacher"), items: [...(await teacherNavItems())] }
+      : role === "PARENT" ? await getTranslations("parent").then((tp) => ({ name: "parent", label: t("parent"), items: [{ href: "/parent", label: tp("navChildren") }, { href: "/parent/requests", label: tp("navRequests") }] }))
+      : undefined;
+    rail = (
+      <AppRail
+        main={main}
+        section={section}
+        tools={[
+          { href: "/notifications", label: t("notifications"), badge: unread },
+          { href: "/suggest", label: t("suggest") },
+          { href: "/account", label: t("account") },
+        ]}
+        signOut={signOutAction}
+        labels={{ nav: t("mainNav"), signOut: t("signOut"), signingOut: t("signingOut"), collapse: t("collapseNav"), expand: t("expandNav") }}
+      />
+    );
+  }
+
   return (
     <>
+      {rail}
       {/* The floating layer: glass here and on the phone tab bar, nowhere in content. */}
-      <header className="glass sticky top-0 z-30 border-b border-hairline/60 print:hidden">
+      <header className="site-header glass sticky top-0 z-30 border-b border-hairline/60 print:hidden">
         <div className="mx-auto flex h-14 max-w-(--container-page) items-center justify-between gap-3 px-4">
           <Link href="/" className="flex min-h-11 items-center rounded-sm py-1 text-ink">
             <Wordmark locale={locale} headerMark className="text-[1.45rem]" />

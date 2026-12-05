@@ -60,7 +60,7 @@ export function MobileNav({ items, signOut }: { items: Item[]; signOut?: () => P
         aria-label={t("menu")}
         className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none border-0 bg-surface p-0 text-ink backdrop:bg-black/50 md:hidden"
       >
-        <div className="flex h-full flex-col gap-5 overflow-y-auto p-5">
+        <div className="flex h-full flex-col gap-5 overflow-y-auto p-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           <div className="flex justify-end">
             <form method="dialog">
               <button aria-label={t("close")} className="grid size-11 place-items-center rounded-full border border-hairline text-ink hover:bg-raised">

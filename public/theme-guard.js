@@ -10,6 +10,15 @@ try {
       d.dataset.theme = s === "light" || s === "dark" ? s : q.matches ? "dark" : "light";
     };
     apply();
+    // The app rail, also before paint so the panel does not jump: the reader's own choice, else icons only below
+    // 80rem (tablets, open foldables, landscape phones) and labels on wider screens. Follows rotation and resizing.
+    var wide = matchMedia("(min-width: 80rem)");
+    var rail = function () {
+      var s = localStorage.getItem("rail");
+      d.dataset.rail = s === "open" || s === "closed" ? s : wide.matches ? "open" : "closed";
+    };
+    rail();
+    wide.addEventListener("change", rail);
     q.addEventListener("change", apply);
     window.addEventListener("dhirwa-theme", apply);
   })();

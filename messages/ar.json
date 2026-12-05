@@ -84,6 +84,11 @@
     "parent": "لوحة ولي الأمر",
     "notifications": "التنبيهات",
     "account": "حسابي",
+    "home": "الرئيسية",
+    "review": "المراجعة",
+    "suggest": "اقتراح",
+    "collapseNav": "طيّ القائمة",
+    "expandNav": "توسيع القائمة",
     "theme": {
       "system": "المظهر: حسب الجهاز",
       "light": "المظهر: فاتح",

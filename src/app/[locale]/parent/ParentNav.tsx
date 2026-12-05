@@ -12,7 +12,7 @@ export async function ParentNav({ current }: { current: "children" | "requests" 
     { key: "courses", href: "/courses", label: t("navCourses") },
   ] as const;
   return (
-    <nav className="subnav justify-self-start">
+    <nav className="subnav justify-self-start" data-section="parent">
       {items.map((i) => (
         <Link
           key={i.key}

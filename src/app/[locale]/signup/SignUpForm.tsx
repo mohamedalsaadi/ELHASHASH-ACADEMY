@@ -10,7 +10,7 @@ import { PhoneField } from "@/components/ui/PhoneField";
 import { Req } from "@/components/ui/Req";
 import { Turnstile } from "@/components/Turnstile";
 import { Link } from "@/i18n/navigation";
-import { isChild, needsGuardian, parseBirthDate } from "@/lib/age";
+import { isChild, latestBirthDate, needsGuardian, parseBirthDate } from "@/lib/age";
 import { signUp } from "./actions";
 
 
@@ -104,7 +104,7 @@ export function SignUpForm({ groups, locale, next, parent }: { groups: GradeGrou
               type="date"
               name="dateOfBirth"
               required
-              max={new Date().toISOString().slice(0, 10)}
+              max={latestBirthDate()}
               value={dob}
               onChange={(e) => setDob(e.target.value)}
               dir="ltr"

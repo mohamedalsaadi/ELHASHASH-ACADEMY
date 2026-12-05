@@ -50,11 +50,22 @@ export function studentAgeError(
   return null;
 }
 
-/** "YYYY-MM-DD" from a date input. Rejects impossible dates and a future birthday. */
+/**
+ * A birth date less than this many years ago is a slip on the date picker, not a real learner: three live Grade 12
+ * students were stored as born in 2026 (found 2026-12-06), which the under-13 rule would then have locked out.
+ */
+const YOUNGEST = 5;
+
+/** The latest birth date a form accepts, as the date input's `max` ("YYYY-MM-DD"). */
+export function latestBirthDate(now = new Date()): string {
+  return new Date(Date.UTC(now.getUTCFullYear() - YOUNGEST, now.getUTCMonth(), now.getUTCDate())).toISOString().slice(0, 10);
+}
+
+/** "YYYY-MM-DD" from a date input. Rejects impossible dates and anything later than `latestBirthDate`. */
 export function parseBirthDate(value: string | null | undefined, now = new Date()): Date | null {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const date = new Date(`${value}T00:00:00Z`);
-  if (Number.isNaN(date.getTime()) || date > now) return null;
+  if (Number.isNaN(date.getTime()) || value > latestBirthDate(now)) return null;
   // Reject 2026-02-31, which Date would roll into March.
   if (date.toISOString().slice(0, 10) !== value) return null;
   return date;

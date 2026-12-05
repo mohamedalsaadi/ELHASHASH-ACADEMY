@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ageOn, guardianAge, isChild, needsGuardian, parseBirthDate, studentAgeError } from "./age";
+import { ageOn, guardianAge, isChild, latestBirthDate, needsGuardian, parseBirthDate, studentAgeError } from "./age";
 
 const now = new Date("2026-11-06T12:00:00Z");
 
@@ -68,11 +68,19 @@ describe("studentAgeError", () => {
 describe("parseBirthDate", () => {
   it("accepts a real date and rejects an impossible one", () => {
     expect(parseBirthDate("2009-03-14", now)?.toISOString().slice(0, 10)).toBe("2009-03-14");
-    expect(parseBirthDate("2026-02-31", now)).toBeNull();
+    expect(parseBirthDate("2010-02-31", now)).toBeNull();
     expect(parseBirthDate("not-a-date", now)).toBeNull();
   });
 
   it("rejects a future birthday", () => {
     expect(parseBirthDate("2027-01-01", now)).toBeNull();
+  });
+
+  // Three Grade 12 students were stored as born in 2026: the picker was left on today.
+  it("rejects a date picker left on today, and anything under 5 years ago", () => {
+    expect(parseBirthDate("2026-11-06", now)).toBeNull();
+    expect(parseBirthDate("2021-11-07", now)).toBeNull();
+    expect(parseBirthDate("2021-11-06", now)).not.toBeNull();
+    expect(latestBirthDate(now)).toBe("2021-11-06");
   });
 });

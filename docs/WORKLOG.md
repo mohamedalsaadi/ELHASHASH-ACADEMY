@@ -37,9 +37,11 @@ Git history has the rest (`git log --oneline`).
     `learnerFor` (a parent watching a child's plans) is gone.
   - `GUARDIAN_AGE` by the grade's country: AE 13 (no guardian from 13), EG 15, SA 18, and OM/KW/QA/BH set to 18
     without a check. `needsGuardian` drives the existing guardian link before buying, live lessons and AI.
-- **Old accounts.** 3 live students are under 13 (2 paid). Each subscriber page now has "Move to a parent account"
-  for an under-13 student: the courses move to the parent's account and the child's account is erased
-  (`admin/subscribers/[id]/actions.ts`). An admin does this after deploy, after speaking with the family.
+- **Bad birth dates, not children.** 3 live Grade 12 students were stored as born in 2026 (the date picker left on
+  today). The owner confirmed every subscriber is over 13. The new sign-in rule would have locked them out, so
+  `parseBirthDate` now refuses a date less than 5 years ago (`latestBirthDate`, also the inputs' `max`), and the
+  3 stored dates must be cleared before deploy so the profile page asks again (owner approval needed for that
+  live-data change). A "move to a parent account" admin tool was built and then removed as unneeded.
 - **Text.** /privacy and /terms (ar + en) state the rules; `TERMS_VERSION` and `PRIVACY_VERSION` are now
   2026-12-06, so everyone accepts once again. `docs/store-submission.md`, `docs/compliance/ropa.md` and
   `docs/launch-checklist.md` updated.
@@ -47,7 +49,7 @@ Git history has the rest (`git log --oneline`).
 - **Open:**
   - One lawyer review: the UAE reading of Decree-Law 26/2025, the four unchecked Gulf ages, the legal wording, and
     ADEK/KHDA licensing.
-  - The 3 account moves after deploy.
+  - Clear the 3 wrong birth dates on the live database before deploy.
 
 ## 2026-12-05: real app feel + in-app purchase with refund protection (branch `claude/angry-pascal-4a2d9e`, not pushed)
 

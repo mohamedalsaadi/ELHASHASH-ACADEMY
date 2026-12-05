@@ -6,7 +6,7 @@ import { field } from "@/components/ui/form";
 import { PhoneField } from "@/components/ui/PhoneField";
 import { Req } from "@/components/ui/Req";
 import { CountryGrade, type GradeGroup } from "@/components/CountryGrade";
-import { isChild, needsGuardian, parseBirthDate } from "@/lib/age";
+import { isChild, latestBirthDate, needsGuardian, parseBirthDate } from "@/lib/age";
 
 /**
  * The birth date, and the guardian's details only under the country's guardian age (same rule as the sign-up form).
@@ -24,7 +24,7 @@ export function BirthAndGuardian({ groups, countryCode, gradeInvalid }: { groups
       {groups && <CountryGrade groups={groups} invalid={gradeInvalid} onCountry={setCountry} />}
       <label className="grid gap-2 text-label text-ink-muted">
         <Req>{t("dateOfBirth")}</Req>
-        <input type="date" name="dateOfBirth" required max={new Date().toISOString().slice(0, 10)} value={dob} onChange={(e) => setDob(e.target.value)} dir="ltr" className={field} />
+        <input type="date" name="dateOfBirth" required max={latestBirthDate()} value={dob} onChange={(e) => setDob(e.target.value)} dir="ltr" className={field} />
         <span className="text-label">{t("dateOfBirthHint")}</span>
       </label>
       {child && (

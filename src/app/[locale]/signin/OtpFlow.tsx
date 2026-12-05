@@ -8,7 +8,7 @@ import { PhoneField } from "@/components/ui/PhoneField";
 import { Req } from "@/components/ui/Req";
 import { field, label } from "@/components/ui/form";
 import { Link } from "@/i18n/navigation";
-import { isChild, needsGuardian, parseBirthDate } from "@/lib/age";
+import { isChild, latestBirthDate, needsGuardian, parseBirthDate } from "@/lib/age";
 import { otpStep, type OtpState } from "./otp-actions";
 
 function Go({ children, pending, step }: { children: React.ReactNode; pending: string; step?: string }) {
@@ -107,7 +107,7 @@ export function OtpFlow({ groups, locale, next, parent }: { groups: GradeGroup[]
             <CountryGrade groups={groups} defaultGradeId={String(v?.gradeId ?? "")} invalid={err === "invalid_grade"} describedBy="otp-error" onCountry={setCountry} />
             <label className={label}>
               <Req>{ts("dateOfBirth")}</Req>
-              <input type="date" name="dateOfBirth" required max={new Date().toISOString().slice(0, 10)} value={dob} onChange={(e) => setDob(e.target.value)} dir="ltr" className={field} />
+              <input type="date" name="dateOfBirth" required max={latestBirthDate()} value={dob} onChange={(e) => setDob(e.target.value)} dir="ltr" className={field} />
               <span className="text-label">{ts("dateOfBirthHint")}</span>
             </label>
             {child && (

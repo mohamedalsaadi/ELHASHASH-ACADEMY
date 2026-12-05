@@ -1818,14 +1818,6 @@
       "sentryOn": "Error monitoring (Sentry) is on.",
       "sentryOff": "Error monitoring is off: set SENTRY_DSN in Vercel to turn it on.",
       "sentryTest": "Send a test error"
-    },
-    "moveChild": {
-      "title": "Under 13: move to a parent account",
-      "hint": "Dhirwa keeps no accounts for children under 13. After speaking with the family, enter the parent account phone: the courses move to the parent and this account is erased. This cannot be undone.",
-      "phone": "Parent account phone",
-      "submit": "Move courses and erase this account",
-      "notChild": "This is not an under-13 student account.",
-      "noParent": "No parent account with this phone. The parent signs up as a parent first."
     }
   },
   "account": {

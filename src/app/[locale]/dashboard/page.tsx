@@ -1,5 +1,6 @@
 import { RATE_AT_PCT } from "@/lib/review-eligibility";
 import { pick } from "@/lib/content";
+import { latestBirthDate } from "@/lib/age";
 import { pageMetadata } from "@/lib/seo";
 import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -334,7 +335,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                 type="date"
                 name="dateOfBirth"
                 required
-                max={now.toISOString().slice(0, 10)}
+                max={latestBirthDate(now)}
                 className="min-h-11 rounded-sm border border-rule bg-surface px-3 text-body text-ink"
               />
             </label>

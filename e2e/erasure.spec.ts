@@ -10,6 +10,8 @@ test("a student can erase the account, and it cannot sign in again", async ({ pa
   const student = await freshStudent(`erase-${loc}-${test.info().project.name}`);
   const { free } = await lessonsOf("eg-12-math");
   await completeLesson(student.id, free);
+  // A store-app phone registered for notices.
+  await sql(`INSERT INTO "PushDevice" (id, "userId", token, platform, "updatedAt") VALUES ($1, $2, $3, 'ANDROID', now())`, [`pd-${student.id}`, student.id, `e2e-token-${student.id}`]);
 
   await signInAs(page, loc, student.phone);
   await page.goto(`/${loc}/account`);
@@ -29,6 +31,8 @@ test("a student can erase the account, and it cannot sign in again", async ({ pa
 
   const views = await sql(`SELECT 1 FROM "LessonView" WHERE "userId" = $1`, [student.id]);
   expect(views).toHaveLength(0);
+  const devices = await sql(`SELECT 1 FROM "PushDevice" WHERE "userId" = $1`, [student.id]);
+  expect(devices).toHaveLength(0);
 
   // The old mobile number is no longer a way in.
   await page.context().clearCookies();

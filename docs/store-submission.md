@@ -174,7 +174,8 @@ ar `ثانوية,دروس,رياضيات,فيزياء,كيمياء,أحياء,و
 en `secondary,grade 12,math,physics,chemistry,biology,homework,live class,revision,GCC`
 
 **Category:** Education (both). **Support URL:** https://dhirwa.ae/ar/contact . **Privacy policy:** https://dhirwa.ae/ar/privacy .
-**Account deletion** (Apple 5.1.1(v), Play's deletion URL): in the app and on the web at https://dhirwa.ae/ar/account .
+**Account deletion** (Apple 5.1.1(v), Play's deletion URL): in the app under Account, and the public page
+https://dhirwa.ae/ar/delete-account (give this one to Play).
 
 ## Privacy answers
 
@@ -205,8 +206,8 @@ browsing history, photos library access beyond a file the student picks, audio.
 
 ### Google Play: Data safety
 
-- Collected, not shared. Encrypted in transit: **Yes**. Users can ask for deletion: **Yes** (in the app and at
-  https://dhirwa.ae/ar/account).
+- Collected, not shared. Encrypted in transit: **Yes**. Users can ask for deletion: **Yes**. Deletion URL:
+  https://dhirwa.ae/ar/delete-account (public, no sign-in; it explains deleting in the app or on the website).
 - Personal info: Name (required), Email address (optional), Phone number (required), User IDs (required),
   Other info: date of birth and grade (required). Purpose: App functionality, Account management.
 - Financial info: Purchase history (required). Purpose: App functionality.
@@ -216,16 +217,19 @@ browsing history, photos library access beyond a file the student picks, audio.
 - App info and performance: Crash logs and Diagnostics (required). Purpose: App functionality.
 - Device or other IDs: the push token (optional). Purpose: App functionality.
 - Target audience (Play "Target audience and content"): 13-15, 16-17 and 18+. Not under 13, so the Families
-  programme does not apply.
+  programme does not apply. The app enforces it: an under-13 student cannot sign up or sign in inside the app
+  (`appRefusesMinor` in `src/lib/app-platform.ts`); younger students keep the website with a guardian.
 
-**Before you submit:** the privacy policy at /privacy must name push notifications, in-app purchases, and Firebase
-(Google) and RevenueCat as suppliers. That is a text change with a new `PRIVACY_VERSION`, which asks everyone to accept again; decide when.
+**Privacy policy:** done. /privacy (version 2026-12-05) names push notifications, in-app purchases through Apple and
+Google, Firebase Cloud Messaging and RevenueCat, and says the apps are for 13 and over. Everyone accepts it once again.
 
 ## Age rating
 
 - Apple questionnaire: no violence, sexual content, gambling, drugs or horror: answer **None** to each. "Unrestricted
   web access": **No** (the app only shows dhirwa.ae; outside links open the phone's browser). "User-generated
-  content / messaging": **Yes, moderated** (students write privately to their teacher; nothing is public). Expect
+  content / messaging": **Yes, moderated** (students write privately to their teacher; course reviews are public,
+  low ratings wait for an admin, and an admin can remove any review; every review and question thread has a Report link, and a teacher can block a
+  student from asking). Expect
   **4+** or **9+**; the content is suitable for the whole 13-18 audience either way.
 - Play (IARC questionnaire): category Education, the same answers; "users can interact": Yes (with teachers). Expect
   Everyone / PEGI 3.
@@ -277,6 +281,17 @@ hides those buttons, so it is not needed. If they ever come back inside the app,
   TestFlight build. If it shows an error, VdoCipher's iOS support settings for the account are the first place to look.
 - **iPhone push**: needs the APNs key (step 3.4), a TestFlight build and a real iPhone. Simulators do not get push.
 - **Android video on a real phone**: Widevine on an emulator is limited; confirm on a phone too.
+
+## Kept in sync
+
+Change these together, or a store review will find the mismatch:
+- `/privacy` (and its `PRIVACY_VERSION` in `src/lib/legal.ts`), `docs/compliance/processors.md`, and the Data safety and
+  App Privacy answers above.
+- `/delete-account` and the deletion URL in Play Console.
+- `MINOR_AGE` in `src/lib/age.ts` (via `appRefusesMinor`) and the Play target audience.
+- `appendUserAgent` in `mobile/capacitor.config.json` and `platformOf` in `src/lib/app-platform.ts`: the site hides
+  Ziina, prices and Google sign-in only when it sees `DhirwaApp/ios` or `DhirwaApp/android`.
+- `eraseAccount` in `src/lib/erasure.ts` and every table that holds a person's data (push tokens included).
 
 ## For developers
 

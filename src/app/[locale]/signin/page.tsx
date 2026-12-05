@@ -4,7 +4,7 @@ import { AuthError } from "next-auth";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AuthShell } from "@/app/[locale]/signin/AuthShell";
 import { redirect } from "next/navigation";
-import { signIn } from "@/auth";
+import { AppAgeError, signIn } from "@/auth";
 import { SocialButtons } from "@/components/auth/SocialButtons";
 import { OtpFlow } from "./OtpFlow";
 import { gradeGroups } from "@/lib/catalog";
@@ -40,7 +40,8 @@ export default async function SignInPage({
     } catch (e) {
       if (e instanceof AuthError) {
         const entered = encodeURIComponent(String(form.get("login") ?? ""));
-        redirect(`/${locale}/signin?error=1&next=${encodeURIComponent(target)}&login=${entered}`);
+        const code = e instanceof AppAgeError ? "app_age" : "1";
+        redirect(`/${locale}/signin?error=${code}&next=${encodeURIComponent(target)}&login=${entered}`);
       }
       throw e;
     }
@@ -96,7 +97,7 @@ export default async function SignInPage({
         </label>
         {error && (
           <p id="signin-error" role="alert" className="text-small text-down">
-            {error === "AccessDenied" ? t("googleFailed") : t("error")}
+            {error === "AccessDenied" ? t("googleFailed") : error === "app_age" ? t("appAge") : t("error")}
           </p>
         )}
         {verified && (

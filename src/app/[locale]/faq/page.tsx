@@ -1,6 +1,7 @@
 import { setRequestLocale } from "next-intl/server";
 import { LegalPage, Mail, type Section } from "@/components/LegalPage";
 import { Link } from "@/i18n/navigation";
+import { appPlatform } from "@/lib/app-platform";
 import { alternates } from "@/lib/seo";
 
 export function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -141,9 +142,14 @@ const en: Section[] = [
   },
 ];
 
+/** Website-only answers: paying through Ziina (the apps may not point to another way to pay) and installing from the browser. */
+const WEB_ONLY = new Set(["ما طرق الدفع؟", "كيف أثبّت التطبيق؟", "What payment methods are there?", "How do I install the app?"]);
+
 export default async function FaqPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const isAr = locale === "ar";
-  return <LegalPage numbered={false} locale={locale} title={isAr ? "الأسئلة الشائعة" : "Frequently asked questions"} sections={isAr ? ar : en} />;
+  const inApp = Boolean(await appPlatform());
+  const sections = (isAr ? ar : en).filter((s) => !(inApp && WEB_ONLY.has(s.h)));
+  return <LegalPage numbered={false} locale={locale} title={isAr ? "الأسئلة الشائعة" : "Frequently asked questions"} sections={sections} />;
 }

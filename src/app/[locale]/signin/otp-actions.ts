@@ -5,7 +5,8 @@ import bcrypt from "bcryptjs";
 import { AuthError } from "next-auth";
 import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
-import { signIn } from "@/auth";
+import { AppAgeError, signIn } from "@/auth";
+import { appRefusesMinor } from "@/lib/app-platform";
 import { Prisma } from "@/generated/prisma/client";
 import { currentSrc, logEvent } from "@/lib/analytics";
 import { ageOn, MINOR_AGE, parseBirthDate } from "@/lib/age";
@@ -38,6 +39,7 @@ export type OtpError =
   | "invalid_grade"
   | "invalid_birthdate"
   | "too_young"
+  | "app_age"
   | "guardian_required"
   | "terms_required";
 
@@ -56,6 +58,7 @@ async function openSession(phone: string, role: string, locale: string, next: un
   try {
     await signIn("otp", { proof: signProof(phone), redirectTo: homeFor(role, locale, next) });
   } catch (e) {
+    if (e instanceof AppAgeError) return "app_age" as const;
     if (e instanceof AuthError) return "staff" as const;
     throw e; // the redirect itself
   }
@@ -149,6 +152,7 @@ export async function otpStep(_: OtpState, form: FormData): Promise<OtpState> {
 
   const dob = !parent && d.dateOfBirth ? parseBirthDate(d.dateOfBirth) : null;
   const minor = dob !== null && ageOn(dob) < MINOR_AGE;
+  if (!parent && appRefusesMinor((await headers()).get("user-agent"), { role: "STUDENT", dateOfBirth: dob })) return { ...here, error: "app_age" };
   if (minor && (d.guardianPhone === phone || (!guardianViaWhatsApp() && !d.guardianEmail))) return { ...here, error: "guardian_required" };
   const guardianToken = minor ? newToken() : null;
   try {

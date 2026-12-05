@@ -34,11 +34,13 @@ async function main() {
     }
   }
 
+  // Students are 13 or older, so checkout does not stop for a missing birth date or a guardian.
+  const dob = (role: string) => (role === "STUDENT" ? new Date("2008-01-01") : null);
   const user = (p: (typeof PERSONAS)[keyof typeof PERSONAS], gradeId?: string) =>
     db.user.upsert({
       where: { phone: p.phone },
-      update: { passwordHash: hash, role: p.role, gradeId, termsAcceptedAt: new Date() },
-      create: { name: p.name, phone: p.phone, role: p.role, gradeId, passwordHash: hash, termsAcceptedAt: new Date() },
+      update: { passwordHash: hash, role: p.role, gradeId, termsAcceptedAt: new Date(), dateOfBirth: dob(p.role) },
+      create: { name: p.name, phone: p.phone, role: p.role, gradeId, passwordHash: hash, termsAcceptedAt: new Date(), dateOfBirth: dob(p.role) },
     });
   await user(PERSONAS.admin);
   const teacherEg = await user(PERSONAS.teacherEg);

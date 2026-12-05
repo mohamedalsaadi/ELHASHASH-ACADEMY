@@ -27,7 +27,7 @@ const ar: Section[] = [
     body: (
       <ul>
         <li>بيانات الحساب: الاسم، رقم الموبايل، البريد الإلكتروني، الصف، وكود ربط ولي الأمر.</li>
-        <li>بيانات الدفع: العملة والمبلغ ومرجع العملية من Ziina. لا نحتفظ برقم البطاقة.</li>
+        <li>بيانات الدفع: العملة والمبلغ ومرجع العملية من Ziina. لا نحتفظ برقم البطاقة. الشراء داخل التطبيقين يُدفع إلى Apple (App Store) أو Google (Google Play) ويحتفظان هما ببيانات الدفع، ونستلم المنتج والسعر والبلد والتاريخ ورقم العملية فقط.</li>
         <li>بيانات الاستخدام: الدرجات المكتملة، الإجابات والأسئلة، حضور الحصص المباشرة، والجهاز وعنوان IP لحماية الدروس.</li>
         <li>رسائل الدعم التي ترسلها إلينا.</li>
       </ul>
@@ -49,7 +49,7 @@ const ar: Section[] = [
     h: "من يعالج البيانات",
     body: (
       <p>
-        نستخدم مزودين يعالجون البيانات نيابة عنا: Neon (قاعدة البيانات)، Vercel (الاستضافة)، Ziina (الدفع)،
+        نستخدم مزودين يعالجون البيانات نيابة عنا: Neon (قاعدة البيانات)، Vercel (الاستضافة)، Ziina (الدفع)، Apple وGoogle (الشراء داخل التطبيقين)، RevenueCat (سجل مشتريات التطبيقين: معرّف الحساب ورقم العملية والمنتج والسعر والبلد والتاريخ، دون أي بيانات بطاقة)، Google Firebase Cloud Messaging (إيصال الإشعارات إلى التطبيقين: رمز الجهاز ونص الإشعار)،
         VdoCipher (حماية الفيديو)، وResend (البريد)، وCloudflare Turnstile (فحص يتأكد أن نماذج التسجيل والتواصل يرسلها إنسان، يقرأ إشارات تقنية من المتصفح وعنوان IP ولا يضع كوكي تتبع). تُفتح الحصص المباشرة عبر رابط يقدّمه المدرّس (Zoom أو Microsoft Teams أو Google Meet)، ويُستضاف الاجتماع خارج ذروة ولا تسجّله. وعند تفعيل التصحيح الآلي لكورس، يُرسل
         نص إجابة الطالب والصور التي يرفعها إلى Google (Gemini) لاقتراح درجة يراجعها المدرّس. وصندوق الاقتراحات مجهول: لا نحفظ اسمًا ولا بريدًا، ونُخفي أرقام الهاتف والبريد داخل النص، ثم يُرسل النص إلى Google (Gemini) ليلخّصه للمالك. والملاحظة الأسبوعية لوليّ الأمر يكتبها الذكاء الاصطناعي (Google Gemini) من أرقام التقدّم المخزّنة وتعليقات المدرّس الأخيرة فقط، ولا يُرسل اسم حساب الطفل ولا بريده ولا هاتفه. وعند تفعيل «اسأل عن هذا الدرس» لكورس، يُرسل سؤال الطالب مع ملخص الدرس وصفحاته إلى Google (Gemini) ليجيب منها فقط، ولا نحفظ السؤال ولا الجواب. لا نبيع بياناتك.
       </p>
@@ -104,7 +104,7 @@ const ar: Section[] = [
       <p>
         قاعدة البيانات مستضافة لدى Neon في فرانكفورت بألمانيا، والملفات المرفوعة وإيصالات PDF لدى Vercel في باريس بفرنسا،
         ويعمل الموقع من منطقة دبي. يُرسَل البريد عبر Resend في الولايات المتحدة، ويُشغَّل الفيديو المحمي عبر VdoCipher، وتُعالَج
-        طلبات التصحيح الآلي لدى Google في الولايات المتحدة. أي أن بياناتك قد تُعالَج خارج الإمارات. نرسل لكل مزوّد ما يلزمه
+        طلبات التصحيح الآلي لدى Google في الولايات المتحدة، وسجل مشتريات التطبيقين لدى RevenueCat في الولايات المتحدة، وإشعارات التطبيقين عبر Google Firebase. أي أن بياناتك قد تُعالَج خارج الإمارات. نرسل لكل مزوّد ما يلزمه
         لخدمتك فقط، ونعتمد اتفاقيات معالجة البيانات التي يقدّمها.
       </p>
     ),
@@ -123,9 +123,11 @@ const ar: Section[] = [
     h: "التطبيقات",
     body: (
       <p>
-        تطبيقا ذروة على iPhone وAndroid يفتحان هذا الموقع نفسه، فتنطبق عليهما هذه السياسة. إذا سمحت بالإشعارات نحفظ رمز
-        الإشعارات الخاص بجهازك مع حسابك لنرسل التذكيرات والإجابات إلى ذلك الجهاز فقط، ويُحذف مع حسابك. لا يحتوي التطبيقان على
-        أي أداة إعلانات أو تتبّع، ولا نتتبعك عبر تطبيقات أو مواقع أخرى.
+        تطبيقا ذروة على iPhone وAndroid يفتحان هذا الموقع نفسه، فتنطبق عليهما هذه السياسة، وهما للطلاب من عمر 13 عامًا فأكثر.
+        إذا سمحت بالإشعارات نحفظ رمز الإشعارات الخاص بجهازك مع حسابك، ونرسله مع نص الإشعار إلى Google Firebase Cloud Messaging
+        لنوصل التذكيرات والإجابات إلى ذلك الجهاز فقط. يمكنك إيقاف الإشعارات من إعدادات الهاتف، ويُحذف الرمز عند تسجيل الخروج أو
+        مع حسابك. الشراء داخل التطبيقين يتم عبر Apple أو Google وفق شروطهما. لا يحتوي التطبيقان على أي أداة إعلانات أو تتبّع،
+        ولا نتتبعك عبر تطبيقات أو مواقع أخرى.
       </p>
     ),
   },
@@ -153,7 +155,7 @@ const en: Section[] = [
     body: (
       <ul>
         <li>Account data: name, mobile number, email, grade, and the parent-link code.</li>
-        <li>Payment data: currency, amount, and the transaction reference from Ziina. We never store card numbers.</li>
+        <li>Payment data: currency, amount, and the transaction reference from Ziina. We never store card numbers. A purchase inside the apps is paid to Apple (App Store) or Google (Google Play), who hold your payment details; we receive only the product, price, country, date and transaction number.</li>
         <li>Usage data: completed lessons, questions and answers, live-session attendance, and the device/IP used for the one-device guard.</li>
         <li>Support messages you send us.</li>
       </ul>
@@ -175,7 +177,7 @@ const en: Section[] = [
     h: "Who processes it",
     body: (
       <p>
-        We use providers that process data on our behalf: Neon (database), Vercel (hosting), Ziina (payments),
+        We use providers that process data on our behalf: Neon (database), Vercel (hosting), Ziina (payments), Apple and Google (purchases inside the apps), RevenueCat (the apps&apos; purchase records: account id, transaction number, product, price, country and dates, no card data), Google Firebase Cloud Messaging (delivering notifications to the apps: the device token and the notice text),
         VdoCipher (video protection), Resend (email) and Cloudflare Turnstile (a check that sign-up and contact forms are sent by a person; it reads technical browser signals and the IP address and sets no tracking cookie). Live lectures open through a link the teacher provides (Zoom, Microsoft Teams or Google Meet); the meeting is hosted outside Dhirwa and Dhirwa does not record it. When automatic grading is switched on
         for a course, the written answer a student submits and any uploaded photos are sent to Google (Gemini) for a suggested
         mark that the teacher reviews. The suggestion box is anonymous: we keep no name or email, mask any phone number or email typed into the text, and send the text to Google (Gemini) to summarise it for the owner. The weekly note to a parent is written by AI (Google Gemini) from stored progress numbers and the latest teacher comments only. The account name, email and phone number of the child are not sent. When Ask about this lesson is switched on for a course, the question a student types is sent with the lesson notes and pages to Google (Gemini) so it can answer from them only; we do not keep the question or the answer. We do not sell your data.
@@ -236,7 +238,7 @@ your account at any time.
       <p>
         The database is hosted by Neon in Frankfurt, Germany. Uploaded files and PDF receipts are stored by Vercel in Paris,
         France, and the site runs from Vercel&apos;s Dubai region. Email is sent through Resend in the United States, protected
-        video is played through VdoCipher, and automatic-grading requests are processed by Google in the United States. So your
+        video is played through VdoCipher, automatic-grading requests are processed by Google in the United States, the apps&apos; purchase records by RevenueCat in the United States, and app notifications through Google Firebase. So your
         data may be processed outside the UAE. We send each provider only what it needs to serve you, and we rely on the data
         processing terms each one offers.
       </p>
@@ -256,10 +258,12 @@ your account at any time.
     h: "Apps",
     body: (
       <p>
-        The Dhirwa apps for iPhone and Android open this same site, so this policy covers them. If you allow notifications, we
-        store your device&apos;s notification token with your account to send reminders and answers to that device only, and it
-        is erased with your account. The apps contain no advertising or tracking tool, and we do not track you across other
-        apps or websites.
+        The Dhirwa apps for iPhone and Android open this same site, so this policy covers them; they are for students aged 13
+        and over. If you allow notifications, we store your device&apos;s notification token with your account and send it,
+        with the notice text, to Google Firebase Cloud Messaging to deliver reminders and answers to that device only. You can
+        turn notifications off in your phone&apos;s settings, and the token is removed when you sign out or erase your account.
+        Purchases inside the apps go through Apple or Google under their terms. The apps contain no advertising or tracking
+        tool, and we do not track you across other apps or websites.
       </p>
     ),
   },

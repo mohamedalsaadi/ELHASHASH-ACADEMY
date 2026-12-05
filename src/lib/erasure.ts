@@ -48,6 +48,8 @@ export async function eraseAccount(userId: string): Promise<ErasureCounts> {
     await count(trx.notification.deleteMany({ where: { userId } }));
     await count(trx.token.deleteMany({ where: { userId } }));
     await count(trx.deviceSession.deleteMany({ where: { userId } }));
+    // The User row is kept (anonymised), so the cascade never fires: the phone's push token goes here.
+    await count(trx.pushDevice.deleteMany({ where: { userId } }));
     await count(trx.parentCode.deleteMany({ where: { studentId: userId } }));
     await count(trx.parentLink.deleteMany({ where: { OR: [{ parentId: userId }, { studentId: userId }] } }));
     await count(trx.guardianConsent.deleteMany({ where: { OR: [{ studentId: userId }, { parentId: userId }] } }));

@@ -24,6 +24,18 @@ Git history has the rest (`git log --oneline`).
   - The old plan ideas (monthly plan, "ways to learn") are hidden, not deleted.
   - Migrations stay additive. Keep the `2027-full-release` tag (`f0bf453`).
 
+## 2026-12-05: store apps aligned with Google Play (open items closed)
+
+- **Merged** `claude/amazing-franklin-93e989` (Capacitor shell, FCM push, RevenueCat plugin) into this branch locally (a3b126e). Not pushed.
+- **Erasure.** `eraseAccount` now deletes `PushDevice` rows (the User row is kept, so the cascade never fired); `e2e/erasure.spec.ts` checks it.
+- **Privacy** (same version 2026-12-05, one re-accept): Firebase Cloud Messaging, RevenueCat, purchases through Apple/Google, apps are 13+.
+- **13+ in the apps** (owner decision): `appRefusesMinor` in `src/lib/app-platform.ts`; password and phone sign-up return `app_age`, sign-in throws `AppAgeError` after the password check. Website keeps the guardian flow.
+- **FAQ** hides the Ziina payment answer and the browser-install answer in the app. `/refund`, staff money pages and the plans line stay: not sales, not steering.
+- **e2e**: seed students get a 2008 birth date (fixes the checkout.spec redirects to /complete-profile); dummy Google client in `scripts/e2e.mjs` so the app test proves the button is hidden; new store-app cases (under-13 sign-in, FAQ).
+- **docs/store-submission.md**: deletion URL /delete-account, UGC answer, 13+ enforced, privacy done, new "Kept in sync" list.
+- Checks: tsc, 744 unit tests, build clean. **e2e not run yet** for this change (store-app, checkout, signup, erasure specs).
+- **Open.** Owner approves push (applies `question_block` and `push_devices` migrations). In-app purchase server work is its own session.
+
 ## 2026-12-05: store-app review rules (learn-only apps)
 
 - **Why.** The App Store and Google Play apps are a Capacitor wrapper that loads dhirwa.ae with `DhirwaApp/ios` or `DhirwaApp/android` on the User-Agent. Owner decision 2026-12-05: learn-only apps, nothing sold inside them and no hint to buy elsewhere (App Store 3.1.1 and 3.1.3, Play payments policy); no Google/Microsoft sign-in in the apps (Google refuses OAuth in WebViews; App Store 4.8).

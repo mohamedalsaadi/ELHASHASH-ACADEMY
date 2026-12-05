@@ -1,4 +1,4 @@
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import MicrosoftEntraID from "next-auth/providers/microsoft-entra-id";
@@ -10,6 +10,7 @@ import bcrypt from "bcryptjs";
 import { BCRYPT_COST, signInSchema } from "@/lib/schemas/auth";
 import { findUserByPhone } from "@/lib/user-phone";
 import { readProof } from "@/lib/otp";
+import { appRefusesMinor } from "@/lib/app-platform";
 import { randomUUID } from "node:crypto";
 import { db } from "@/lib/db";
 import { clientIp } from "@/lib/client-ip";
@@ -44,6 +45,11 @@ export const RECHECK_MS = Number(process.env.SESSION_RECHECK_MS ?? 5 * 60_000);
 const SEVEN_DAYS = 7 * 24 * 60 * 60;
 
 const NO_ACCOUNT_HASH = bcrypt.hashSync(randomUUID(), BCRYPT_COST);
+
+/** An under-13 student signing in inside a store app (13+); the sign-in page shows why instead of "wrong password". */
+export class AppAgeError extends CredentialsSignin {
+  code = "app_age";
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt", maxAge: SEVEN_DAYS },
@@ -92,6 +98,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           await logWarn("auth.refused", "password sign-in refused: account locked after 10 wrong passwords", { sample: 600_000 });
           return null;
         }
+        // Checked after the password, so a wrong guess never learns that an account belongs to a child.
+        if (appRefusesMinor(request.headers.get("user-agent"), user)) throw new AppAgeError();
         return { id: user.id, name: user.name, role: user.role, pwdAt: user.passwordChangedAt?.getTime() ?? 0 };
       },
     }),
@@ -100,7 +108,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     Credentials({
       id: "otp",
       credentials: { proof: {} },
-      async authorize(raw) {
+      async authorize(raw, request) {
         const phone = typeof raw?.proof === "string" ? readProof(raw.proof) : null;
         if (!phone) return null;
         const user = await db.user.findUnique({ where: { phone } });
@@ -108,6 +116,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           await logWarn("auth.refused", "phone sign-in refused: staff or erased account", { sample: 600_000 });
         }
         if (!user || user.deletedAt || (user.role !== "STUDENT" && user.role !== "PARENT")) return null;
+        if (appRefusesMinor(request.headers.get("user-agent"), user)) throw new AppAgeError();
         return { id: user.id, name: user.name, role: user.role, pwdAt: user.passwordChangedAt?.getTime() ?? 0 };
       },
     }),

@@ -25,6 +25,7 @@ vi.mock("next-auth", () => ({
     h.cfg = cfg;
     return { handlers: {}, auth: vi.fn(), signIn: vi.fn(), signOut: vi.fn() };
   },
+  CredentialsSignin: class extends Error {},
 }));
 vi.mock("next-auth/providers/credentials", () => ({ default: (c: unknown) => c }));
 vi.mock("next-auth/providers/google", () => ({ default: { id: "google" } }));
@@ -86,6 +87,15 @@ describe("password authorize", () => {
     h.db.user.findUnique.mockResolvedValue({ ...student, deletedAt: new Date() });
     expect(await password().authorize(login, req)).toBeNull();
   });
+
+  it("refuses an under-13 student inside the store app, after the password", async () => {
+    const child = { ...student, dateOfBirth: new Date("2016-01-01") };
+    const app = { headers: new Headers({ "user-agent": "Mozilla/5.0 (Linux; Android 15; wv) DhirwaApp/android" }) };
+    h.db.user.findUnique.mockResolvedValue(child);
+    await expect(password().authorize(login, app)).rejects.toMatchObject({ code: "app_age" });
+    expect(await password().authorize({ ...login, password: "nope" }, app)).toBeNull();
+    expect(await password().authorize(login, req)).toMatchObject({ id: "u1" });
+  });
 });
 
 describe("otp authorize", () => {
@@ -94,19 +104,19 @@ describe("otp authorize", () => {
   it("signs in a student and a parent by phone", async () => {
     for (const role of ["STUDENT", "PARENT"]) {
       h.db.user.findUnique.mockResolvedValue({ ...student, role });
-      expect(await otp().authorize({ proof: "p" })).toMatchObject({ id: "u1", role });
+      expect(await otp().authorize({ proof: "p" }, req)).toMatchObject({ id: "u1", role });
     }
   });
 
   it("refuses staff, erased accounts and a bad proof", async () => {
     for (const role of ["INSTRUCTOR", "ADMIN"]) {
       h.db.user.findUnique.mockResolvedValue({ ...student, role });
-      expect(await otp().authorize({ proof: "p" })).toBeNull();
+      expect(await otp().authorize({ proof: "p" }, req)).toBeNull();
     }
     h.db.user.findUnique.mockResolvedValue({ ...student, deletedAt: new Date() });
-    expect(await otp().authorize({ proof: "p" })).toBeNull();
+    expect(await otp().authorize({ proof: "p" }, req)).toBeNull();
     h.proof.mockReturnValue(null);
-    expect(await otp().authorize({ proof: "bad" })).toBeNull();
+    expect(await otp().authorize({ proof: "bad" }, req)).toBeNull();
   });
 });
 

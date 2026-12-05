@@ -3,6 +3,7 @@
 import bcrypt from "bcryptjs";
 import { headers } from "next/headers";
 import { signIn } from "@/auth";
+import { appRefusesMinor } from "@/lib/app-platform";
 import { currentSrc, logEvent } from "@/lib/analytics";
 import { ageOn, MINOR_AGE, parseBirthDate } from "@/lib/age";
 import { guardianViaWhatsApp, sendGuardianRequest } from "@/lib/guardian";
@@ -29,6 +30,7 @@ export type SignUpState = {
     | "invalid_grade"
     | "invalid_birthdate"
     | "too_young"
+    | "app_age"
     | "guardian_required"
     | "terms_required"
     | "check_email"
@@ -101,6 +103,7 @@ export async function signUp(_: SignUpState, form: FormData): Promise<SignUpStat
   const minor = age !== null && age < MINOR_AGE;
   const name = maskContacts(parsed.data.name).text;
   if (name.trim().length < 2) return { error: "invalid_name", values };
+  if (!isParent && appRefusesMinor((await headers()).get("user-agent"), { role: "STUDENT", dateOfBirth: dob })) return { error: "app_age", values };
   // The guardian must be someone else, and the link must have a way to reach them.
   if (minor && (guardianPhone === phone || (!guardianViaWhatsApp() && !guardianEmail))) return { error: "guardian_required", values };
   if (!isParent && !(await gradeInCountry(gradeId!, parsed.data.countryId!))) return { error: "invalid_grade", values };

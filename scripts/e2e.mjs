@@ -28,6 +28,8 @@ const env = {
   RESEND_API_KEY: "", DAILY_API_KEY: "", GEMINI_API_KEY: "", ZIINA_API_KEY: "", CRON_SECRET: "e2e-cron", RESEND_INBOUND_SECRET: "whsec_ZTJlLWluYm91bmQtc2VjcmV0",
   STRIPE_SECRET_KEY: "", STRIPE_WEBHOOK_SECRET: "", VDOCIPHER_API_SECRET: "", BLOB_READ_WRITE_TOKEN: "",
   VERCEL_OIDC_TOKEN: "",
+  // A dummy Google client, so the sign-in page renders the button (never clicked) and the store-app spec can see it hidden.
+  AUTH_GOOGLE_ID: "e2e-google", AUTH_GOOGLE_SECRET: "e2e-google",
 };
 const run = (cmd) => execSync(cmd, { stdio: "inherit", env });
 

@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { Prisma, type NotificationKind } from "@/generated/prisma/client";
 import { db } from "./db";
 import { formatMoney } from "./format";
+import { pushLater } from "./push";
 import { appUrl, emailLayout, sendMail } from "./mail";
 import { isOptionalKind, unsubscribeUrl } from "./unsubscribe";
 
@@ -44,6 +45,7 @@ export async function createNotification(input: NotificationInput) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return null;
     throw e;
   }
+  pushLater([notification]);
 
   // Someone who unsubscribed still gets receipts and system mail, and still sees every notice in the app.
   if (input.email !== false && user.email && !(user.emailOptOutAt && isOptionalKind(input.kind))) {
@@ -68,6 +70,20 @@ export async function createNotification(input: NotificationInput) {
   }
 
   return notification;
+}
+
+/**
+ * Stores many in-app notices at once, without email. A repeated `dedupeKey` is skipped, and only the notices really
+ * stored go to the store app as a push.
+ */
+export async function notifyMany(data: Prisma.NotificationCreateManyInput[]) {
+  if (data.length === 0) return;
+  const stored = await db.notification.createManyAndReturn({
+    data,
+    skipDuplicates: true,
+    select: { userId: true, titleAr: true, titleEn: true, bodyAr: true, bodyEn: true, href: true },
+  });
+  pushLater(stored);
 }
 
 /** Receipt notice for a paid order; the email links to the printable receipt. */

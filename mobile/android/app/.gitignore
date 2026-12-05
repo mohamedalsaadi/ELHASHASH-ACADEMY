@@ -1,0 +1,5 @@
+/build/*
+!/build/.npmkeep
+
+# Firebase app config: written by Codemagic from env, kept out of the public repo
+google-services.json

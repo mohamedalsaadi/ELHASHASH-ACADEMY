@@ -2,7 +2,7 @@ import { cronRoute } from "@/lib/cron-log";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { nextGrade } from "@/lib/grades-next";
-import { createNotification } from "@/lib/notify";
+import { createNotification, notifyMany } from "@/lib/notify";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -52,17 +52,14 @@ async function run(request: Request) {
     }
     // Parents see it too, in the app only.
     const links = await db.parentLink.findMany({ where: { studentId: { in: ids } }, select: { parentId: true, studentId: true, student: { select: { name: true } } } });
-    await db.notification.createMany({
-      data: links.map((l) => ({
-        userId: l.parentId,
-        kind: "NEW_COURSE" as const,
-        titleAr: `${l.student.name} انتقل إلى ${to.nameAr}`,
-        titleEn: `${l.student.name} moved up to ${to.nameEn}`,
-        href: "/parent",
-        dedupeKey: `promote:${year}:${l.parentId}:${l.studentId}`,
-      })),
-      skipDuplicates: true,
-    });
+    await notifyMany(links.map((l) => ({
+      userId: l.parentId,
+      kind: "NEW_COURSE" as const,
+      titleAr: `${l.student.name} انتقل إلى ${to.nameAr}`,
+      titleEn: `${l.student.name} moved up to ${to.nameEn}`,
+      href: "/parent",
+      dedupeKey: `promote:${year}:${l.parentId}:${l.studentId}`,
+    })));
   }
   return NextResponse.json({ ok: true, year, dry, moves, notified });
 }

@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { notifyMany } from "@/lib/notify";
 
 const BATCH = 500;
 
@@ -19,17 +20,14 @@ export async function notifyNewCourse(courseId: string) {
       ...(after ? { cursor: { id: after }, skip: 1 } : {}),
     });
     if (students.length === 0) return;
-    await db.notification.createMany({
-      data: students.map((s) => ({
-        userId: s.id,
-        kind: "NEW_COURSE" as const,
-        titleAr: `كورس جديد لصفك: ${c.titleAr}`,
-        titleEn: `New course for your grade: ${c.titleEn}`,
-        href: `/courses/${c.slug}`,
-        dedupeKey: `newcourse:${courseId}:${s.id}`,
-      })),
-      skipDuplicates: true,
-    });
+    await notifyMany(students.map((s) => ({
+      userId: s.id,
+      kind: "NEW_COURSE" as const,
+      titleAr: `كورس جديد لصفك: ${c.titleAr}`,
+      titleEn: `New course for your grade: ${c.titleEn}`,
+      href: `/courses/${c.slug}`,
+      dedupeKey: `newcourse:${courseId}:${s.id}`,
+    })));
     if (students.length < BATCH) return;
     after = students[students.length - 1].id;
   }

@@ -1,0 +1,35 @@
+{
+  "appId": "ae.dhirwa.app",
+  "appName": "Dhirwa",
+  "webDir": "www",
+  "server": {
+    "url": "https://dhirwa.ae/ar",
+    "errorPath": "index.html"
+  },
+  "android": {
+    "appendUserAgent": "DhirwaApp/android"
+  },
+  "ios": {
+    "appendUserAgent": "DhirwaApp/ios"
+  },
+  "plugins": {
+    "FirebaseMessaging": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
+    }
+  },
+  "experimental": {
+    "ios": {
+      "spm": {
+        "packageOptions": {
+          "@capacitor-firebase/messaging": {
+            "symlink": true
+          }
+        }
+      }
+    }
+  }
+}

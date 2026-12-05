@@ -13,6 +13,7 @@ import { MarketingBackdrop } from "@/components/motion/MarketingBackdrop";
 import { NewsBanner } from "@/components/NewsBanner";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PwaRegister } from "@/components/PwaRegister";
+import { NativePush } from "@/components/NativePush";
 import "../globals.css";
 
 const plex = IBM_Plex_Sans_Arabic({
@@ -87,6 +88,7 @@ export default async function LocaleLayout({
           {t("skipToContent")}
         </a>
         <PwaRegister />
+        <NativePush />
         <ErrorReporter />
         <NextIntlClientProvider messages={pickMessages(messages, PUBLIC_CLIENT_NAMESPACES)}>
           <MarketingOnly>

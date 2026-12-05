@@ -5,6 +5,7 @@ import { loadCourseEmailData, renderCourseEmail, type CourseEmailData } from "@/
 import { appUrl, sendMailDetailed } from "@/lib/mail";
 import { unsubscribeUrl } from "@/lib/unsubscribe";
 import { inviteWhatsAppEnabled, sendWhatsAppInvite } from "@/lib/whatsapp";
+import { notifyMany } from "@/lib/notify";
 
 /**
  * Students a course has not reached: no entitlement to it at all. A student who bought it and let it lapse is not
@@ -132,19 +133,16 @@ export async function inviteStudents(courseId: string, copy: InviteCopy, opts: {
 
   const students = await db.user.findMany({ where: toNotice(courseId), select: { id: true }, orderBy: { id: "asc" }, take: limit });
   if (students.length) {
-    await db.notification.createMany({
-      data: students.map((s) => ({
-        userId: s.id,
-        kind: "NEW_COURSE" as const,
-        titleAr: copy.titleAr,
-        titleEn: copy.titleEn,
-        bodyAr: copy.bodyAr,
-        bodyEn: copy.bodyEn,
-        href: `/courses/${course.slug}`,
-        dedupeKey: `${prefix(courseId)}${s.id}`,
-      })),
-      skipDuplicates: true,
-    });
+    await notifyMany(students.map((s) => ({
+      userId: s.id,
+      kind: "NEW_COURSE" as const,
+      titleAr: copy.titleAr,
+      titleEn: copy.titleEn,
+      bodyAr: copy.bodyAr,
+      bodyEn: copy.bodyEn,
+      href: `/courses/${course.slug}`,
+      dedupeKey: `${prefix(courseId)}${s.id}`,
+    })));
   }
 
   // Only people with an address who still take optional mail; a failed send stays unmailed and is retried next run.

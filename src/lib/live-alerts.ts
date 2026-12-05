@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { courseZone, formatWhen } from "@/lib/format";
-import { createNotification } from "@/lib/notify";
+import { createNotification, notifyMany } from "@/lib/notify";
 import { opensLive } from "@/lib/plans";
 
 const BATCH = 500;
@@ -25,17 +25,14 @@ export async function notifyLiveScheduled(sessionId: string) {
       ...(after ? { cursor: { id: after }, skip: 1 } : {}),
     });
     if (students.length === 0) return;
-    await db.notification.createMany({
-      data: students.map((u) => ({
-        userId: u.id,
-        kind: "LIVE_SOON" as const,
-        titleAr: `حصة مباشرة جديدة: ${s.titleAr}`,
-        titleEn: `New live session: ${s.titleEn}`,
-        href: `/courses/${s.course.slug}`,
-        dedupeKey: `live-new:${sessionId}:${u.id}`,
-      })),
-      skipDuplicates: true,
-    });
+    await notifyMany(students.map((u) => ({
+      userId: u.id,
+      kind: "LIVE_SOON" as const,
+      titleAr: `حصة مباشرة جديدة: ${s.titleAr}`,
+      titleEn: `New live session: ${s.titleEn}`,
+      href: `/courses/${s.course.slug}`,
+      dedupeKey: `live-new:${sessionId}:${u.id}`,
+    })));
     if (students.length < BATCH) return;
     after = students[students.length - 1].id;
   }

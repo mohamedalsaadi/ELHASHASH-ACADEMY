@@ -1,0 +1,242 @@
+# Putting Dhirwa on the App Store and Google Play
+
+This is the owner's guide. It says what is already built, what only you can do (accounts, payments, signatures),
+and what to paste into each store form. Do the steps in order; each one needs the one before.
+
+## What is built
+
+- `mobile/`: the app. It opens https://dhirwa.ae/ar inside a phone app, shows a small "you are offline" page when there
+  is no internet, and receives **push notifications** (the same notices the site shows under the bell: a teacher's
+  answer, a new homework, a live class today, a payment receipt).
+- Purchases are hidden inside the app (a separate change reads the `DhirwaApp/ios` or `DhirwaApp/android` tag the app
+  adds to every request). Students buy on the website and learn in the app.
+- `codemagic.yaml`: Codemagic, a build service with Macs in the cloud, builds the iPhone app (you have no Mac) and the
+  Android app, and uploads them to TestFlight and Play internal testing.
+- App id on both stores: **`ae.dhirwa.app`**. It can never change after the first upload, so confirm it before step 3.
+- Push is off until the Firebase key is in Vercel (step 4). Without it the site works exactly as today.
+
+## Your steps
+
+### 1. Apple Developer Program, as an organisation (about 2 weeks, USD 99 a year)
+
+1. Get a free **D-U-N-S number** for the company that holds the Dhirwa trade name: https://developer.apple.com/enroll/duns-lookup/ .
+   Dun & Bradstreet can take up to 2 weeks. The legal name must match the trade licence exactly.
+2. Enrol at https://developer.apple.com/programs/enroll/ as an **Organisation**, not an individual. An individual account
+   shows your personal name as the seller on the store page.
+3. Apple checks by phone that you may sign for the company. Then pay the USD 99.
+
+### 2. Google Play Console (USD 25 once)
+
+- Open https://play.google.com/console/signup . Choose an **organisation** account and use the same D-U-N-S number.
+- Why not a personal account: a personal account made after November 2023 must first run a **closed test with at least
+  12 testers who stay opted in for 14 days in a row** before Google allows a public release. An organisation account
+  skips that.
+- Google verifies the organisation and a contact phone; this can take a few days.
+
+### 3. Firebase (free)
+
+1. https://console.firebase.google.com : create project "Dhirwa". Turn **off** Google Analytics when asked (the app
+   does not use it, and it would change the privacy answers below).
+2. Project settings > General > **Add app > Android**, package name `ae.dhirwa.app`. Download `google-services.json`.
+3. **Add app > Apple**, bundle id `ae.dhirwa.app`. Download `GoogleService-Info.plist`.
+4. In the Apple developer site: Certificates, IDs & Profiles > **Keys** > "+" > tick **Apple Push Notifications service
+   (APNs)** > download the `.p8` file (only once!). Note the Key ID and your Team ID.
+   Then in Firebase: Project settings > **Cloud Messaging** > Apple app configuration > upload the `.p8` with the Key ID
+   and Team ID.
+5. In the Apple developer site: **Identifiers** > `ae.dhirwa.app` (create it if Codemagic has not) > tick
+   **Push Notifications** > Save.
+6. Project settings > Privacy (or "Data Processing and Security Terms") > accept the terms, and file a copy
+   (see `docs/compliance/processors.md`).
+7. Project settings > **Service accounts** > Generate new private key. Keep this JSON file secret: it can send
+   notifications to every phone.
+
+Never commit these three files: the repository is public. They go into Codemagic and Vercel only.
+
+### 4. Vercel
+
+Add `FIREBASE_SERVICE_ACCOUNT` (Production) with the whole service-account JSON from step 3.7 as its value. The next
+deploy (only with your approval) also creates the new `PushDevice` table; the migration only adds a table.
+
+### 5. Codemagic (free plan: 500 Mac build minutes a month)
+
+1. Sign up at https://codemagic.io with the GitHub account that owns the repository and add the repository.
+   Codemagic reads `codemagic.yaml` from it.
+2. **Team settings > Global variables and secrets**, create two groups (tick "Secret" on each value):
+   - `firebase`: `GOOGLE_SERVICES_JSON` and `GOOGLE_SERVICE_INFO_PLIST`, each the file turned into one line of base64.
+     In PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("google-services.json"))`.
+   - `google_play`: `GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS`, a Google Cloud service-account JSON that has release
+     rights in Play Console (Play Console > Users and permissions > invite the service account's email).
+3. **Android signing key.** Make one once and keep two copies somewhere safe (losing it means you can never update
+   the app without Google support):
+   `keytool -genkey -v -keystore dhirwa-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`
+   Upload it in Codemagic under **Code signing identities > Android keystores** with the reference name `dhirwa_upload`.
+   Google keeps the real app-signing key (Play App Signing); this file is only the upload key.
+4. **App Store Connect API key.** App Store Connect > Users and Access > Integrations > App Store Connect API >
+   generate a key with the **App Manager** role. In Codemagic: Team integrations > Developer Portal > add it with the
+   name `dhirwa_asc`.
+5. Create the app record in App Store Connect (My Apps > "+", bundle id `ae.dhirwa.app`, name below). Copy its
+   **Apple ID** (General > App Information) into `APP_STORE_APPLE_ID` in `codemagic.yaml`.
+6. Create the app in Play Console. Google requires the **first** Android bundle to be uploaded by hand: run the
+   `android-release` workflow once, download the `.aab` from Codemagic, and upload it in Play Console > Testing >
+   Internal testing. After that Codemagic uploads by itself.
+7. Start `ios-release` from the Codemagic dashboard. The build lands in TestFlight; install TestFlight on an iPhone
+   and test there (see "Needs a real phone" below).
+
+### 6. Store forms
+
+Use the text and answers below. Screenshots: take them in the app on a phone, signed in as the demo student.
+
+## Listing text
+
+**Name** (both stores, 30 characters at most): `ذروة Dhirwa`
+
+**Subtitle** (App Store, 30 max): ar `دروس الثانوية مع درجاتك الفعلية` · en `Secondary lessons, real scores`
+
+**Short description** (Play, 80 max):
+- ar: `دروس الصف العاشر إلى الثاني عشر، حصص مباشرة، واجبات ودرجاتك الفعلية أمامك.`
+- en: `Grade 10-12 lessons, live classes, homework and your real scores in one place.`
+
+**Full description** (both stores):
+
+ar:
+> ذروة منصة تعليمية لطلاب المرحلة الثانوية في الخليج ومصر، من الصف العاشر إلى الثاني عشر.
+>
+> في التطبيق:
+> • شاهد دروس كورساتك المسجّلة بجودة عالية.
+> • احضر الحصص المباشرة مع معلمك.
+> • حلّ الواجبات والاختبارات وشاهد درجتك الفعلية وتقدّمك في كل درس.
+> • اسأل معلمك عن أي درس وتصلك إجابته.
+> • تنبيهات فورية: واجب جديد، حصة اليوم، إجابة معلمك.
+>
+> سجّل الدخول بحساب ذروة نفسه الذي تستخدمه على الموقع.
+
+en:
+> Dhirwa is a learning platform for secondary-school students in the GCC and Egypt, grades 10 to 12.
+>
+> In the app:
+> • Watch the recorded lessons of your courses.
+> • Join live classes with your teacher.
+> • Do homework and quizzes, and see your real score and progress in every lesson.
+> • Ask your teacher about any lesson and get the answer here.
+> • Instant notices: new homework, a class today, your teacher's answer.
+>
+> Sign in with the same Dhirwa account you use on the website.
+
+Keep the description free of prices, "buy", "subscribe" or links to pay on the website: Apple rejects an app that
+points to an outside purchase (guideline 3.1.1), and Play treats it the same way.
+
+**Keywords** (App Store, 100 characters, comma separated):
+ar `ثانوية,دروس,رياضيات,فيزياء,كيمياء,أحياء,واجبات,حصص مباشرة,الصف الثاني عشر,مراجعة`
+en `secondary,grade 12,math,physics,chemistry,biology,homework,live class,revision,GCC`
+
+**Category:** Education (both). **Support URL:** https://dhirwa.ae/ar/contact . **Privacy policy:** https://dhirwa.ae/ar/privacy .
+**Account deletion** (Apple 5.1.1(v), Play's deletion URL): in the app and on the web at https://dhirwa.ae/ar/account .
+
+## Privacy answers
+
+From `docs/compliance/ropa.md` and `docs/compliance/processors.md`. Suppliers that process data for Dhirwa (Vercel,
+Neon, Resend, VdoCipher, Daily, Gemini, Firebase) count as service providers, so nothing is "shared" or used for
+"tracking". No ads, no ad id, no Firebase Analytics.
+
+### Apple: App Privacy
+
+Tracking: **No.** Every type below is **linked to the user**, used for **App Functionality** only unless noted.
+
+| Apple data type | What it is in Dhirwa |
+|---|---|
+| Contact Info > Name | Account name |
+| Contact Info > Email Address | Optional email; guardian email for consent |
+| Contact Info > Phone Number | Mobile number |
+| User Content > Other User Content | Homework uploads, answers, questions to teachers |
+| User Content > Customer Support | Contact and suggestion messages |
+| Purchases > Purchase History | Orders and receipts shown in the account (paid on the website) |
+| Identifiers > User ID | Dhirwa account id |
+| Identifiers > Device ID | The push-notification token (only after the person allows notices) |
+| Usage Data > Product Interaction | Lesson views, progress, quiz attempts; also **Analytics** (the 90-day pseudonymous events) |
+| Diagnostics > Other Diagnostic Data | Error log lines (`SiteLog`) |
+| Other Data | Date of birth and grade (age check and course matching) |
+
+Not collected: location, health, financial info (card data stays with Ziina, and buying is not in the app), contacts,
+browsing history, photos library access beyond a file the student picks, audio.
+
+### Google Play: Data safety
+
+- Collected, not shared. Encrypted in transit: **Yes**. Users can ask for deletion: **Yes** (in the app and at
+  https://dhirwa.ae/ar/account).
+- Personal info: Name (required), Email address (optional), Phone number (required), User IDs (required),
+  Other info: date of birth and grade (required). Purpose: App functionality, Account management.
+- Financial info: Purchase history (required). Purpose: App functionality.
+- Messages: Other in-app messages (questions to teachers, requests). Purpose: App functionality.
+- Photos and videos / Files and docs: homework the student chooses to upload (optional). Purpose: App functionality.
+- App activity: App interactions (required). Purpose: App functionality, Analytics.
+- App info and performance: Crash logs and Diagnostics (required). Purpose: App functionality.
+- Device or other IDs: the push token (optional). Purpose: App functionality.
+- Target audience (Play "Target audience and content"): 13-15, 16-17 and 18+. Not under 13, so the Families
+  programme does not apply.
+
+**Before you submit:** the privacy policy at /privacy must name push notifications and Firebase (Google) as a
+supplier. That is a text change with a new `PRIVACY_VERSION`, which asks everyone to accept again; decide when.
+
+## Age rating
+
+- Apple questionnaire: no violence, sexual content, gambling, drugs or horror: answer **None** to each. "Unrestricted
+  web access": **No** (the app only shows dhirwa.ae; outside links open the phone's browser). "User-generated
+  content / messaging": **Yes, moderated** (students write privately to their teacher; nothing is public). Expect
+  **4+** or **9+**; the content is suitable for the whole 13-18 audience either way.
+- Play (IARC questionnaire): category Education, the same answers; "users can interact": Yes (with teachers). Expect
+  Everyone / PEGI 3.
+
+## Review notes (paste into App Store Connect and Play's "App access")
+
+> Dhirwa is a learning app for secondary-school students. Students enrol in courses on our website (dhirwa.ae) and
+> use this app to learn: watch their course videos, join live classes, do homework and quizzes, ask their teacher
+> questions, and receive push notifications about homework, classes and answers. The app sells nothing and has no
+> purchase screens or links to buy; it gives access to courses the student already has, like a reader app
+> (guideline 3.1.3(a)). Free lessons are open to any signed-in student.
+>
+> Native features: push notifications (Firebase Cloud Messaging / APNs), an offline screen, DRM video playback.
+>
+> Demo account (a student enrolled in one course with videos and homework):
+> phone: ____________ password: ____________
+> Sign in with "phone and password" on the first screen.
+
+**Demo account:** make a separate student account for the reviewers (not your admin account), enrol it in one
+real course with videos and a homework, and keep it active. Apple and Google both require working credentials.
+
+**Risk to know about:** Apple sometimes asks a course app to offer in-app purchase anyway. If it does, the answer is
+the reader-app argument above; if Apple still refuses, the options are Apple in-app purchase (Apple keeps 15-30%) or
+the External Link Account Entitlement. Play allows learn-only apps without Play billing as long as nothing in the app
+steers to payment.
+
+**Sign in with Apple:** Apple requires it (guideline 4.8) only if the app shows Google or Microsoft sign-in. The app
+hides those buttons, so it is not needed. If they ever come back inside the app, Sign in with Apple must come too.
+
+## Screenshots and images
+
+- **App Store**, iPhone only (the app is set to iPhone; it still runs on iPads in iPhone size, so no iPad
+  screenshots are needed): 3 to 10 screenshots for the **6.9-inch** display, portrait **1320 x 2868** or
+  **1290 x 2796** pixels. Apple scales them down for smaller iPhones.
+- **Google Play**: 2 to 8 phone screenshots, PNG or JPEG, portrait 9:16 (for example **1080 x 1920**), each side
+  between 320 and 3840 pixels. A **feature graphic 1024 x 500**. An **icon 512 x 512** PNG:
+  `mobile/assets/play-icon-512.png`.
+- Show real screens from the demo account (a lesson, a quiz score, the notification list, a live class). DESIGN.md
+  applies: real numbers only, no invented ratings or student counts. Never use the "First light" look in store images.
+
+## Needs a real phone (cannot be checked on a PC or emulator)
+
+- **iPhone video**: VdoCipher plays through Apple FairPlay in the iPhone web view. Check a paid lesson plays in the
+  TestFlight build. If it shows an error, VdoCipher's iOS support settings for the account are the first place to look.
+- **iPhone push**: needs the APNs key (step 3.4), a TestFlight build and a real iPhone. Simulators do not get push.
+- **Android video on a real phone**: Widevine on an emulator is limited; confirm on a phone too.
+
+## For developers
+
+- `mobile/` has its own `package.json` (Capacitor 8.6, `@capacitor-firebase/messaging` 8.7). Capacitor 9 came out on
+  2026-11-30, but the Firebase plugin's iOS package still requires Capacitor 8; move to 9 when the plugin does.
+- `cd mobile && npm ci && npx cap sync`. On Windows the iOS step cannot create its Swift Package symlink (Windows needs
+  Developer Mode for symlinks); Codemagic's Mac does it. `npm run icons` redraws icons and splash from the brand mark.
+- Local Android build: Android Studio (JDK 21 and SDK 36), then `cd mobile/android && ./gradlew assembleDebug`. Put a
+  `google-services.json` in `mobile/android/app/` to test push.
+- Server side: `src/lib/push.ts` (FCM HTTP v1, signs its own Google token, no SDK), `POST /api/push/register`,
+  `src/components/NativePush.tsx` (runs only inside the app). Every in-app notice made by `createNotification` or
+  `notifyMany` also goes out as a push, after the response, and a failed push never fails the action.

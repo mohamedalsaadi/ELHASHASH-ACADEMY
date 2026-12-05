@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Dhirwa</string>
+    <string name="title_activity_main">Dhirwa</string>
+    <string name="package_name">ae.dhirwa.app</string>
+    <string name="custom_url_scheme">ae.dhirwa.app</string>
+</resources>

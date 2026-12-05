@@ -16,6 +16,7 @@ import { hasGuardianConsent } from "@/lib/live";
 import { isLimited, recordAttempt } from "@/lib/rate-limit";
 import { assertCourse, requireStaff } from "@/lib/staff";
 import { redirectLocal } from "@/lib/redirect-locale";
+import { notifyMany } from "@/lib/notify";
 
 type Uploaded = { pathname: string; downloadName: string };
 
@@ -131,17 +132,14 @@ export async function createAssignment(_prev: AssignmentError, form: FormData): 
     take: 500,
   });
   if (holders.length > 0) {
-    await db.notification.createMany({
-      data: holders.map((h) => ({
-        userId: h.userId,
-        kind: "ASSIGNMENT_NEW" as const,
-        titleAr: `${d.kind === "QUIZ" ? "اختبار جديد" : "واجب جديد"}: ${d.title}`,
-        titleEn: `${d.kind === "QUIZ" ? "New quiz" : "New homework"}: ${d.title}`,
-        href: `/courses/${course.slug}/assignments/${created.id}`,
-        dedupeKey: `assign:${created.id}:${h.userId}`,
-      })),
-      skipDuplicates: true,
-    });
+    await notifyMany(holders.map((h) => ({
+      userId: h.userId,
+      kind: "ASSIGNMENT_NEW" as const,
+      titleAr: `${d.kind === "QUIZ" ? "اختبار جديد" : "واجب جديد"}: ${d.title}`,
+      titleEn: `${d.kind === "QUIZ" ? "New quiz" : "New homework"}: ${d.title}`,
+      href: `/courses/${course.slug}/assignments/${created.id}`,
+      dedupeKey: `assign:${created.id}:${h.userId}`,
+    })));
   }
 
   refocus(course.slug);

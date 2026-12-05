@@ -11,7 +11,7 @@ const h = vi.hoisted(() => ({
     entitlement: { findFirst: vi.fn() },
     course: { findUnique: vi.fn() },
     user: { findMany: vi.fn() },
-    notification: { createMany: vi.fn(), create: vi.fn() },
+    notification: { createManyAndReturn: vi.fn(async () => []), create: vi.fn() },
   },
 }));
 vi.mock("@/auth", () => ({ auth: h.auth }));
@@ -45,7 +45,7 @@ const noWrites = () => {
   expect(h.db.specialRequestReply.create).not.toHaveBeenCalled();
   expect(h.db.specialRequest.update).not.toHaveBeenCalled();
   expect(h.db.notification.create).not.toHaveBeenCalled();
-  expect(h.db.notification.createMany).not.toHaveBeenCalled();
+  expect(h.db.notification.createManyAndReturn).not.toHaveBeenCalled();
 };
 
 beforeEach(() => {
@@ -104,7 +104,7 @@ describe("createSpecialRequest", () => {
     h.db.parentLink.findFirst.mockResolvedValue(null);
     expect(await createSpecialRequest(null, form(valid))).toBe("unlinked");
     expect(h.db.specialRequest.create).not.toHaveBeenCalled();
-    expect(h.db.notification.createMany).not.toHaveBeenCalled();
+    expect(h.db.notification.createManyAndReturn).not.toHaveBeenCalled();
   });
 
   it("refuses a course the child never held", async () => {
@@ -113,7 +113,7 @@ describe("createSpecialRequest", () => {
     h.db.entitlement.findFirst.mockResolvedValue(null);
     expect(await createSpecialRequest(null, form({ ...valid, courseId: "c1" }))).toBe("invalid");
     expect(h.db.specialRequest.create).not.toHaveBeenCalled();
-    expect(h.db.notification.createMany).not.toHaveBeenCalled();
+    expect(h.db.notification.createManyAndReturn).not.toHaveBeenCalled();
   });
 });
 

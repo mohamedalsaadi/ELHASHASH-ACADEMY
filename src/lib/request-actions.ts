@@ -8,6 +8,7 @@ import { maskContacts } from "@/lib/contact-guard";
 import { db } from "@/lib/db";
 import { isLimited, recordAttempt } from "@/lib/rate-limit";
 import { requireStaff } from "@/lib/staff";
+import { notifyMany } from "@/lib/notify";
 
 export type RequestError = "invalid" | "limited" | "unlinked" | "ok" | "masked" | null;
 
@@ -66,17 +67,14 @@ export async function createSpecialRequest(_prev: RequestError, form: FormData):
     : null;
   const targets = [...new Set([...recipients.map((r) => r.id), ...(teacher ? [teacher.instructorId] : [])])];
   if (targets.length > 0) {
-    await db.notification.createMany({
-      data: targets.map((userId) => ({
-        userId,
-        kind: "REQUEST_NEW" as const,
-        titleAr: `طلب جديد: ${request.subject}`,
-        titleEn: `New request: ${request.subject}`,
-        href: userId === teacher?.instructorId ? `/teacher/requests` : `/admin/requests`,
-        dedupeKey: `req:${request.id}:${userId}`,
-      })),
-      skipDuplicates: true,
-    });
+    await notifyMany(targets.map((userId) => ({
+      userId,
+      kind: "REQUEST_NEW" as const,
+      titleAr: `طلب جديد: ${request.subject}`,
+      titleEn: `New request: ${request.subject}`,
+      href: userId === teacher?.instructorId ? `/teacher/requests` : `/admin/requests`,
+      dedupeKey: `req:${request.id}:${userId}`,
+    })));
   }
 
   revalidatePath("/[locale]/parent/requests", "page");
@@ -104,17 +102,14 @@ export async function parentReply(_prev: RequestError, form: FormData): Promise<
 
   const admins = await db.user.findMany({ where: { role: "ADMIN" }, select: { id: true } });
   if (admins.length > 0) {
-    await db.notification.createMany({
-      data: admins.map((a) => ({
-        userId: a.id,
-        kind: "REQUEST_REPLY" as const,
-        titleAr: "رد جديد على طلب",
-        titleEn: "New reply on a request",
-        href: "/admin/requests",
-        dedupeKey: `req-reply:${reply.id}:${a.id}`,
-      })),
-      skipDuplicates: true,
-    });
+    await notifyMany(admins.map((a) => ({
+      userId: a.id,
+      kind: "REQUEST_REPLY" as const,
+      titleAr: "رد جديد على طلب",
+      titleEn: "New reply on a request",
+      href: "/admin/requests",
+      dedupeKey: `req-reply:${reply.id}:${a.id}`,
+    })));
   }
 
   revalidatePath("/[locale]/parent/requests", "page");

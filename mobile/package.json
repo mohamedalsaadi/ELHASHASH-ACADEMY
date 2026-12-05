@@ -11,6 +11,7 @@
     "@capacitor/android": "~8.6.3",
     "@capacitor/core": "~8.6.3",
     "@capacitor/ios": "~8.6.3",
+    "@revenuecat/purchases-capacitor": "^15.1.0",
     "firebase": "^12.6.0"
   },
   "devDependencies": {

@@ -8,8 +8,11 @@ and what to paste into each store form. Do the steps in order; each one needs th
 - `mobile/`: the app. It opens https://dhirwa.ae/ar inside a phone app, shows a small "you are offline" page when there
   is no internet, and receives **push notifications** (the same notices the site shows under the bell: a teacher's
   answer, a new homework, a live class today, a payment receipt).
-- Purchases are hidden inside the app (a separate change reads the `DhirwaApp/ios` or `DhirwaApp/android` tag the app
-  adds to every request). Students buy on the website and learn in the app.
+- **In-app purchases** (owner decision 2026-12-05): inside the app a course is paid through Apple or Google, using
+  RevenueCat (`@revenuecat/purchases-capacitor` 15.1 in `mobile/`). The site knows it is inside the app from the
+  `DhirwaApp/ios` or `DhirwaApp/android` tag the app adds to every request, and there it shows the store price instead
+  of Ziina. Not built yet: the purchase screens on the site, and the server side (RevenueCat webhook, granting the
+  course, the ledger rows). The website keeps Ziina.
 - `codemagic.yaml`: Codemagic, a build service with Macs in the cloud, builds the iPhone app (you have no Mac) and the
   Android app, and uploads them to TestFlight and Play internal testing.
 - App id on both stores: **`ae.dhirwa.app`**. It can never change after the first upload, so confirm it before step 3.
@@ -82,7 +85,47 @@ deploy (only with your approval) also creates the new `PushDevice` table; the mi
 7. Start `ios-release` from the Codemagic dashboard. The build lands in TestFlight; install TestFlight on an iPhone
    and test there (see "Needs a real phone" below).
 
-### 6. Store forms
+### 6. In-app purchases: Apple, Google and RevenueCat
+
+**Lower fee (15% instead of 30%) on both stores:**
+1. **Apple:** App Store Connect > Business > accept the **Paid Apps agreement**, then add a bank account and the tax
+   forms. No paid product can go live without it. Then apply to the **App Store Small Business Program**
+   (https://developer.apple.com/app-store/small-business-program/): 15% while proceeds stay under USD 1 million a
+   year. The lower rate only counts from Apple's approval, so apply before the first sale.
+2. **Google:** Play Console > Settings > **Payments profile**: complete it with the bank account. Then enrol in the
+   **15% service-fee tier**: Play Console > Settings > Developer account > **Account group** (create one with just
+   this account) and accept the 15% tier for the group. It covers the first USD 1 million of earnings each year.
+
+**RevenueCat** (free until USD 2,500 a month of tracked revenue, then a small share; check their pricing page):
+1. Sign up at https://app.revenuecat.com and create the project "Dhirwa".
+2. Add an **App Store** app: bundle id `ae.dhirwa.app`, plus an **In-App Purchase key** from App Store Connect
+   (Users and Access > Integrations > In-App Purchase) so RevenueCat can check receipts.
+3. Add a **Play Store** app: package `ae.dhirwa.app`, plus a Google Cloud service-account JSON with access to Play
+   Console's financial data (RevenueCat's setup screen walks through the roles).
+4. Copy the two **public SDK keys** (`appl_...` and `goog_...`) into Vercel as `NEXT_PUBLIC_REVENUECAT_APPLE_KEY` and
+   `NEXT_PUBLIC_REVENUECAT_GOOGLE_KEY`. They are public by RevenueCat's design (every app ships them), and the page
+   inside the app is what calls RevenueCat, so they live with the site, not in Codemagic.
+5. Accept RevenueCat's DPA and file it (`docs/compliance/processors.md`).
+
+**Products, one per price point, in both stores:**
+- Type **consumable**, so the same product can buy many different courses; the server will record which course each
+  purchase was for.
+- Product id `dhirwa_tier_<aed>`, where `<aed>` is the whole-dirham app price, for example `dhirwa_tier_119`. Use the
+  same id in App Store Connect (In-App Purchases) and Play Console (Monetize > Products, one-time products), and add each one to
+  RevenueCat.
+- **App price = web price x 1.18, rounded up to the next store price point.** Example: a 100 AED course becomes 118,
+  so the AED 118.99 point (`dhirwa_tier_119`). Set the UAE (AED) price as the base; the stores convert it for the other
+  countries.
+- **What actually arrives:** Apple and Google both collect and pay the UAE's 5% VAT on app sales and take their 15%
+  from the price without VAT. For AED 118.99: VAT about 5.67, fee about 17.00, so Dhirwa gets about **96.3 AED**, a
+  little under the 100 AED web price. The 1.18 covers the store fee but not the VAT. Charge 1.24 instead if the
+  proceeds must match the web price.
+- **Teacher split:** the store fee (and the store's VAT) comes off first; the 30/70 split is worked out on what
+  the store pays out. The ledger work for this is a later step.
+- Each product needs a short name and description in Arabic and English, and Apple asks for one review screenshot
+  per product (a phone screenshot of the course page in the app is enough).
+
+### 7. Store forms
 
 Use the text and answers below. Screenshots: take them in the app on a phone, signed in as the demo student.
 
@@ -122,8 +165,9 @@ en:
 >
 > Sign in with the same Dhirwa account you use on the website.
 
-Keep the description free of prices, "buy", "subscribe" or links to pay on the website: Apple rejects an app that
-points to an outside purchase (guideline 3.1.1), and Play treats it the same way.
+Courses are bought inside the app through Apple or Google, so the description may say so, but it must never mention
+the website's prices or buying on the website: both stores reject an app that steers to an outside payment
+(Apple 3.1.1 and 3.1.3, Google's payments policy).
 
 **Keywords** (App Store, 100 characters, comma separated):
 ar `ثانوية,دروس,رياضيات,فيزياء,كيمياء,أحياء,واجبات,حصص مباشرة,الصف الثاني عشر,مراجعة`
@@ -135,7 +179,7 @@ en `secondary,grade 12,math,physics,chemistry,biology,homework,live class,revisi
 ## Privacy answers
 
 From `docs/compliance/ropa.md` and `docs/compliance/processors.md`. Suppliers that process data for Dhirwa (Vercel,
-Neon, Resend, VdoCipher, Daily, Gemini, Firebase) count as service providers, so nothing is "shared" or used for
+Neon, Resend, VdoCipher, Daily, Gemini, Firebase, RevenueCat) count as service providers, so nothing is "shared" or used for
 "tracking". No ads, no ad id, no Firebase Analytics.
 
 ### Apple: App Privacy
@@ -149,14 +193,14 @@ Tracking: **No.** Every type below is **linked to the user**, used for **App Fun
 | Contact Info > Phone Number | Mobile number |
 | User Content > Other User Content | Homework uploads, answers, questions to teachers |
 | User Content > Customer Support | Contact and suggestion messages |
-| Purchases > Purchase History | Orders and receipts shown in the account (paid on the website) |
+| Purchases > Purchase History | Orders and receipts in the account, and in-app purchases (product, price, date) via RevenueCat |
 | Identifiers > User ID | Dhirwa account id |
 | Identifiers > Device ID | The push-notification token (only after the person allows notices) |
 | Usage Data > Product Interaction | Lesson views, progress, quiz attempts; also **Analytics** (the 90-day pseudonymous events) |
 | Diagnostics > Other Diagnostic Data | Error log lines (`SiteLog`) |
 | Other Data | Date of birth and grade (age check and course matching) |
 
-Not collected: location, health, financial info (card data stays with Ziina, and buying is not in the app), contacts,
+Not collected: location, health, financial info (in the app Apple or Google takes the payment; on the website card data stays with Ziina), contacts,
 browsing history, photos library access beyond a file the student picks, audio.
 
 ### Google Play: Data safety
@@ -174,8 +218,8 @@ browsing history, photos library access beyond a file the student picks, audio.
 - Target audience (Play "Target audience and content"): 13-15, 16-17 and 18+. Not under 13, so the Families
   programme does not apply.
 
-**Before you submit:** the privacy policy at /privacy must name push notifications and Firebase (Google) as a
-supplier. That is a text change with a new `PRIVACY_VERSION`, which asks everyone to accept again; decide when.
+**Before you submit:** the privacy policy at /privacy must name push notifications, in-app purchases, and Firebase
+(Google) and RevenueCat as suppliers. That is a text change with a new `PRIVACY_VERSION`, which asks everyone to accept again; decide when.
 
 ## Age rating
 
@@ -188,11 +232,11 @@ supplier. That is a text change with a new `PRIVACY_VERSION`, which asks everyon
 
 ## Review notes (paste into App Store Connect and Play's "App access")
 
-> Dhirwa is a learning app for secondary-school students. Students enrol in courses on our website (dhirwa.ae) and
-> use this app to learn: watch their course videos, join live classes, do homework and quizzes, ask their teacher
-> questions, and receive push notifications about homework, classes and answers. The app sells nothing and has no
-> purchase screens or links to buy; it gives access to courses the student already has, like a reader app
-> (guideline 3.1.3(a)). Free lessons are open to any signed-in student.
+> Dhirwa is a learning app for secondary-school students: watch course videos, join live classes, do homework and
+> quizzes, ask the teacher questions, and receive push notifications about homework, classes and answers.
+> Courses are bought in the app with In-App Purchase (consumable products named by price, `dhirwa_tier_<aed>`; one
+> purchase opens one course, and the access is kept on the student's Dhirwa account, so it returns on any device
+> after signing in). Free lessons are open to any signed-in student.
 >
 > Native features: push notifications (Firebase Cloud Messaging / APNs), an offline screen, DRM video playback.
 >
@@ -203,10 +247,15 @@ supplier. That is a text change with a new `PRIVACY_VERSION`, which asks everyon
 **Demo account:** make a separate student account for the reviewers (not your admin account), enrol it in one
 real course with videos and a homework, and keep it active. Apple and Google both require working credentials.
 
-**Risk to know about:** Apple sometimes asks a course app to offer in-app purchase anyway. If it does, the answer is
-the reader-app argument above; if Apple still refuses, the options are Apple in-app purchase (Apple keeps 15-30%) or
-the External Link Account Entitlement. Play allows learn-only apps without Play billing as long as nothing in the app
-steers to payment.
+**Risks to know about:**
+- Apple prefers **non-consumable** products for content a person keeps. A consumable that unlocks a course is
+  accepted for many course apps because access lives on the account (and Dhirwa's access has an end date), but a
+  reviewer may ask. If so, the answer is the line in the review notes; the fallback is one non-consumable per course.
+- Apple and Google refuse an app whose purchase screen points to the website or shows the lower web price. The app
+  must show only the store price.
+- Purchases need the server step (RevenueCat webhook, granting the course) before release, or a buyer pays and gets
+  nothing. Do not submit for review until that step is done and tested in TestFlight and Play internal testing with
+  sandbox buyers.
 
 **Sign in with Apple:** Apple requires it (guideline 4.8) only if the app shows Google or Microsoft sign-in. The app
 hides those buttons, so it is not needed. If they ever come back inside the app, Sign in with Apple must come too.
@@ -237,6 +286,11 @@ hides those buttons, so it is not needed. If they ever come back inside the app,
   Developer Mode for symlinks); Codemagic's Mac does it. `npm run icons` redraws icons and splash from the brand mark.
 - Local Android build: Android Studio (JDK 21 and SDK 36), then `cd mobile/android && ./gradlew assembleDebug`. Put a
   `google-services.json` in `mobile/android/app/` to test push.
+- In-app purchases: `@revenuecat/purchases-capacitor` 15.1 (registers as `Capacitor.Plugins.Purchases`). Its iOS
+  package also requires Capacitor 8. It is configured only from JavaScript, so the page calls
+  `Purchases.configure({ apiKey, appUserID: <Dhirwa user id> })` with `NEXT_PUBLIC_REVENUECAT_APPLE_KEY` or
+  `NEXT_PUBLIC_REVENUECAT_GOOGLE_KEY`; using the Dhirwa id from the first call keeps webhook events tied to the
+  account. Android declares `com.android.vending.BILLING`; iOS needs no entitlement for In-App Purchase.
 - Server side: `src/lib/push.ts` (FCM HTTP v1, signs its own Google token, no SDK), `POST /api/push/register`,
   `src/components/NativePush.tsx` (runs only inside the app). Every in-app notice made by `createNotification` or
   `notifyMany` also goes out as a push, after the response, and a failed push never fails the action.

@@ -35,6 +35,7 @@ const order = {
   gateway: "ZIINA",
   paidAt: null as Date | null,
   referral: null as null | { id: string; status: string; referrerId: string },
+  gatewayFee: null as number | null,
 };
 
 const line = {
@@ -226,5 +227,23 @@ describe("applyPaymentOutcome", () => {
     const fake = fakeDatabase({ beneficiaryId: "child-1" });
     await applyPaymentOutcome("order-1", "evt", paid, {});
     expect(fake.entitlements[0].userId).toBe("child-1");
+  });
+});
+
+describe("applyPaymentOutcome for in-app purchases", () => {
+  it("splits 30/70 on what the store pays out, with no VAT of ours", async () => {
+    // 300 AED charged in the app; Apple keeps 40 (VAT + its fee) and pays out 260.
+    const fake = fakeDatabase({ gateway: "APPLE", gatewayFee: 4_000 });
+    expect(await applyPaymentOutcome("order-1", "rc:evt-1", paid, {})).toBe(true);
+    expect(fake.entitlements).toHaveLength(1);
+    expect(fake.ledger[0]).toMatchObject({ kind: "SALE", gross: 26_000, vat: 0, net: 26_000, platformFee: 7_800, instructorNet: 18_200 });
+  });
+
+  it("grants a sandbox purchase without writing any money rows", async () => {
+    const fake = fakeDatabase({ gateway: "GOOGLE", gatewayFee: 4_000 });
+    expect(await applyPaymentOutcome("order-1", "rc:evt-2", paid, {}, { ledger: false })).toBe(true);
+    expect(fake.state.status).toBe("PAID");
+    expect(fake.entitlements).toHaveLength(1);
+    expect(fake.ledger).toHaveLength(0);
   });
 });

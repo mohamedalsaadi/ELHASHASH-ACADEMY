@@ -10,6 +10,8 @@ const footLink = "inline-flex min-h-11 min-w-11 items-center transition-colors d
 
 export async function SiteFooter() {
   const [t, locale, seller, app] = await Promise.all([getTranslations("footer"), getLocale(), getSeller(), appPlatform()]);
+  // The store apps have no website footer: help and legal links live in the "More" sheet.
+  if (app) return null;
   // The store apps sell nothing, so the refund policy stays on the website; "install" makes no sense inside an app.
   const links = (["terms", "refund", "privacy", "accessibility", "faq", "contact", "suggest", "delete-account"] as const).filter((k) => !app || k !== "refund");
   const operator = [seller.name, seller.address].filter(Boolean).join(locale === "ar" ? "، " : ", ");

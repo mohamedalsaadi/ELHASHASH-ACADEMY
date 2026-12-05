@@ -25,6 +25,7 @@ export const PUBLIC_CLIENT_NAMESPACES = [
   "otp",
   "checkout",
   "catalog",
+  "app",
 ] as const;
 
 /** Added under /admin and /teacher, where the shared staff controls live. */

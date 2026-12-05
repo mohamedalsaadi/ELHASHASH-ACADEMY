@@ -19,6 +19,7 @@ async function fillStudent(page: import("@playwright/test").Page, loc: string, p
   await page.fill('input[name="name"]', "E2E Signup Student");
   await page.fill('input[name="email"]', email);
   await page.fill('input[type="tel"]', phone.slice(4)); // the picker starts on +971
+  await page.selectOption('select[name="countryId"]', { index: 1 }); // the grade list opens once a country is chosen
   await page.selectOption('select[name="gradeId"]', { index: 1 });
   await page.fill('input[name="dateOfBirth"]', "2016-01-01"); // under 13, so a guardian is asked for
   await page.fill('input[name="password"]', "e2e-pass-1234");

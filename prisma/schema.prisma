@@ -72,6 +72,10 @@ enum Gateway {
   MANUAL
   /// UAE card payments through Ziina, used while the academy has no trade licence.
   ZIINA
+  /// In-app purchase in the iOS app (App Store, through RevenueCat). Apple is the seller of record and keeps VAT and its fee.
+  APPLE
+  /// In-app purchase in the Android app (Google Play Billing, through RevenueCat).
+  GOOGLE
 }
 
 enum PaymentMethod {
@@ -610,7 +614,8 @@ model Order {
   paidAt         DateTime?
   /// What the gateway kept from this payment, minor units. Null until known: Ziina reports it on the payment intent.
   gatewayFee       Int?
-  /// GATEWAY (read from the gateway) or MANUAL (typed by the owner from a statement).
+  /// GATEWAY (read from the gateway), MANUAL (typed by the owner from a statement) or STORE (what Apple/Google keep:
+  /// their fee plus the VAT they remit; already off the ledger, which records only the store's proceeds).
   gatewayFeeSource String?
   createdAt      DateTime       @default(now())
 

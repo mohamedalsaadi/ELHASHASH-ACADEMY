@@ -35,6 +35,7 @@ test("a new number signs up with a WhatsApp code, then signs back in with a code
   await expect(page.locator('input[name="name"]')).toBeVisible();
 
   await page.fill('input[name="name"]', "E2E Phone Student");
+  await page.selectOption('select[name="countryId"]', { index: 1 }); // the grade list opens once a country is chosen
   await page.selectOption('select[name="gradeId"]', { index: 1 });
   await page.fill('input[name="dateOfBirth"]', "1990-01-01");
   await page.check('input[name="acceptTerms"]');

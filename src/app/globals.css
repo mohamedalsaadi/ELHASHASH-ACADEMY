@@ -273,3 +273,23 @@ textarea:focus-visible {
     margin-left: calc(env(viewport-segment-left 1 0) + 1.5rem);
   }
 }
+
+/* Store apps (html[data-app]): behave like an app, not a web page. No grey flash on tap, no rubber-band at the
+   page edges, and no text selection or long-press menu on the app's own bars, tabs and sheets. */
+html[data-app] {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+html[data-app] :is(.app-bar, .app-tabs, .app-sheet, .app-rail) {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* The bottom sheet slides up from the edge rather than popping in the middle. */
+.app-sheet[open] {
+  animation: app-sheet-up var(--dur-base) var(--ease-out);
+}
+@keyframes app-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}

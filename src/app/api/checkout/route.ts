@@ -3,15 +3,11 @@ import { auth } from "@/auth";
 import { platformOf } from "@/lib/app-platform";
 import { currentSrc, logEvent } from "@/lib/analytics";
 import { priceSkus } from "@/lib/checkout";
-import { isMinor } from "@/lib/age";
-import { profileIncomplete } from "@/lib/profile";
-import { resolveBeneficiary } from "@/lib/checkout-beneficiary";
-import { CONSENT_VERSION } from "@/lib/live-rules";
+import { checkBuyer } from "@/lib/checkout-buyer";
 import { cookies } from "next/headers";
 import { REFERRAL_COOKIE, resolveDiscount, resolveReferral } from "@/lib/referral";
 import { autoReward } from "@/lib/referral-reward";
 import { db } from "@/lib/db";
-import { findUserByPhone } from "@/lib/user-phone";
 import { taxConfigFor, vatFor } from "@/lib/tax";
 import { activeGateway, stripeTestKeyInProduction, stripeUnitAmount, type Method } from "@/lib/gateway";
 import { createIntention } from "@/lib/paymob";
@@ -51,69 +47,10 @@ export async function POST(req: Request) {
   await recordAttempt(`checkout:${session.user.id}`);
   const { skuIds, method, locale, coupon, forStudentId, forStudentPhone, guardianAttestation } = parsed.data;
 
-  // A parent learns nothing themselves: they buy for a student and only for one. A linked child is the
-  // usual path; a registered student found by phone is the gift path, where paying grants access but
-  // never visibility (that still needs the student's own six-digit code).
-  let linkedStudentIds: string[] = [];
-  let studentIdByPhone: string | null = null;
-  if (session.user.role === "PARENT") {
-    if (forStudentId) {
-      const link = await db.parentLink.findUnique({
-        where: { parentId_studentId: { parentId: session.user.id, studentId: forStudentId } },
-        select: { studentId: true },
-      });
-      linkedStudentIds = link ? [link.studentId] : [];
-    } else if (forStudentPhone) {
-      const student = await findUserByPhone(forStudentPhone);
-      studentIdByPhone = student?.role === "STUDENT" ? student.id : null;
-    }
-  }
-  const beneficiary = resolveBeneficiary({
-    role: session.user.role,
-    buyerId: session.user.id,
-    forStudentId,
-    forStudentPhone,
-    guardianAttestation,
-    linkedStudentIds,
-    studentIdByPhone,
-  });
-  if (!beneficiary.ok) return NextResponse.json({ error: beneficiary.error }, { status: 400 });
-  const beneficiaryId = beneficiary.beneficiaryId;
-  const beneficiaryDeclaredAt = beneficiary.declaredAt;
-
-  // A minor pays only after a guardian verifies. A parent purchase is the guardian acting, so it
-  // records the verification on the student's consent row instead of asking for a second email.
-  if (session.user.role === "STUDENT") {
-    const student = await db.user.findUnique({
-      where: { id: session.user.id },
-      select: { role: true, phone: true, gradeId: true, dateOfBirth: true, guardianConsent: { select: { verifiedAt: true } } },
-    });
-    // No birth date yet reads as an adult, so an unfinished profile must not reach the guardian check below.
-    if (student && profileIncomplete(student)) return NextResponse.json({ error: "profile_incomplete" }, { status: 403 });
-    if (isMinor(student?.dateOfBirth) && !student?.guardianConsent?.verifiedAt) {
-      return NextResponse.json({ error: "guardian_required" }, { status: 400 });
-    }
-  }
-  // Only a ParentLink (declaredAt null) proves the guardian; a phone gift is just a typed number.
-  if (session.user.role === "PARENT" && beneficiaryId && beneficiaryDeclaredAt === null) {
-    const parent = await db.user.findUnique({ where: { id: session.user.id }, select: { name: true } });
-    await db.guardianConsent.upsert({
-      where: { studentId: beneficiaryId },
-      create: {
-        studentId: beneficiaryId,
-        parentId: session.user.id,
-        guardianName: parent?.name ?? "Guardian",
-        source: "PARENT",
-        rulesVersion: CONSENT_VERSION,
-        verifiedAt: new Date(),
-      },
-      update: {},
-    });
-    await db.guardianConsent.updateMany({
-      where: { studentId: beneficiaryId, verifiedAt: null },
-      data: { verifiedAt: new Date() },
-    });
-  }
+  // Who the order is for, and whether this buyer may pay now (shared with in-app purchase).
+  const buyer = await checkBuyer(session.user, { forStudentId, forStudentPhone, guardianAttestation });
+  if (!buyer.ok) return NextResponse.json({ error: buyer.error }, { status: buyer.status });
+  const { beneficiaryId, beneficiaryDeclaredAt } = buyer;
 
   let result;
   try {

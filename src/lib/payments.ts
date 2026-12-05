@@ -3,7 +3,7 @@ import { accessEnd, learnerOf } from "@/lib/access";
 import { logEvent } from "@/lib/analytics";
 import { logError } from "@/lib/log-error";
 import { db } from "@/lib/db";
-import { allocate, issueDocument } from "@/lib/documents";
+import { allocate, issueCreditNote, issueDocument } from "@/lib/documents";
 import { DEFAULT_FINANCE, splitLine, type FinanceConfig } from "@/lib/finance";
 import { notifyOrderPaid, createNotification } from "@/lib/notify";
 
@@ -19,7 +19,13 @@ export type PaymentOutcome =
  * conditional update, so access is granted exactly once even when two callers race.
  * Returns false when the event was already recorded.
  */
-export async function applyPaymentOutcome(orderId: string, eventId: string, outcome: PaymentOutcome, payload: unknown): Promise<boolean> {
+export async function applyPaymentOutcome(
+  orderId: string,
+  eventId: string,
+  outcome: PaymentOutcome,
+  payload: unknown,
+  opts: { ledger?: boolean } = {},
+): Promise<boolean> {
   let replay = false;
   // Null unless this call is the one that flipped the order to PAID.
   const paid = await db.$transaction(async (trx) => {
@@ -92,13 +98,19 @@ export async function applyPaymentOutcome(orderId: string, eventId: string, outc
               }
             : { ...DEFAULT_FINANCE, vatEnabled: order.vatRateBp > 0, vatRateBp: order.vatRateBp };
           const vatShares = allocate(order.vat, order.items.map((i) => i.price - i.platformDiscount));
+          // In-app purchases: Apple/Google keep VAT and their fee and pay out the rest, so the ledger records only those
+          // proceeds and the 30/70 split is taken from them (owner decision 2026-12-05). A store sandbox purchase (App
+          // Review, test accounts) grants access but moves no money, so it writes no ledger rows.
+          const store = order.gateway === "APPLE" || order.gateway === "GOOGLE";
+          const proceeds = store ? allocate(order.total - (order.gatewayFee ?? 0), order.items.map((i) => i.price)) : [];
+          const storeCfg: FinanceConfig = { ...cfg, vatEnabled: false, vatRateBp: 0 };
           await trx.ledgerEntry.createMany({
-            data: order.items.map((i, index) => {
+            data: (opts.ledger === false ? [] : order.items).map((i, index) => {
               // price is pre-platform-discount and already net of a shared discount. A teacher-funded discount is added back
               // so the platform share is taken before it; splitLine then charges it to the teacher alone.
-              const split = splitLine(i.price + i.teacherDiscount, cfg, i.platformDiscount, i.teacherDiscount);
+              const split = store ? splitLine(proceeds[index] ?? 0, storeCfg) : splitLine(i.price + i.teacherDiscount, cfg, i.platformDiscount, i.teacherDiscount);
               // The order-level VAT is the authority; allocate it so the ledger sums to the cent.
-              const vat = vatShares[index] ?? 0;
+              const vat = store ? 0 : (vatShares[index] ?? 0);
               return {
                 kind: "SALE" as const,
                 orderId: order.id,
@@ -212,5 +224,61 @@ export async function applyPaymentOutcome(orderId: string, eventId: string, outc
     }
   }
   if (replay) return false;
+  return true;
+}
+
+/**
+ * Records a refund that already happened (or was settled outside the site): the order is REFUNDED, the access it gave
+ * ends now, and each sale row gets a negative REFUND row with the original rates; the sale rows are never touched.
+ * Safe to call twice: a fixed event key makes the second call a no-op. Returns false when nothing changed.
+ * The caller refunds the money first (admin: Stripe/Ziina API; stores: Apple/Google already did).
+ */
+export async function revokeOrder(orderId: string, source: Record<string, unknown>): Promise<boolean> {
+  const done = await db.$transaction(async (trx) => {
+    const order = await trx.order.findUnique({ where: { id: orderId }, select: { status: true } });
+    // A later call finds the order already REFUNDED and changes nothing.
+    if (order?.status !== "PAID") return false;
+    // A fixed key: a racing second refund fails here (throws) instead of recording (and issuing) two.
+    await trx.paymentEvent.create({ data: { orderId, gatewayEventId: `refund:${orderId}`, payload: source as Prisma.InputJsonValue } });
+    const sales = await trx.ledgerEntry.findMany({ where: { orderId, kind: "SALE" } });
+    await trx.order.update({ where: { id: orderId }, data: { status: "REFUNDED" } });
+    await trx.entitlement.updateMany({ where: { orderId }, data: { endsAt: new Date() } });
+    if (sales.length) {
+      // A refund is a new negative row with the original rates; the sale row is never touched.
+      await trx.ledgerEntry.createMany({
+        data: sales.map((s) => ({
+          kind: "REFUND" as const,
+          orderId,
+          orderItemId: s.orderItemId,
+          instructorId: s.instructorId,
+          courseId: s.courseId,
+          subjectId: s.subjectId,
+          gradeId: s.gradeId,
+          currency: s.currency,
+          gross: -s.gross,
+          vat: -s.vat,
+          net: -s.net,
+          platformFee: -s.platformFee,
+          instructorNet: -s.instructorNet,
+          corporateTax: -s.corporateTax,
+          corporateTaxBp: s.corporateTaxBp,
+          instructorPayout: -s.instructorPayout,
+          platformDiscount: -s.platformDiscount,
+          vatRateBp: s.vatRateBp,
+          platformShareBp: s.platformShareBp,
+          reversalOfId: s.id,
+        })),
+        skipDuplicates: true,
+      });
+    }
+    return true;
+  });
+  if (!done) return false;
+  // The refund is recorded; a document failure must not undo it. The credit note can be retried.
+  try {
+    await issueCreditNote(orderId);
+  } catch (e) {
+    console.error("[documents] credit note failed", orderId, e);
+  }
   return true;
 }

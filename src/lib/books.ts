@@ -62,7 +62,7 @@ export function splitByCourse(amount: number, earnedByCourse: Map<string, number
 }
 
 export type GatewayBook = {
-  gateway: "ZIINA" | "STRIPE" | "PAYMOB" | "MANUAL";
+  gateway: "ZIINA" | "STRIPE" | "PAYMOB" | "MANUAL" | "APPLE" | "GOOGLE";
   /// Buyer-paid money that came through this gateway, after refunds.
   collected: number;
   /// Fees the gateway kept, where known.
@@ -114,16 +114,22 @@ export async function loadCourseBooks() {
     .sort((a, b) => a.teacher.localeCompare(b.teacher) || b.owed - a.owed);
 }
 
+/** The store's cut on an in-app purchase is already off the ledger (proceeds only), so the books never charge it again. */
+const NOT_STORE_FEE = { OR: [{ gatewayFeeSource: null }, { gatewayFeeSource: { not: "STORE" } }] };
+
 /** One row per gateway that has any money through it, AED only (every gateway sale is charged in AED). */
 export async function loadGatewayBooks(): Promise<GatewayBook[]> {
-  const gateways = ["ZIINA", "STRIPE", "PAYMOB", "MANUAL"] as const;
+  const gateways = ["ZIINA", "STRIPE", "PAYMOB", "MANUAL", "APPLE", "GOOGLE"] as const;
   const rows = await Promise.all(
     gateways.map(async (gateway) => {
+      // Apple and Google pay out proceeds with their cut already taken, and the ledger records only those proceeds,
+      // so their cut is no fee to charge here and nothing waits for one.
+      const store = gateway === "APPLE" || gateway === "GOOGLE";
       const [collected, fee, missing, cash] = await Promise.all([
         db.ledgerEntry.aggregate({ where: { currency: "AED", order: { gateway } }, _sum: { gross: true } }),
-        db.order.aggregate({ where: { gateway, currency: "AED", status: "PAID", gatewayFee: { not: null } }, _sum: { gatewayFee: true }, _count: { _all: true } }),
+        db.order.aggregate({ where: { gateway, currency: "AED", status: "PAID", gatewayFee: { not: null }, ...NOT_STORE_FEE }, _sum: { gatewayFee: true }, _count: { _all: true } }),
         // A MANUAL order took no gateway money, so it has no fee to wait for.
-        gateway === "MANUAL" ? Promise.resolve(0) : db.order.count({ where: { gateway, currency: "AED", status: "PAID", gatewayFee: null, total: { gt: 0 } } }),
+        gateway === "MANUAL" || store ? Promise.resolve(0) : db.order.count({ where: { gateway, currency: "AED", status: "PAID", gatewayFee: null, total: { gt: 0 } } }),
         db.gatewayCashout.aggregate({ where: { gateway, currency: "AED" }, _sum: { amount: true } }),
       ]);
       return gatewayBook({
@@ -143,7 +149,7 @@ export async function loadGatewayBooks(): Promise<GatewayBook[]> {
 export async function loadPlatformBook() {
   const [fee, fees] = await Promise.all([
     db.ledgerEntry.aggregate({ where: { currency: "AED" }, _sum: { platformFee: true } }),
-    db.order.aggregate({ where: { currency: "AED", status: "PAID", gatewayFee: { not: null } }, _sum: { gatewayFee: true } }),
+    db.order.aggregate({ where: { currency: "AED", status: "PAID", gatewayFee: { not: null }, ...NOT_STORE_FEE }, _sum: { gatewayFee: true } }),
   ]);
   const platformFee = fee._sum.platformFee ?? 0;
   const gatewayFees = fees._sum.gatewayFee ?? 0;

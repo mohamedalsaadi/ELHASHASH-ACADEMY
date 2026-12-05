@@ -89,6 +89,9 @@ export async function issueDocument(orderId: string, kind: DocumentKind = "INVOI
     },
   });
   if (!order || order.status !== "PAID") return null;
+  // In-app purchases are sold by Apple or Google: the store issues the buyer's receipt and remits the VAT, so the
+  // academy issues no tax invoice (and so, later, no credit note) for them.
+  if (order.gateway === "APPLE" || order.gateway === "GOOGLE") return null;
 
   const cfg = await getFinanceConfig();
   const countryCode = order.taxCountryCode;

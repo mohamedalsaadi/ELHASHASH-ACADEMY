@@ -17,12 +17,11 @@ import { saveFinanceConfig, saveReferralPopup as saveReferralPopupSetting } from
 import { refundIntent } from "@/lib/ziina";
 import { CODE_RE } from "@/lib/coupons";
 import { db } from "@/lib/db";
-import { issueCreditNote } from "@/lib/documents";
 import { FX_CURRENCIES, aedFromRate } from "@/lib/fx";
 import { toMinor } from "@/lib/format";
 import { issueInvite } from "@/lib/invites";
 import { appUrl, emailLayout, sendMail } from "@/lib/mail";
-import { applyPaymentOutcome } from "@/lib/payments";
+import { applyPaymentOutcome, revokeOrder } from "@/lib/payments";
 import { isLimited, recordAttempt } from "@/lib/rate-limit";
 import { safeNext } from "@/lib/safe-redirect";
 import { countryInput, gradeInput, rangesOverlap, stageInput, subjectInput } from "@/lib/schemas/catalog-admin";
@@ -475,6 +474,9 @@ export async function refundOrder(form: FormData) {
     select: { id: true, status: true, gateway: true, gatewayOrderId: true, total: true, vat: true, currency: true },
   });
   if (order.status !== "PAID") return;
+  // An in-app purchase is refunded by Apple or Google only; their refund reaches us through the RevenueCat webhook,
+  // which revokes access. Recording one here would end access while the store keeps the money.
+  if (order.gateway === "APPLE" || order.gateway === "GOOGLE") throw new Error(`Order ${order.id} is refunded in the ${order.gateway} store, not here`);
 
   if (order.gateway === "STRIPE" && order.gatewayOrderId) {
     const session = await stripe().checkout.sessions.retrieve(order.gatewayOrderId);
@@ -491,47 +493,7 @@ export async function refundOrder(form: FormData) {
     throw new Error(`Order ${order.id} has no ${order.gateway} reference to refund`);
   }
 
-  await db.$transaction(async (trx) => {
-    const sales = await trx.ledgerEntry.findMany({ where: { orderId: id, kind: "SALE" } });
-    await trx.order.update({ where: { id }, data: { status: "REFUNDED" } });
-    await trx.entitlement.updateMany({ where: { orderId: id }, data: { endsAt: new Date() } });
-    // A fixed key: a racing second refund fails here instead of recording (and issuing) two.
-    await trx.paymentEvent.create({ data: { orderId: id, gatewayEventId: `refund:${id}`, payload: { admin: me.id, gateway: order.gateway } } });
-    if (sales.length) {
-      // A refund is a new negative row with the original rates; the sale row is never touched.
-      await trx.ledgerEntry.createMany({
-        data: sales.map((s) => ({
-          kind: "REFUND" as const,
-          orderId: id,
-          orderItemId: s.orderItemId,
-          instructorId: s.instructorId,
-          courseId: s.courseId,
-          subjectId: s.subjectId,
-          gradeId: s.gradeId,
-          currency: s.currency,
-          gross: -s.gross,
-          vat: -s.vat,
-          net: -s.net,
-          platformFee: -s.platformFee,
-          instructorNet: -s.instructorNet,
-          corporateTax: -s.corporateTax,
-          corporateTaxBp: s.corporateTaxBp,
-          instructorPayout: -s.instructorPayout,
-          platformDiscount: -s.platformDiscount,
-          vatRateBp: s.vatRateBp,
-          platformShareBp: s.platformShareBp,
-          reversalOfId: s.id,
-        })),
-        skipDuplicates: true,
-      });
-    }
-  });
-  // The refund is recorded; a document failure must not undo it. The credit note can be retried.
-  try {
-    await issueCreditNote(id);
-  } catch (e) {
-    console.error("[documents] credit note failed", id, e);
-  }
+  await revokeOrder(id, { admin: me.id, gateway: order.gateway });
   done();
   revalidatePath("/[locale]/admin/orders", "layout");
   revalidatePath("/[locale]/dashboard", "page");

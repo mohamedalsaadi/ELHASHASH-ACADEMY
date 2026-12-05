@@ -58,6 +58,25 @@ const ar: Section[] = [
     ),
   },
   {
+    h: "الشراء داخل تطبيقات ذروة",
+    body: (
+      <ul>
+        <li>
+          في تطبيقي الآيفون والأندرويد تشتري عبر Apple (متجر App Store) أو Google (متجر Google Play) بالسعر الظاهر في
+          التطبيق. المتجر هو من يخصم المبلغ ويصدر إيصالك ويتولى ضريبة القيمة المضافة، وتنطبق شروطه على عملية الدفع.
+        </li>
+        <li>
+          المحتوى رقمي ويُفتح لحظة تأكيد الدفع، فتبدأ استخدامه فورًا. طلبات استرداد مبلغ الشراء من التطبيق تُقدَّم إلى Apple
+          أو Google وهما من يقرران فيها. إذا قُبل الاسترداد ينتهي الوصول الذي دُفع مقابله.
+        </li>
+        <li>
+          توافق على أنه عند طلبك استرداد المبلغ من Apple يجوز لذروة أن تخبر Apple بمقدار ما استخدمته من الشراء (مثل الدروس
+          التي شاهدتها والوقت الذي قضيته) ليكون قرارها عادلًا. وبعد تكرار الاسترداد قد نوقف الشراء داخل التطبيق لهذا الحساب.
+        </li>
+      </ul>
+    ),
+  },
+  {
     h: "استخدام المحتوى",
     body: (
       <p>
@@ -175,6 +194,27 @@ const en: Section[] = [
         <li>Each package unlocks one subject until the end date shown at purchase (semester, full year or final revision).</li>
         <li>
           Packages are digital and unlock immediately; refund cases and your statutory rights are in the <Link href="/refund">refund policy</Link>.
+        </li>
+      </ul>
+    ),
+  },
+  {
+    h: "Purchases in the Dhirwa apps",
+    body: (
+      <ul>
+        <li>
+          In the iPhone and Android apps you buy through Apple (App Store) or Google (Google Play), at the price shown in
+          the app. The store charges you, issues your receipt and handles VAT; its own terms apply to the payment.
+        </li>
+        <li>
+          The content is digital and opens the moment the payment is confirmed, so you start using it straight away. Refund
+          requests for an app purchase go to Apple or Google, who decide them. If a refund is granted, the access it paid
+          for ends.
+        </li>
+        <li>
+          You agree that when you ask Apple for a refund, Dhirwa may tell Apple how much of the purchase you have used (for
+          example lessons watched and time spent), so Apple can decide fairly. After repeated refunds we may stop in-app
+          purchases on the account.
         </li>
       </ul>
     ),

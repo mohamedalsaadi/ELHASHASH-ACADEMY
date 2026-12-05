@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => {
   const trx = {
     ledgerEntry: { findMany: vi.fn(), createMany: vi.fn() },
-    order: { update: vi.fn() },
+    order: { update: vi.fn(), findUnique: vi.fn(async () => ({ status: "PAID" })) },
     entitlement: { updateMany: vi.fn() },
     paymentEvent: { create: vi.fn() },
   };
@@ -25,7 +25,8 @@ vi.mock("@/lib/db", () => ({ db: h.db }));
 vi.mock("@/lib/stripe", () => ({ stripe: () => h.stripe }));
 vi.mock("@/lib/ziina", () => ({ refundIntent: h.refundIntent }));
 vi.mock("@/lib/documents", () => ({ issueCreditNote: h.issueCreditNote }));
-vi.mock("@/lib/payments", () => ({ applyPaymentOutcome: h.applyPaymentOutcome }));
+// revokeOrder is the real one, so the ledger and access assertions below still test the refund bookkeeping.
+vi.mock("@/lib/payments", async (orig) => ({ ...(await orig<typeof import("@/lib/payments")>()), applyPaymentOutcome: h.applyPaymentOutcome }));
 vi.mock("@/lib/staff", () => ({
   requireAdmin: vi.fn(async () => ({ id: "admin-1" })),
   requireStaff: vi.fn(),

@@ -30,6 +30,8 @@ const env = {
   VERCEL_OIDC_TOKEN: "",
   // A dummy Google client, so the sign-in page renders the button (never clicked) and the store-app spec can see it hidden.
   AUTH_GOOGLE_ID: "e2e-google", AUTH_GOOGLE_SECRET: "e2e-google",
+  // The RevenueCat webhook secret, so e2e/store-app.spec.ts can post store events like RevenueCat does.
+  REVENUECAT_WEBHOOK_AUTH: "e2e-revenuecat",
 };
 const run = (cmd) => execSync(cmd, { stdio: "inherit", env });
 

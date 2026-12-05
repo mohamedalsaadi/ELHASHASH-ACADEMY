@@ -9,8 +9,15 @@
   "dependencies": {
     "@capacitor-firebase/messaging": "^8.7.0",
     "@capacitor/android": "~8.6.3",
+    "@capacitor/app": "~8.1.2",
+    "@capacitor/browser": "~8.0.5",
     "@capacitor/core": "~8.6.3",
+    "@capacitor/haptics": "~8.0.2",
     "@capacitor/ios": "~8.6.3",
+    "@capacitor/keyboard": "~8.0.6",
+    "@capacitor/share": "~8.0.3",
+    "@capacitor/splash-screen": "~8.0.2",
+    "@capacitor/status-bar": "~8.0.4",
     "@revenuecat/purchases-capacitor": "^15.1.0",
     "firebase": "^12.6.0"
   },

@@ -335,7 +335,9 @@
       "PAYMOB": "Paymob",
       "STRIPE": "Stripe",
       "MANUAL": "Manual",
-      "ZIINA": "Ziina"
+      "ZIINA": "Ziina",
+      "APPLE": "Apple App Store",
+      "GOOGLE": "Google Play"
     }
   },
   "catalog": {
@@ -2497,5 +2499,30 @@
     "done": "Thanks, the Dhirwa team will review it.",
     "limited": "You've sent many reports today. Try again tomorrow.",
     "invalid": "The report could not be sent."
+  },
+  "app": {
+    "tabLearning": "Learning",
+    "tabAlerts": "Alerts",
+    "tabHome": "Home",
+    "tabCourses": "Courses",
+    "more": "More",
+    "back": "Back",
+    "about": "About Dhirwa",
+    "helpAndLegal": "Help and terms",
+    "welcomeTitle": "Dhirwa, your lessons in your pocket",
+    "welcomeLede": "Recorded lessons, live sessions, homework and exams with teachers from your country, in one app.",
+    "welcomeSignUp": "Create account",
+    "welcomeSignIn": "Sign in",
+    "welcomeBrowse": "Browse courses",
+    "pullToRefresh": "Pull to refresh",
+    "refreshing": "Refreshing…",
+    "buy": "Buy",
+    "buyFor": "Buy for {price}",
+    "confirming": "Confirming payment…",
+    "bought": "Purchased. The course is yours now.",
+    "buyFailed": "The purchase did not go through. Nothing was charged; please try again.",
+    "buyBlocked": "In-app purchases are not available for this account.",
+    "parentsNotYet": "Buying a course for your child is not available in the app yet.",
+    "confirmLater": "Payment received. The course will appear within minutes."
   }
 }

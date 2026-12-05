@@ -110,18 +110,41 @@ deploy (only with your approval) also creates the new `PushDevice` table; the mi
 **Products, one per price point, in both stores:**
 - Type **consumable**, so the same product can buy many different courses; the server will record which course each
   purchase was for.
-- Product id `dhirwa_tier_<aed>`, where `<aed>` is the whole-dirham app price, for example `dhirwa_tier_119`. Use the
+- Product id `dhirwa_tier_<step>`, priced at **<step>.99 AED**, for example `dhirwa_tier_129` at AED 129.99. Use the
   same id in App Store Connect (In-App Purchases) and Play Console (Monetize > Products, one-time products), and add each one to
-  RevenueCat.
-- **App price = web price x 1.18, rounded up to the next store price point.** Example: a 100 AED course becomes 118,
-  so the AED 118.99 point (`dhirwa_tier_119`). Set the UAE (AED) price as the base; the stores convert it for the other
-  countries.
-- **What actually arrives:** Apple and Google both collect and pay the UAE's 5% VAT on app sales and take their 15%
-  from the price without VAT. For AED 118.99: VAT about 5.67, fee about 17.00, so Dhirwa gets about **96.3 AED**, a
-  little under the 100 AED web price. The 1.18 covers the store fee but not the VAT. Charge 1.24 instead if the
-  proceeds must match the web price.
-- **Teacher split:** the store fee (and the store's VAT) comes off first; the 30/70 split is worked out on what
-  the store pays out. The ledger work for this is a later step.
+  RevenueCat. Create **all 54** (the list lives in `src/lib/app-price.ts`, `APP_TIERS_AED`):
+  - every 10 AED from 19 to 199: 19, 29, 39 … 189, 199
+  - every 20 from 219 to 499: 219, 239 … 479, 499
+  - every 50 from 549 to 999: 549, 599 … 949, 999
+  - every 100 from 1099 to 1999: 1099, 1199 … 1999
+  If Apple has no AED price point at exactly <step>.99, pick the nearest one above and tell the developer, so the list
+  in the code matches. A course whose app price would pass AED 1999.99 is not sold in the apps.
+- **App price = web AED price x 1.24, rounded up to the next product** (owner decision 2026-12-05). Example: a 100 AED
+  course targets 124, so it sells at AED 129.99 (`dhirwa_tier_129`). Set the UAE (AED) price as the base; the stores
+  convert it for the other countries.
+- **What actually arrives:** Apple and Google collect and pay the UAE's 5% VAT on app sales and take their 15% from
+  the price without VAT. For AED 129.99: VAT about 6.19, fee about 18.57, so Dhirwa gets about **105.2 AED**, at
+  or above the 100 AED web price.
+- **Teacher split (built):** the store's VAT and fee come off first; the ledger records only what the store pays out,
+  and the 30/70 split is worked out on that. Apple and Google issue the buyer's receipt, so Dhirwa issues no invoice
+  for app purchases. Sandbox (test) purchases open the course but write no money rows.
+
+**Connect RevenueCat to the site (webhook):**
+1. Make a long random secret (any password generator, 40+ characters). In Vercel, add it as `REVENUECAT_WEBHOOK_AUTH`.
+2. RevenueCat > Project settings > Integrations > **Webhooks** > Add: URL `https://dhirwa.ae/api/webhooks/revenuecat`,
+   **Authorization header value** = the same secret. Send events for both stores and for production and sandbox.
+3. Send a test event from that screen; the site answers 200.
+
+**Refund protection ("buy, watch, refund"):**
+- Refunds cannot be switched off in either store. When one goes through, the webhook ends the course access and
+  writes the refund rows, so the teacher's balance is corrected too.
+- **Apple:** RevenueCat > Project settings > Apps > the App Store app > **Handle refund requests**: choose "Let Apple
+  decide" (send usage data). Apple then sees how much was used before deciding. The terms (section "Purchases in the
+  Dhirwa apps") carry the buyer's consent to share it.
+- **Google:** a buyer can refund by themselves only within 48 hours. After that a refund request comes to you
+  (support email); the terms say refunds are decided by the store, so answer "no" unless something really failed.
+- After **2** store refunds an account can no longer buy inside the apps (`REFUND_LIMIT`).
+- Parents cannot yet buy for a child inside the apps (they see a short note); they buy on the website as before.
 - Each product needs a short name and description in Arabic and English, and Apple asks for one review screenshot
   per product (a phone screenshot of the course page in the app is enough).
 

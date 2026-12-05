@@ -19,7 +19,7 @@ const env = {
   AUTH_TRUST_HOST: "true",
   APP_URL: "http://localhost:3200",
   SEED_STUDENT_PASSWORD: "e2e-pass-1234",
-  RESEND_API_KEY: "", DAILY_API_KEY: "", GEMINI_API_KEY: "", ZIINA_API_KEY: "", CRON_SECRET: "preview-cron",
+  RESEND_API_KEY: "", DAILY_API_KEY: "", GEMINI_API_KEY: "", ZIINA_API_KEY: "", CRON_SECRET: "preview-cron", REVENUECAT_WEBHOOK_AUTH: "preview-revenuecat",
   STRIPE_SECRET_KEY: "", STRIPE_WEBHOOK_SECRET: "", VDOCIPHER_API_SECRET: "", BLOB_READ_WRITE_TOKEN: "", VERCEL_OIDC_TOKEN: "",
 };
 const run = (cmd) => execSync(cmd, { stdio: "inherit", env });

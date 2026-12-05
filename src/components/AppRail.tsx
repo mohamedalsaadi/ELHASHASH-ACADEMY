@@ -15,7 +15,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 
 export type RailItem = { href: string; label: string; badge?: number };
 
-const ICONS: Record<string, LucideIcon> = {
+export const ICONS: Record<string, LucideIcon> = {
   "/": House, "/dashboard": LayoutDashboard, "/review": RotateCcw, "/courses": BookOpen,
   "/notifications": Bell, "/suggest": Lightbulb, "/account": CircleUser,
   "/admin": Gauge, "/admin/subscribers": Users, "/admin/teachers": GraduationCap, "/admin/courses": BookOpen,
@@ -34,7 +34,7 @@ const ICONS: Record<string, LucideIcon> = {
 // Section roots match exactly, so "/admin" is not current on every admin page.
 const EXACT = new Set(["/", "/admin", "/teacher", "/parent"]);
 
-function isCurrent(pathname: string, href: string) {
+export function isCurrent(pathname: string, href: string) {
   return pathname === href || (!EXACT.has(href) && pathname.startsWith(`${href}/`));
 }
 

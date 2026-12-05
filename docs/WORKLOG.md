@@ -24,6 +24,49 @@ Git history has the rest (`git log --oneline`).
   - The old plan ideas (monthly plan, "ways to learn") are hidden, not deleted.
   - Migrations stay additive. Keep the `2027-full-release` tag (`f0bf453`).
 
+## 2026-12-05: real app feel + in-app purchase with refund protection (branch `claude/angry-pascal-4a2d9e`, not pushed)
+
+- **Why.** The owner rejected the first Android test app ("a website inside"). Decisions:
+  - App-style screens on the same code: iOS and Android stay identical, and most updates need no store review.
+  - Apps for every role.
+  - In-app purchase in v1 via RevenueCat (Apple Small Business Program / Google Play 15%), app price = web AED x 1.24 rounded up to a store tier, the store's cut off before the 30/70 split.
+  - Full refund protection.
+- **Dashboard shell.** Only the shell commit 8a6a72d was cherry-picked onto this branch (rail, popups, screen tiers, safe areas). Merging `trial/dashboard-shell` would have brought the unreleased First Light redesign (333 files) with it.
+- **App chrome** (`html[data-app]`, from `appPlatform()`):
+  - `SiteHeader` renders `src/components/app/AppBar.tsx` and `AppTabs.tsx` instead of the website header:
+    - top bar with the mark on a tab root, and back plus a small title once the page h1 scrolls away;
+    - bottom tabs per role: 4 destinations + "More" sheet with the role's sections, account, suggest, help/legal, theme, language, sign out;
+    - the rail on tablets.
+  - No footer, news banner or marketing backdrop.
+  - Signed-out `/` is `AppWelcome`.
+  - `AppNative.tsx`: splash hidden once live, status bar follows the theme, Android back (closes a sheet first, exits from the first screen), native share sheet, outside links in the system browser, pull-to-refresh.
+  - CSS: no tap flash, no rubber-band, no selection/callout on the chrome.
+  - iOS swipe-back: `DhirwaViewController` in `mobile/ios/App/App/SceneDelegate.swift` (not compiled here: no Mac).
+  - Plugins added to `mobile/`: app, haptics, status-bar, splash-screen, keyboard, share, browser (Capacitor 8 lines).
+- **In-app purchase:**
+  - `src/lib/app-price.ts`: 54 consumable tiers `dhirwa_tier_<step>` at <step>.99 AED, `appTierFor`, `storeProceeds`, `REFUND_LIMIT` = 2.
+  - Migration `20261205210000_store_gateways`: Gateway + APPLE, GOOGLE (additive).
+  - `POST /api/app-purchase`: app UA only; buyer rules shared with the website through the new `src/lib/checkout-buyer.ts`; refuses repeat refunders; creates a PENDING order at the tier, VAT 0 (the store remits it), with `gatewayFee` = the expected store cut (`gatewayFeeSource` STORE). `GET` polls its status.
+  - `AppBuy` shows the tier price and buys through RevenueCat (`storeBuy` in `src/components/app/native.ts`, order id in the `dhirwa_order` attribute).
+  - `POST /api/webhooks/revenuecat` (Authorization = `REVENUECAT_WEBHOOK_AUTH`) → `src/lib/revenuecat.ts`:
+    - `NON_RENEWING_PURCHASE` pays the order: the store's actual cut is recorded, `gatewayOrderId` is set to `rc:<transaction>` (unique), and `applyPaymentOutcome` runs.
+    - Sandbox purchases grant access with no ledger rows.
+    - `CANCELLATION` calls `revokeOrder`.
+  - `applyPaymentOutcome`: store orders post the 30/70 split on the proceeds (price − store cut), VAT 0.
+  - `issueDocument`: no invoice or credit note for store orders.
+  - Books: APPLE/GOOGLE rows added; the STORE cut is never subtracted again.
+  - Admin "refund" refuses store orders.
+  - `revokeOrder` was extracted from the admin refund into `src/lib/payments.ts`.
+  - Terms: new section "Purchases in the Dhirwa apps" (store refunds, consent to share usage with Apple, blocking after repeated refunds). `TERMS_VERSION` is 2026-12-05. This branch has no re-accept prompt, so the version is simply recorded on new orders and sign-ups.
+  - Guide: `docs/store-submission.md` §6 (54 products, webhook, refund settings).
+- **Also:** `e2e/signup.spec.ts` and `e2e/otp.spec.ts` now choose a country before the grade.
+- **Checks:** `tsc`, 761 unit tests and `npm run build` pass. New tests: `app-price`, `revenuecat`, store cases in `payments`, and the refund action against the real `revokeOrder`.
+- **Open:**
+  1. Parents cannot buy for a child inside the apps yet; they get a note.
+  2. App store purchases outside the UAE storefront convert currency; the ledger records the AED tier estimate until the store reports are reconciled.
+  3. iOS swipe-back and the plugins are compiled only by Codemagic.
+  4. Three migrations wait for the owner: question_block, push_devices, store_gateways.
+
 ## 2026-12-05: store apps aligned with Google Play (open items closed)
 
 - **Merged** `claude/amazing-franklin-93e989` (Capacitor shell, FCM push, RevenueCat plugin) into this branch locally (a3b126e). Not pushed.

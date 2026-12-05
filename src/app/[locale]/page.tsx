@@ -11,6 +11,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { Motion } from "@/components/motion/Motion";
 import { PromoBand } from "@/components/PromoBand";
 import { Link } from "@/i18n/navigation";
+import { AppWelcome } from "@/components/app/AppWelcome";
 import { appPlatform } from "@/lib/app-platform";
 import { cardInclude } from "@/lib/catalog";
 import { db } from "@/lib/db";
@@ -67,6 +68,8 @@ type T = Awaited<ReturnType<typeof getTranslations<"home">>>;
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  // Signed-in visitors are rewritten to /me, so in the store apps this route is only the signed-out start screen.
+  if (await appPlatform()) return <AppWelcome locale={locale} />;
   const [t, [countries, cachedLatest, cards, [courseCount, lessonCount, subjectCount, teacherCount]]] = await Promise.all([
     getTranslations("home"),
     getHome(),

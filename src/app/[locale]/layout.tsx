@@ -14,6 +14,8 @@ import { NewsBanner } from "@/components/NewsBanner";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PwaRegister } from "@/components/PwaRegister";
 import { NativePush } from "@/components/NativePush";
+import { AppNative } from "@/components/app/AppNative";
+import { appPlatform } from "@/lib/app-platform";
 import "../globals.css";
 
 const plex = IBM_Plex_Sans_Arabic({
@@ -75,10 +77,10 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const [t, messages] = await Promise.all([getTranslations("nav"), getMessages()]);
+  const [t, messages, app, ta] = await Promise.all([getTranslations("nav"), getMessages(), appPlatform(), getTranslations("app")]);
 
   return (
-    <html suppressHydrationWarning lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={`${plex.variable} ${readex.variable} ${reem.variable}`}>
+    <html suppressHydrationWarning lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} data-app={app ?? undefined} className={`${plex.variable} ${readex.variable} ${reem.variable}`}>
       <head>
         {/* Blocking on purpose: it sets the theme before the first paint. Same-origin, so the CSP stays strict. */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
@@ -95,10 +97,16 @@ export default async function LocaleLayout({
         <NativePush />
         <ErrorReporter />
         <NextIntlClientProvider messages={pickMessages(messages, PUBLIC_CLIENT_NAMESPACES)}>
-          <MarketingOnly>
-            <NewsBanner />
-          </MarketingOnly>
-          <MarketingBackdrop />
+          {app ? (
+            <AppNative refreshingLabel={ta("refreshing")} />
+          ) : (
+            <>
+              <MarketingOnly>
+                <NewsBanner />
+              </MarketingOnly>
+              <MarketingBackdrop />
+            </>
+          )}
           <SiteHeader />
           <div id="main-content" tabIndex={-1} className="outline-none">
             {children}

@@ -15,14 +15,14 @@ adds a new kind of data.
 - We do not sell data and we do not run advertising trackers.
 - We keep payment and tax records after an account is deleted because accounting law requires it. The
   person’s name is removed from everything else.
-- A guardian’s email is used for one thing: confirming consent for a student under 18.
+- A guardian’s email is used for one thing: confirming consent for a teen whose country requires it (`GUARDIAN_AGE` in `src/lib/age.ts`: under 15 in Egypt, under 18 in Saudi Arabia and the rest of the Gulf; none from 13 in the UAE). Children under 13 have no account, so no data about them is held.
 
 ## Processing activities
 
 | # | Activity | Data | People | Why (lawful basis) | Where | Kept for | Suppliers |
 |---|---|---|---|---|---|---|---|
 | 1 | Account and sign-in | Name, mobile, email, password hash, role, locale, grade, date of birth | Students, parents, teachers, admins | Contract; age assurance is a legal obligation | Neon Postgres | While the account is open; erasure blanks the personal fields | Neon, Vercel |
-| 2 | Guardian consent | Student link, guardian name, guardian email, consent text version, timestamps, token hash | Students under 18 and their guardians | Legal obligation (child safety); consent | Postgres | While the student is a minor, then as evidence | Neon, Resend |
+| 2 | Guardian consent | Student link, guardian name, guardian email, consent text version, timestamps, token hash | Teens below their country's guardian age, and their guardians | Legal obligation (child safety); consent | Postgres | While the student is a minor, then as evidence | Neon, Resend |
 | 3 | Course access and progress | Entitlements, lesson views, completion, confidence taps, practice and exam attempts, marks | Students | Contract | Postgres | While the account is open; progress may be kept in aggregate | Neon, VdoCipher, Daily |
 | 4 | Orders and payments | Order lines, amounts, currency, gateway reference, payment events, VAT, invoice number, buyer and student names at the time | Buyers, students | Contract; legal obligation (tax and accounting) | Postgres, Vercel Blob (PDF) | 5–7 years from the end of the tax year; confirm the exact period with the accountant | Ziina, Neon, Vercel |
 | 5 | Teacher earnings and statements | Ledger rows, share, corporate-tax contribution, payout, acknowledgement, bank details for payout (account holder, bank, IBAN; read in full only by the owner), payment reference | Teachers | Contract; legal obligation | Postgres | 5–7 years | Neon |

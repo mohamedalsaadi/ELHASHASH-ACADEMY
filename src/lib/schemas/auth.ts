@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ageOn, MINOR_AGE, parseBirthDate } from "@/lib/age";
+import { parseBirthDate } from "@/lib/age";
 
 // Local mobile formats of the seven catalog countries, stored as typed:
 // Egypt 01[0125]+8; Saudi/UAE 05+8; Kuwait [569]+7; Qatar [3567]+7; Bahrain [36]+7; Oman [79]+7.
@@ -29,16 +29,12 @@ const blankToUndefined = <T extends z.ZodType>(schema: T) => z.preprocess((v) =>
 
 type StudentFields = { dateOfBirth?: string; guardianConsent: boolean; guardianName?: string; guardianPhone?: string };
 
-/** A student needs a real birth date; under 13 also brings a guardian's name, WhatsApp number and consent. */
+/**
+ * A student needs a real birth date. Whether the age is allowed, and whether a guardian is needed, depends on the
+ * country of the chosen grade, so the actions decide that (`studentAgeError` in lib/age).
+ */
 function studentRules(d: StudentFields, ctx: z.RefinementCtx) {
-  const dob = parseBirthDate(d.dateOfBirth);
-  if (!dob) {
-    ctx.addIssue({ code: "custom", path: ["dateOfBirth"], message: "invalid_birthdate" });
-    return;
-  }
-  if (ageOn(dob) < MINOR_AGE && (!d.guardianConsent || !d.guardianName || !d.guardianPhone)) {
-    ctx.addIssue({ code: "custom", path: ["guardianConsent"], message: "guardian_required" });
-  }
+  if (!parseBirthDate(d.dateOfBirth)) ctx.addIssue({ code: "custom", path: ["dateOfBirth"], message: "invalid_birthdate" });
 }
 
 export const signUpSchema = z

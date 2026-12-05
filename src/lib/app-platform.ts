@@ -1,5 +1,4 @@
 import { headers } from "next/headers";
-import { isMinor } from "@/lib/age";
 
 export type AppPlatform = "ios" | "android";
 
@@ -15,12 +14,4 @@ export function platformOf(userAgent: string | null | undefined): AppPlatform | 
  */
 export async function appPlatform(): Promise<AppPlatform | null> {
   return platformOf((await headers()).get("user-agent"));
-}
-
-/**
- * The store apps are for students aged 13 and over (the audience declared to Google Play, outside its Families policy).
- * A younger student keeps the website, where a guardian approves the account.
- */
-export function appRefusesMinor(userAgent: string | null | undefined, user: { role: string; dateOfBirth: Date | null }, now = new Date()): boolean {
-  return platformOf(userAgent) !== null && user.role === "STUDENT" && isMinor(user.dateOfBirth, now);
 }

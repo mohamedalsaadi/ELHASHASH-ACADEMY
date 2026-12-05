@@ -3,10 +3,9 @@
 import bcrypt from "bcryptjs";
 import { headers } from "next/headers";
 import { signIn } from "@/auth";
-import { appRefusesMinor } from "@/lib/app-platform";
 import { currentSrc, logEvent } from "@/lib/analytics";
-import { ageOn, MINOR_AGE, parseBirthDate } from "@/lib/age";
-import { guardianViaWhatsApp, sendGuardianRequest } from "@/lib/guardian";
+import { needsGuardian, parseBirthDate, studentAgeError } from "@/lib/age";
+import { countryOfGrade, guardianViaWhatsApp, sendGuardianRequest } from "@/lib/guardian";
 import { maskContacts } from "@/lib/contact-guard";
 import { gradeInCountry } from "@/lib/catalog";
 import { db } from "@/lib/db";
@@ -29,8 +28,7 @@ export type SignUpState = {
     | "password_too_short"
     | "invalid_grade"
     | "invalid_birthdate"
-    | "too_young"
-    | "app_age"
+    | "child_age"
     | "guardian_required"
     | "terms_required"
     | "check_email"
@@ -88,9 +86,7 @@ export async function signUp(_: SignUpState, form: FormData): Promise<SignUpStat
             : field === "gradeId"
               ? "invalid_grade"
               : field === "dateOfBirth"
-                ? issue.message === "too_young"
-                  ? "too_young"
-                  : "invalid_birthdate"
+                ? "invalid_birthdate"
                 : field === "guardianConsent" || field === "guardianName" || field === "guardianPhone" || field === "guardianEmail"
                   ? "guardian_required"
                   : "password_too_short";
@@ -99,14 +95,16 @@ export async function signUp(_: SignUpState, form: FormData): Promise<SignUpStat
   const { email = null, phone, password, gradeId, type, guardianName, guardianPhone, guardianEmail, dateOfBirth } = parsed.data;
   const isParent = type === "PARENT";
   const dob = dateOfBirth ? parseBirthDate(dateOfBirth) : null;
-  const age = dob ? ageOn(dob) : null;
-  const minor = age !== null && age < MINOR_AGE;
   const name = maskContacts(parsed.data.name).text;
   if (name.trim().length < 2) return { error: "invalid_name", values };
-  if (!isParent && appRefusesMinor((await headers()).get("user-agent"), { role: "STUDENT", dateOfBirth: dob })) return { error: "app_age", values };
+  if (!isParent && !(await gradeInCountry(gradeId!, parsed.data.countryId!))) return { error: "invalid_grade", values };
+  // Under 13 there is no student account (a parent signs up instead); a teen under their country's age brings a guardian.
+  const country = isParent ? null : await countryOfGrade(gradeId);
+  const ageError = isParent ? null : studentAgeError(dob, country, parsed.data);
+  if (ageError) return { error: ageError, values };
+  const minor = !isParent && needsGuardian(dob, country);
   // The guardian must be someone else, and the link must have a way to reach them.
   if (minor && (guardianPhone === phone || (!guardianViaWhatsApp() && !guardianEmail))) return { error: "guardian_required", values };
-  if (!isParent && !(await gradeInCountry(gradeId!, parsed.data.countryId!))) return { error: "invalid_grade", values };
 
   // The guardian token is generated before the transaction so the hash and the email share one value.
   const guardianToken = minor ? newToken() : null;

@@ -240,11 +240,14 @@ browsing history, photos library access beyond a file the student picks, audio.
 - App info and performance: Crash logs and Diagnostics (required). Purpose: App functionality.
 - Device or other IDs: the push token (optional). Purpose: App functionality.
 - Target audience (Play "Target audience and content"): 13-15, 16-17 and 18+. Not under 13, so the Families
-  programme does not apply. The app enforces it: an under-13 student cannot sign up or sign in inside the app
-  (`appRefusesMinor` in `src/lib/app-platform.ts`); younger students keep the website with a guardian.
+  programme does not apply. Dhirwa has no under-13 student accounts anywhere (app or website): signup refuses a
+  student under 13 and sign-in refuses any such account (`isChild` in `src/lib/age.ts`, `ChildAgeError` in
+  `src/auth.ts`). A younger child studies on a parent's own account, so no data about the child is collected.
+  Guardian approval for older teens follows each country (`GUARDIAN_AGE`: UAE 13, Egypt 15, Saudi and the rest of
+  the Gulf 18).
 
-**Privacy policy:** done. /privacy (version 2026-12-05) names push notifications, in-app purchases through Apple and
-Google, Firebase Cloud Messaging and RevenueCat, and says the apps are for 13 and over. Everyone accepts it once again.
+**Privacy policy:** done. /privacy (version 2026-12-06) names push notifications, in-app purchases through Apple and
+Google, Firebase Cloud Messaging and RevenueCat, says the apps are for students 13 and over and for parents, and that children under 13 study only on a parent's account. Everyone accepts it once again.
 
 ## Age rating
 
@@ -259,8 +262,10 @@ Google, Firebase Cloud Messaging and RevenueCat, and says the apps are for 13 an
 
 ## Review notes (paste into App Store Connect and Play's "App access")
 
-> Dhirwa is a learning app for secondary-school students: watch course videos, join live classes, do homework and
+> Dhirwa is a learning app for secondary-school students aged 13 and over, and their parents: watch course videos, join live classes, do homework and
 > quizzes, ask the teacher questions, and receive push notifications about homework, classes and answers.
+> Children under 13 have no account of their own: a parent buys on the parent's account and the child studies from it,
+> so no data about the child is collected.
 > Courses are bought in the app with In-App Purchase (consumable products named by price, `dhirwa_tier_<aed>`; one
 > purchase opens one course, and the access is kept on the student's Dhirwa account, so it returns on any device
 > after signing in). Free lessons are open to any signed-in student.
@@ -311,7 +316,7 @@ Change these together, or a store review will find the mismatch:
 - `/privacy` (and its `PRIVACY_VERSION` in `src/lib/legal.ts`), `docs/compliance/processors.md`, and the Data safety and
   App Privacy answers above.
 - `/delete-account` and the deletion URL in Play Console.
-- `MINOR_AGE` in `src/lib/age.ts` (via `appRefusesMinor`) and the Play target audience.
+- `CHILD_AGE` and `GUARDIAN_AGE` in `src/lib/age.ts`, the age passages in /privacy and /terms, and the Play target audience.
 - `appendUserAgent` in `mobile/capacitor.config.json` and `platformOf` in `src/lib/app-platform.ts`: the site hides
   Ziina, prices and Google sign-in only when it sees `DhirwaApp/ios` or `DhirwaApp/android`.
 - `eraseAccount` in `src/lib/erasure.ts` and every table that holds a person's data (push tokens included).

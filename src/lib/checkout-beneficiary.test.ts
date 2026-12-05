@@ -56,7 +56,7 @@ describe("resolveBeneficiary", () => {
     expect(r).toEqual({ ok: false, error: "child_not_found" });
   });
 
-  it("asks for a child when the parent supplies neither", () => {
-    expect(resolveBeneficiary({ ...base, role: "PARENT" })).toEqual({ ok: false, error: "child_required" });
+  it("lets a parent who names no child buy for their own account (an under-13 child studies on it)", () => {
+    expect(resolveBeneficiary({ ...base, role: "PARENT" })).toEqual({ ok: true, beneficiaryId: null, declaredAt: null });
   });
 });

@@ -1,7 +1,7 @@
 // Live lectures: the teacher hosts outside the app, so the only thing that can go wrong silently is
 // who sees the link. These tests cover the ladder, the guardian consent gate and the approval gate.
 import { test, expect, isRefused, signInAs } from "./fixtures";
-import { clearConsent, clearDevice, consentLive, freshStudent, liveOf, setLiveApproved } from "./db";
+import { clearConsent, clearDevice, consentLive, freshStudent, liveOf, setLiveApproved, sql } from "./db";
 import { PERSONAS } from "./personas";
 
 const COURSE = "ae-12-math-e2e";
@@ -10,14 +10,21 @@ const LINK = 'a[href*="meet.google.com"]';
 
 test("a student with no guardian consent never sees the meeting link", async ({ page, loc }) => {
   await clearConsent(STUDENT);
+  // The seeded student is an 18-year-old in the UAE, who needs no guardian. With no birth date on file the age is
+  // unknown, so the gate asks for a guardian's consent.
+  await sql(`UPDATE "User" SET "dateOfBirth" = NULL WHERE phone = $1`, [STUDENT]);
   const { live } = await liveOf(COURSE);
 
-  await signInAs(page, loc, STUDENT);
-  await page.goto(`/${loc}/live/${live}`);
+  try {
+    await signInAs(page, loc, STUDENT);
+    await page.goto(`/${loc}/live/${live}`);
 
-  await expect(page.locator("main")).toBeVisible();
-  await expect(page.locator(LINK)).toHaveCount(0);
-  await expect(page.locator("iframe")).toHaveCount(0);
+    await expect(page.locator("main")).toBeVisible();
+    await expect(page.locator(LINK)).toHaveCount(0);
+    await expect(page.locator("iframe")).toHaveCount(0);
+  } finally {
+    await sql(`UPDATE "User" SET "dateOfBirth" = '2008-01-01' WHERE phone = $1`, [STUDENT]);
+  }
 });
 
 test("once consent exists the join link appears, outside the page", async ({ page, loc }) => {

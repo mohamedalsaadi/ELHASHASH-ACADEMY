@@ -1,4 +1,4 @@
-import { MINOR_AGE } from "@/lib/age";
+import { CHILD_AGE } from "@/lib/age";
 import { pick } from "@/lib/content";
 import { db } from "@/lib/db";
 import { loadCourseEmailData, renderCourseEmail, type CourseEmailData } from "@/lib/course-email";
@@ -30,7 +30,7 @@ const whatsappable = (now = new Date()) => ({
   phoneVerifiedAt: { not: null },
   emailOptOutAt: null,
   deletedAt: null,
-  OR: [{ dateOfBirth: null }, { dateOfBirth: { lte: new Date(Date.UTC(now.getUTCFullYear() - MINOR_AGE, now.getUTCMonth(), now.getUTCDate())) } }],
+  OR: [{ dateOfBirth: null }, { dateOfBirth: { lte: new Date(Date.UTC(now.getUTCFullYear() - CHILD_AGE, now.getUTCMonth(), now.getUTCDate())) } }],
 });
 
 /** Pauses between sends: the mail provider takes a couple of requests a second, WhatsApp more. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ageOn, isMinor, parseBirthDate } from "./age";
+import { ageOn, guardianAge, isChild, needsGuardian, parseBirthDate, studentAgeError } from "./age";
 
 const now = new Date("2026-11-06T12:00:00Z");
 
@@ -10,15 +10,58 @@ describe("ageOn", () => {
   });
 });
 
-describe("isMinor", () => {
-  it("treats 12 as minor and 13 as adult", () => {
-    expect(isMinor(new Date("2014-01-01T00:00:00Z"), now)).toBe(true);
-    expect(isMinor(new Date("2013-01-01T00:00:00Z"), now)).toBe(false);
+const born = (iso: string) => new Date(`${iso}T00:00:00Z`);
+
+describe("isChild", () => {
+  it("is under 13, on the birthday boundary", () => {
+    expect(isChild(born("2014-01-01"), now)).toBe(true); // 12
+    expect(isChild(born("2013-11-07"), now)).toBe(true); // 13 tomorrow
+    expect(isChild(born("2013-11-06"), now)).toBe(false); // 13 today
   });
 
-  it("treats an unknown birth date as an adult legacy account", () => {
-    expect(isMinor(null, now)).toBe(false);
-    expect(isMinor(undefined, now)).toBe(false);
+  it("treats an unknown birth date as not a child", () => {
+    expect(isChild(null, now)).toBe(false);
+    expect(isChild(undefined, now)).toBe(false);
+  });
+});
+
+describe("needsGuardian", () => {
+  const fourteen = born("2012-06-01");
+  const sixteen = born("2010-06-01");
+
+  it("asks nothing of a UAE teen", () => {
+    expect(needsGuardian(fourteen, "AE", now)).toBe(false);
+    expect(needsGuardian(sixteen, "AE", now)).toBe(false);
+  });
+
+  it("asks for a guardian in Egypt under 15 and in Saudi Arabia under 18", () => {
+    expect(needsGuardian(fourteen, "EG", now)).toBe(true);
+    expect(needsGuardian(sixteen, "EG", now)).toBe(false);
+    expect(needsGuardian(sixteen, "SA", now)).toBe(true);
+    expect(needsGuardian(born("2008-11-06"), "SA", now)).toBe(false); // 18 today
+  });
+
+  it("never applies to a child (no account) or an unknown birth date", () => {
+    expect(needsGuardian(born("2015-01-01"), "SA", now)).toBe(false);
+    expect(needsGuardian(null, "SA", now)).toBe(false);
+  });
+
+  it("uses the strictest age for a country it does not know", () => {
+    expect(guardianAge("ZZ")).toBe(18);
+    expect(guardianAge(null)).toBe(18);
+    expect(guardianAge("AE")).toBe(13);
+  });
+});
+
+describe("studentAgeError", () => {
+  const guardian = { guardianConsent: true, guardianName: "Mona", guardianPhone: "+971501234567" };
+  it("refuses a child under 13 whatever the guardian fields say", () => {
+    expect(studentAgeError(born("2015-01-01"), "AE", guardian, now)).toBe("child_age");
+  });
+  it("asks for a guardian only where the country's law does", () => {
+    expect(studentAgeError(born("2012-06-01"), "EG", {}, now)).toBe("guardian_required");
+    expect(studentAgeError(born("2012-06-01"), "EG", guardian, now)).toBeNull();
+    expect(studentAgeError(born("2012-06-01"), "AE", {}, now)).toBeNull();
   });
 });
 

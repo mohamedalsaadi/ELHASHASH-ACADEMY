@@ -8,7 +8,7 @@ import { PhoneField } from "@/components/ui/PhoneField";
 import { Req } from "@/components/ui/Req";
 import { field, label } from "@/components/ui/form";
 import { Link } from "@/i18n/navigation";
-import { ageOn, MINOR_AGE, parseBirthDate } from "@/lib/age";
+import { isChild, needsGuardian, parseBirthDate } from "@/lib/age";
 import { otpStep, type OtpState } from "./otp-actions";
 
 function Go({ children, pending, step }: { children: React.ReactNode; pending: string; step?: string }) {
@@ -33,8 +33,11 @@ export function OtpFlow({ groups, locale, next, parent }: { groups: GradeGroup[]
 
   const [type, setType] = useState<"STUDENT" | "PARENT">(parent ? "PARENT" : "STUDENT");
   const [dob, setDob] = useState("");
+  const [country, setCountry] = useState(groups.find((g) => g.grades.some((x) => x.id === String(v?.gradeId ?? "")))?.code ?? "");
   const born = parseBirthDate(dob);
-  const minor = born !== null && ageOn(born) < MINOR_AGE;
+  // Under 13 there is no student account; a guardian is asked for only under the chosen country's guardian age.
+  const child = isChild(born);
+  const minor = needsGuardian(born, country);
   const hidden = (
     <>
       <input type="hidden" name="locale" value={locale} />
@@ -101,12 +104,20 @@ export function OtpFlow({ groups, locale, next, parent }: { groups: GradeGroup[]
         </label>
         {type === "STUDENT" ? (
           <>
-            <CountryGrade groups={groups} defaultGradeId={String(v?.gradeId ?? "")} invalid={err === "invalid_grade"} describedBy="otp-error" />
+            <CountryGrade groups={groups} defaultGradeId={String(v?.gradeId ?? "")} invalid={err === "invalid_grade"} describedBy="otp-error" onCountry={setCountry} />
             <label className={label}>
               <Req>{ts("dateOfBirth")}</Req>
               <input type="date" name="dateOfBirth" required max={new Date().toISOString().slice(0, 10)} value={dob} onChange={(e) => setDob(e.target.value)} dir="ltr" className={field} />
               <span className="text-label">{ts("dateOfBirthHint")}</span>
             </label>
+            {child && (
+              <div role="status" className="grid gap-2 rounded-md border border-hairline bg-raised p-3 text-small">
+                <p>{ts("childNote")}</p>
+                <button type="button" onClick={() => setType("PARENT")} className="btn btn-outline w-fit text-small">
+                  {ts("childSwitch")}
+                </button>
+              </div>
+            )}
             {minor && (
               <>
                 <label className={label}>

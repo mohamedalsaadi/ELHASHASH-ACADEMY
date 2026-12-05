@@ -8,6 +8,7 @@ import { PhoneField } from "@/components/ui/PhoneField";
 import { Req } from "@/components/ui/Req";
 import { db } from "@/lib/db";
 import { gradeCoursesUrl, gradeGroups } from "@/lib/catalog";
+import { countryOfGrade } from "@/lib/guardian";
 import { completeProfileUrl, missingProfile } from "@/lib/profile";
 import { safeNext } from "@/lib/safe-redirect";
 import { completeProfile } from "./actions";
@@ -62,8 +63,12 @@ export default async function CompleteProfilePage({
         <input type="hidden" name="next" value={next} />
         {askPhone && <input type="hidden" name="askPhone" value="1" />}
         <p className="text-label text-ink-muted">{tc("requiredNote")}</p>
-        {ask.grade && <CountryGrade groups={groups} invalid={error === "invalid_grade"} />}
-        {ask.dob && <BirthAndGuardian />}
+        {ask.dob ? (
+          // The guardian rule needs the country, so the birth date travels with the grade picker when both are asked.
+          <BirthAndGuardian groups={ask.grade ? groups : undefined} countryCode={ask.grade ? null : await countryOfGrade(user.gradeId)} gradeInvalid={error === "invalid_grade"} />
+        ) : (
+          ask.grade && <CountryGrade groups={groups} invalid={error === "invalid_grade"} />
+        )}
         {ask.phone && (
           <div className="grid gap-2 text-label text-ink-muted">
             <Req>{t("phone")}</Req>

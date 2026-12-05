@@ -1,4 +1,5 @@
-import { isMinor } from "@/lib/age";
+import { isChild, needsGuardian } from "@/lib/age";
+import { countryOfGrade } from "@/lib/guardian";
 import { db } from "@/lib/db";
 
 /**
@@ -35,18 +36,21 @@ export async function canPublishLive(me: { id: string; role: string }): Promise<
 }
 
 /**
- * A guardian must have verified consent before a minor joins live or uses AI grading. An adult
- * needs no guardian row; a legacy account with no birth date is grandfathered by the migration.
+ * Whether this account may join a live class or use AI (the assistant, AI grading). A student under their country's
+ * guardian age needs a verified guardian; an adult needs nothing. A parent's account may be used by a young child, so
+ * it joins the live classes it bought but never uses AI. A legacy under-13 account (no longer allowed) gets neither.
  */
-export async function hasGuardianConsent(studentId: string): Promise<boolean> {
-  const student = await db.user.findUnique({
-    where: { id: studentId },
-    select: { dateOfBirth: true, guardianConsent: { select: { verifiedAt: true } } },
+export async function hasGuardianConsent(userId: string, purpose: "live" | "ai"): Promise<boolean> {
+  const user = await db.user.findUnique({
+    where: { id: userId },
+    select: { role: true, dateOfBirth: true, gradeId: true, guardianConsent: { select: { verifiedAt: true } } },
   });
-  if (!student) return false;
+  if (!user) return false;
+  if (user.role === "PARENT") return purpose === "live";
+  if (isChild(user.dateOfBirth)) return false;
   // No birth date is a legacy account. The old rule treated every student as a minor, so keep that
   // for live and AI; the migration marks the consent rows that already existed as verified.
-  const minor = student.dateOfBirth === null ? true : isMinor(student.dateOfBirth);
+  const minor = user.dateOfBirth === null ? true : needsGuardian(user.dateOfBirth, await countryOfGrade(user.gradeId));
   if (!minor) return true;
-  return Boolean(student.guardianConsent?.verifiedAt);
+  return Boolean(user.guardianConsent?.verifiedAt);
 }

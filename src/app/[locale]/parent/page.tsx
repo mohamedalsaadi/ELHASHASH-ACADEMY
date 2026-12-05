@@ -48,6 +48,13 @@ export default async function ParentPage({ params }: { params: Promise<{ locale:
   const date = new Intl.DateTimeFormat(ar ? "ar-EG-u-nu-latn" : "en-GB", { dateStyle: "long", timeZone: "Asia/Dubai" });
   const dateIn = (zone: string) => new Intl.DateTimeFormat(ar ? "ar-EG-u-nu-latn" : "en-GB", { dateStyle: "long", timeZone: zone });
 
+  // Courses bought on the parent's own account: a child under 13 has no account and studies on this one.
+  const own = await db.entitlement.findMany({
+    where: { userId: session.user.id, startsAt: { lte: now }, OR: [{ endsAt: null }, { endsAt: { gt: now } }], lessonId: null, liveSessionId: null },
+    distinct: ["courseId"],
+    select: { course: { select: { slug: true, titleAr: true, titleEn: true } } },
+  });
+
   const links = await db.parentLink.findMany({
     where: { parentId: session.user.id },
     include: { student: { select: { id: true, name: true, phone: true, guardianConsent: { select: { consentedAt: true, verifiedAt: true } } } } },
@@ -115,6 +122,22 @@ export default async function ParentPage({ params }: { params: Promise<{ locale:
         <h1 className="font-display text-h1 font-semibold">{t("title")}</h1>
         <p className={small}>{t("lede")}</p>
       </div>
+
+      <section className={panel}>
+        <h2 className="font-display text-h3 font-semibold">{t("ownTitle")}</h2>
+        <p className={small}>{t("ownHint")}</p>
+        {own.length > 0 && (
+          <ul className="grid gap-2">
+            {own.map(({ course }) => (
+              <li key={course.slug}>
+                <Link href={`/courses/${course.slug}`} className="link-tap font-semibold">
+                  {ar ? course.titleAr : course.titleEn}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <section className={panel}>
         <h2 className="font-display text-h3 font-semibold">{t("linkTitle")}</h2>

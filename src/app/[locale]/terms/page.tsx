@@ -28,7 +28,7 @@ const ar: Section[] = [
       <ul>
         <li>الحساب شخصي لطالب واحد، ويجب أن تكون بياناتك صحيحة.</li>
         <li>يمكن مشاهدة الفيديوهات على جهاز واحد في نفس الوقت. التشغيل على جهاز جديد يوقف الجهاز السابق.</li>
-        <li>أنت مسؤول عن سرية كلمة المرور. إذا كان عمرك أقل من 13 عامًا فيجب أن يوافق ولي أمرك على الحساب. لا يجوز مشاهدة دروس الطالب من جهازين أو شبكتين في الوقت نفسه، وقد نحدّ عدد مرات التشغيل وعناوين IP لمنع مشاركة الحسابات.</li>
+        <li>أنت مسؤول عن سرية كلمة المرور. حسابات الطلاب لمن هم في عمر 13 عامًا فأكثر؛ من هم دون 13 يدرسون من حساب ولي الأمر فقط. وإذا اشترط قانون بلدك موافقة ولي الأمر لعمرك (في مصر دون 15، وفي السعودية وبقية دول الخليج دون 18) فيجب أن يوافق قبل الشراء. لا يجوز مشاهدة دروس الطالب من جهازين أو شبكتين في الوقت نفسه، وقد نحدّ عدد مرات التشغيل وعناوين IP لمنع مشاركة الحسابات.</li>
       </ul>
     ),
   },
@@ -168,7 +168,7 @@ const en: Section[] = [
       <ul>
         <li>An account is personal to one student, and your details must be accurate.</li>
         <li>Videos play on one device at a time. Starting playback on a new device stops the previous one.</li>
-        <li>You keep your password private. If you are under 13, a parent or guardian must approve your account. A student&apos;s lessons may not be watched from two devices or networks at the same time, and we may limit plays and IP addresses to stop account sharing.</li>
+        <li>You keep your password private. Student accounts are for ages 13 and over; a child under 13 studies only from a parent&apos;s account. If the law of your country requires a guardian&apos;s approval at your age (under 15 in Egypt, under 18 in Saudi Arabia and the rest of the Gulf), they must approve before you buy. A student&apos;s lessons may not be watched from two devices or networks at the same time, and we may limit plays and IP addresses to stop account sharing.</li>
       </ul>
     ),
   },

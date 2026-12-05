@@ -92,11 +92,10 @@ describe("signUpSchema", () => {
     expect(signUpSchema.safeParse({ ...base, email: "s@example.com" }).success).toBe(true);
   });
 
-  it("requires a guardian name, WhatsApp number and consent for a minor", () => {
+  // The guardian rule depends on the grade's country, so the signup action applies it (studentAgeError in lib/age).
+  it("leaves the guardian fields to the action", () => {
     expect(signUpSchema.safeParse({ ...minor, email: "s@example.com" }).success).toBe(true);
-    expect(signUpSchema.safeParse({ ...minor, email: "s@example.com", guardianConsent: false }).success).toBe(false);
-    expect(signUpSchema.safeParse({ ...minor, email: "s@example.com", guardianPhone: undefined }).success).toBe(false);
-    expect(signUpSchema.safeParse({ ...minor, email: "s@example.com", guardianName: undefined }).success).toBe(false);
+    expect(signUpSchema.safeParse({ ...minor, email: "s@example.com", guardianConsent: false, guardianName: undefined }).success).toBe(true);
   });
 
   it("lets a student of 13 or more sign up without a guardian", () => {

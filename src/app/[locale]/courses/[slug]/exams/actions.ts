@@ -130,7 +130,7 @@ export async function submitExam(_prev: PracticeError, form: FormData): Promise<
   await recordAttempt(`exam:${session.user.id}`);
   // A suggested mark for each written answer is waiting when the teacher opens the attempt. Only for a course that opted in
   // (the answer leaves our servers for an AI provider), with a guardian's consent, and capped per course like homework.
-  if (marked.needsGrading && attempt.paper.course.aiGrading && (await hasGuardianConsent(session.user.id))) {
+  if (marked.needsGrading && attempt.paper.course.aiGrading && (await hasGuardianConsent(session.user.id, "ai"))) {
     const key = `ai-auto:${attempt.paper.course.id}`;
     after(async () => {
       if (await isLimited(key, 300, 86_400_000)) return;

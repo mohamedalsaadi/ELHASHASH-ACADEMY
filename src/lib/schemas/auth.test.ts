@@ -83,9 +83,10 @@ describe("finishing a Google account", () => {
     expect(r.success && r.data.dateOfBirth).toBeUndefined();
   });
 
-  it("refuses a minor under 13 with no guardian consent and accepts one with it", () => {
-    expect(first.safeParse({ gradeId: "g1", countryId: "c1", dateOfBirth: yearsAgo(10) }).success).toBe(false);
-    expect(first.safeParse({ gradeId: "g1", countryId: "c1", dateOfBirth: yearsAgo(10), ...guardian }).success).toBe(true);
+  it("leaves the age rule to the action, which knows the country", () => {
+    // Under 13 and the country's guardian age are decided by studentAgeError (lib/age) once the grade's country is known.
+    expect(first.safeParse({ gradeId: "g1", countryId: "c1", dateOfBirth: yearsAgo(10) }).success).toBe(true);
+    expect(first.safeParse({ gradeId: "g1", countryId: "c1", dateOfBirth: yearsAgo(14), ...guardian }).success).toBe(true);
   });
 
   it("lets a student of 13 or more finish with no guardian, even when the browser sends the empty boxes", () => {
@@ -104,11 +105,11 @@ describe("the phone sign-up finish step", () => {
     expect(otpFinishSchema.safeParse(base).success).toBe(true);
     expect(otpFinishSchema.safeParse({ ...base, email: "" }).success).toBe(true);
   });
-  it("still needs the terms, a grade for a student, and a guardian for a minor", () => {
+  it("still needs the terms, a grade and a real birth date for a student", () => {
     expect(otpFinishSchema.safeParse({ ...base, acceptTerms: false }).success).toBe(false);
     expect(otpFinishSchema.safeParse({ ...base, gradeId: undefined }).success).toBe(false);
     expect(otpFinishSchema.safeParse({ ...base, countryId: undefined }).success).toBe(false);
-    expect(otpFinishSchema.safeParse({ ...base, dateOfBirth: "2018-01-01" }).success).toBe(false);
+    expect(otpFinishSchema.safeParse({ ...base, dateOfBirth: "2018-02-31" }).success).toBe(false);
     expect(otpFinishSchema.safeParse({ type: "PARENT", name: "ولي", acceptTerms: true }).success).toBe(true);
   });
 });

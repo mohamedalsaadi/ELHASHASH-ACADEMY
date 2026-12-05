@@ -1,4 +1,5 @@
-import { isMinor } from "@/lib/age";
+import { needsGuardian } from "@/lib/age";
+import { countryOfGrade } from "@/lib/guardian";
 import { resolveBeneficiary } from "@/lib/checkout-beneficiary";
 import { db } from "@/lib/db";
 import { CONSENT_VERSION } from "@/lib/live-rules";
@@ -52,7 +53,9 @@ export async function checkBuyer(user: { id: string; role: string }, input: Buye
     });
     // No birth date yet reads as an adult, so an unfinished profile must not reach the guardian check below.
     if (student && profileIncomplete(student)) return { ok: false, error: "profile_incomplete", status: 403 };
-    if (isMinor(student?.dateOfBirth) && !student?.guardianConsent?.verifiedAt) return { ok: false, error: "guardian_required", status: 400 };
+    if (needsGuardian(student?.dateOfBirth, await countryOfGrade(student?.gradeId)) && !student?.guardianConsent?.verifiedAt) {
+      return { ok: false, error: "guardian_required", status: 400 };
+    }
   }
   // Only a ParentLink (declaredAt null) proves the guardian; a phone gift is just a typed number.
   if (user.role === "PARENT" && beneficiaryId && beneficiaryDeclaredAt === null) {

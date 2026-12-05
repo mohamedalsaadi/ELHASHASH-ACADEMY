@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { toDayInput } from "@/lib/admin-input";
+import { isChild } from "@/lib/age";
 import { gradeGroups } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { courseZone, formatMoney } from "@/lib/format";
@@ -13,6 +14,7 @@ import { extendAccess, grantAccess, setSubscriberGrade } from "../../actions";
 import { AdminNav, panel, table } from "../../AdminNav";
 import { field, label } from "../../styles";
 import { ResetPasswordForm, SaveButton } from "../../ui";
+import { MoveChildForm } from "./MoveChildForm";
 
 export const dynamic = "force-dynamic";
 
@@ -88,6 +90,15 @@ export default async function SubscriberPage({ params }: { params: Promise<{ loc
           <dd>{u.device ? <span className="grid"><span dir="ltr" className="truncate">{u.device.userAgent ?? "—"}</span><span className="num text-label text-ink-muted">{date.format(u.device.lastSeenAt)}</span></span> : "—"}</dd>
         </dl>
       </section>
+
+      {u.role === "STUDENT" && isChild(u.dateOfBirth) && (
+        <section className={panel}>
+          <MoveChildForm
+            userId={u.id}
+            l={{ title: t("moveChild.title"), hint: t("moveChild.hint"), phone: t("moveChild.phone"), submit: t("moveChild.submit"), notChild: t("moveChild.notChild"), noParent: t("moveChild.noParent") }}
+          />
+        </section>
+      )}
 
       {u.role === "STUDENT" && (
         <section className={panel}>

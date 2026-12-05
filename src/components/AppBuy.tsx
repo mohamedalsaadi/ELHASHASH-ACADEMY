@@ -10,7 +10,7 @@ import { formatMoney } from "@/lib/format";
 
 type State = { kind: "idle" } | { kind: "working" } | { kind: "confirming" } | { kind: "done" } | { kind: "late" } | { kind: "error"; message: string };
 
-const ERRORS: Record<string, "buyBlocked" | "parentsNotYet"> = { purchases_blocked: "buyBlocked", child_required: "parentsNotYet" };
+const ERRORS: Record<string, "buyBlocked"> = { purchases_blocked: "buyBlocked" };
 
 /**
  * Every place the store apps sell something renders this instead of the website's price and checkout link.

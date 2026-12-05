@@ -11,7 +11,7 @@ import { LessonRow } from "@/components/learning/LessonRow";
 import { ReportButton } from "@/components/ReportButton";
 import { Link } from "@/i18n/navigation";
 import { logEventLater } from "@/lib/analytics";
-import { canAsk, courseVisibleTo, grantsFor, isCourseStaff, learnerFor, lessonScope } from "@/lib/catalog";
+import { canAsk, courseVisibleTo, grantsFor, isCourseStaff, lessonScope } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { DEVICE_COOKIE } from "@/lib/device";
 import { courseZone, formatDate } from "@/lib/format";
@@ -163,7 +163,7 @@ export default async function LessonPage({ params }: { params: Promise<{ locale:
   const userId = session?.user?.id;
   const staff = isCourseStaff(session?.user, { instructorId: outline.instructorId });
   // A parent of a child under 13 watches on the child's plans.
-  const learnerId = await learnerFor(session?.user, course.id, now);
+  const learnerId = session?.user?.id;
   const grants = await grantsFor(learnerId, course.id, now, { includeEnded: true });
   const active = grants.filter((g) => !g.endsAt || g.endsAt > now);
 

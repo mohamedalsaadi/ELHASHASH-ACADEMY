@@ -168,7 +168,7 @@ export async function submitAssignment(_prev: SubmitError, form: FormData): Prom
   // A first mark is waiting when the teacher opens it — only for a course that opted in, because
   // the submission (and any photo of handwritten work) leaves our servers for an AI provider.
   // A guardian must have consented: every STUDENT is treated as a minor. Capped per course too.
-  if (assignment.course.aiGrading && (await hasGuardianConsent(studentId))) {
+  if (assignment.course.aiGrading && (await hasGuardianConsent(studentId, "ai"))) {
     after(async () => {
       const key = `ai-auto:${assignment.courseId}`;
       if (await isLimited(key, 300, 86_400_000)) return;

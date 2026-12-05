@@ -9,13 +9,17 @@ type Method = "CARD" | "WALLET" | "KIOSK" | "VALU";
 
 type Learner = { id: string; name: string };
 
+const SELF = "self";
+const PHONE = "phone";
+
 type Lookup = { state: "idle" | "checking" | "found" | "not_found"; name?: string };
 
-export function PayForm({ skuIds, locale, methods, gateway, coupon, learners, needsPhone }: { skuIds: string[]; locale: string; methods: Method[]; gateway: "PAYMOB" | "ZIINA" | "STRIPE"; coupon?: string; learners?: Learner[]; needsPhone?: boolean }) {
+export function PayForm({ skuIds, locale, methods, gateway, coupon, learners }: { skuIds: string[]; locale: string; methods: Method[]; gateway: "PAYMOB" | "ZIINA" | "STRIPE"; coupon?: string; learners?: Learner[] }) {
   const t = useTranslations("checkout");
   const [method, setMethod] = useState<Method>(methods[0]);
-  // Set only for a parent: the child the access goes to.
-  const [learner, setLearner] = useState<string | undefined>(learners?.[0]?.id);
+  // Only for a parent: their own account (a child under 13 studies on it), a linked child, or another student by phone.
+  const [learner, setLearner] = useState<string>(learners?.[0]?.id ?? SELF);
+  const needsPhone = learners !== undefined && learner === PHONE;
   const [phone, setPhone] = useState("");
   const [lookup, setLookup] = useState<Lookup>({ state: "idle" });
   const [attested, setAttested] = useState(false);
@@ -58,7 +62,7 @@ export function PayForm({ skuIds, locale, methods, gateway, coupon, learners, ne
           method,
           locale,
           coupon,
-          forStudentId: needsPhone ? undefined : learner,
+          forStudentId: learner === SELF || learner === PHONE ? undefined : learner,
           forStudentPhone: needsPhone ? phone.trim() : undefined,
           guardianAttestation: needsPhone ? attested : undefined,
         }),
@@ -84,7 +88,7 @@ export function PayForm({ skuIds, locale, methods, gateway, coupon, learners, ne
 
   return (
     <form onSubmit={pay} className="grid gap-4">
-      {learners && learners.length > 0 && (
+      {learners && (
         <label className="grid gap-1 text-label text-ink-muted">
           {t("forChild")}
           <select
@@ -97,6 +101,8 @@ export function PayForm({ skuIds, locale, methods, gateway, coupon, learners, ne
                 {l.name}
               </option>
             ))}
+            <option value={SELF}>{t("forSelf")}</option>
+            <option value={PHONE}>{t("forPhone")}</option>
           </select>
         </label>
       )}

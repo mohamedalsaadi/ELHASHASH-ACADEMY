@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
 import { hasPlan, opensAssignment } from "@/lib/assignments";
-import { grantsFor, learnerFor, lessonScope } from "@/lib/catalog";
+import { grantsFor, lessonScope } from "@/lib/catalog";
 import { streamBlob } from "@/lib/blob";
 import { db } from "@/lib/db";
 import { opensLesson } from "@/lib/plans";
@@ -29,7 +29,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ itemId: st
   const now = new Date();
   let allowed = !!item.lesson?.unit.isFree || (await isCourseStaffDb(session.user.id, courseId));
   if (!allowed) {
-    const learnerId = await learnerFor(session.user, courseId, now);
+    const learnerId = session.user.id;
     const grants = await grantsFor(learnerId, courseId, now);
     // A lesson-linked question opens with its lesson.
     const lessonOpen = item.lesson ? grants.some((g) => opensLesson(g, lessonScope(item.lesson!), now)) && !(learnerId && (await blockerFor(learnerId, courseId, item.lesson.id, now))) : false;

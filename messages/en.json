@@ -203,7 +203,7 @@
     "or": "or",
     "socialTerms": "By continuing with Google or Microsoft you accept the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>.",
     "googleFailed": "That sign-in did not complete. If this email already has a Dhirwa account, sign in with its password. Otherwise try again.",
-    "appAge": "This app is for students aged 13 and over."
+    "childAge": "This is the account of a student under 13. A parent creates an account and the student studies on it."
   },
   "checkout": {
     "title": "Complete your purchase",
@@ -327,7 +327,9 @@
     "childChecking": "Checking…",
     "guardianAttestation": "I am this student's parent or guardian.",
     "noChildren": "Enter your child's phone below. Linking is only needed to see their progress.",
-    "linkChild": "Link my child"
+    "linkChild": "Link my child",
+    "forSelf": "My account (my child under 13 studies on it)",
+    "forPhone": "Another student, by phone number"
   },
   "payment": {
     "opensSoon": "Payment opens soon in your country.",
@@ -849,7 +851,7 @@
     "guardianPhoneHint": "Required if the student is under 13. We send the parent one WhatsApp message; one tap creates their parent account and approves yours.",
     "guardianEmailHint": "Optional. Only used while WhatsApp messages are not available.",
     "dateOfBirth": "Date of birth",
-    "dateOfBirthHint": "If you are under 13, a parent approves your account on WhatsApp.",
+    "dateOfBirthHint": "If you are under 13, a parent creates the account and you study on it.",
     "guardianConsent": "I am the student's parent or guardian and I agree to the terms and privacy policy on their behalf.",
     "errors": {
       "invalid_name": "Enter your full name (at least 2 letters).",
@@ -858,17 +860,18 @@
       "password_too_short": "The password is too short. Use at least 8 characters.",
       "invalid_grade": "Choose your country, then your grade.",
       "invalid_birthdate": "Enter a valid date of birth.",
-      "too_young": "Enter a valid date of birth.",
       "too_many": "Too many new accounts from this network. Try again in an hour.",
       "guardian_required": "For a student under 13, a parent's name, a different WhatsApp number and consent are required.",
       "phone_taken": "That phone number is already used by another account. Sign in, or use another number.",
       "check_email": "If that email or phone already has an account, we sent it a sign-in note. Otherwise sign in, or reset your password.",
       "terms_required": "Tick the box to accept the terms and the privacy policy.",
-      "app_age": "This app is for students aged 13 and over."
+      "child_age": "Under 13: a parent creates the account and you study on it."
     },
     "teacherQ": "Are you a teacher who wants to join?",
     "teacherLink": "Register as a teacher",
-    "acceptTerms": "I have read and accept the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>, including that Dhirwa may send promotional messages to my phone on WhatsApp."
+    "acceptTerms": "I have read and accept the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>, including that Dhirwa may send promotional messages to my phone on WhatsApp.",
+    "childNote": "Under 13? A parent creates the account and you study on it. We keep no data about you.",
+    "childSwitch": "Create a parent account"
   },
   "guardianConfirm": {
     "title": "Guardian consent",
@@ -1815,6 +1818,14 @@
       "sentryOn": "Error monitoring (Sentry) is on.",
       "sentryOff": "Error monitoring is off: set SENTRY_DSN in Vercel to turn it on.",
       "sentryTest": "Send a test error"
+    },
+    "moveChild": {
+      "title": "Under 13: move to a parent account",
+      "hint": "Dhirwa keeps no accounts for children under 13. After speaking with the family, enter the parent account phone: the courses move to the parent and this account is erased. This cannot be undone.",
+      "phone": "Parent account phone",
+      "submit": "Move courses and erase this account",
+      "notChild": "This is not an under-13 student account.",
+      "noParent": "No parent account with this phone. The parent signs up as a parent first."
     }
   },
   "account": {
@@ -1997,7 +2008,9 @@
     "buyFor": "Buy a course for {name}",
     "consentBody": "Live sessions open an external link outside Dhirwa. Your one consent lets {name} join every session they hold a seat or plan for.",
     "consentCta": "I consent to {name} joining live sessions",
-    "consentDone": "Your consent is recorded on {date}."
+    "consentDone": "Your consent is recorded on {date}.",
+    "ownTitle": "My courses",
+    "ownHint": "If your child is under 13, buy the course on this account and let them study on it. An older child creates their own account and links it to you with the code."
   },
   "homework": {
     "outsideQuiz": "Quiz on an outside link",
@@ -2128,8 +2141,6 @@
     "aiConsent": "This student's guardian has not consented to AI marking, so it was not run.",
     "aiOk": "Suggestion received.",
     "aiNone": "Could not grade it. Review by hand.",
-    "watchTitle": "Watch with your child",
-    "watchHint": "Your child is under 13, so you can open their lessons from your account. You and your child can't watch at the same time, and your plays and IP addresses count together.",
     "examsTitle": "Exams",
     "noExams": "No exams taken yet.",
     "awaitingMark": "Awaiting a mark",
@@ -2522,7 +2533,6 @@
     "bought": "Purchased. The course is yours now.",
     "buyFailed": "The purchase did not go through. Nothing was charged; please try again.",
     "buyBlocked": "In-app purchases are not available for this account.",
-    "parentsNotYet": "Buying a course for your child is not available in the app yet.",
     "confirmLater": "Payment received. The course will appear within minutes."
   }
 }

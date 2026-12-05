@@ -298,7 +298,7 @@ export async function gradeWithAi(_prev: AiError, form: FormData): Promise<AiErr
   await assertCourse(me, submission.assignment.courseId);
   // Same two gates as the automatic path: the course opted in, and a guardian consented for this student.
   if (!submission.assignment.course.aiGrading) return "off";
-  if (!(await hasGuardianConsent(submission.studentId))) return "consent";
+  if (!(await hasGuardianConsent(submission.studentId, "ai"))) return "consent";
   if (await isLimited(`ai-grade:${me.id}`, 100, 86_400_000)) return "limited";
 
   if (!(await suggestGrade(submission.id))) return "unavailable";

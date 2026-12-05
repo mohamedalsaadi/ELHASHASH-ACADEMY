@@ -4,5 +4,5 @@
  *
  * Live-lecture guardian consent keeps its own version in `live-rules.ts`: it is a different document.
  */
-export const TERMS_VERSION = "2026-12-05";
-export const PRIVACY_VERSION = "2026-12-05";
+export const TERMS_VERSION = "2026-12-06";
+export const PRIVACY_VERSION = "2026-12-06";

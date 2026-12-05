@@ -5,12 +5,11 @@ import bcrypt from "bcryptjs";
 import { AuthError } from "next-auth";
 import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
-import { AppAgeError, signIn } from "@/auth";
-import { appRefusesMinor } from "@/lib/app-platform";
+import { ChildAgeError, signIn } from "@/auth";
 import { Prisma } from "@/generated/prisma/client";
 import { currentSrc, logEvent } from "@/lib/analytics";
-import { ageOn, MINOR_AGE, parseBirthDate } from "@/lib/age";
-import { guardianViaWhatsApp, sendGuardianRequest } from "@/lib/guardian";
+import { needsGuardian, parseBirthDate, studentAgeError } from "@/lib/age";
+import { countryOfGrade, guardianViaWhatsApp, sendGuardianRequest } from "@/lib/guardian";
 import { clientIp } from "@/lib/client-ip";
 import { maskContacts } from "@/lib/contact-guard";
 import { gradeInCountry } from "@/lib/catalog";
@@ -38,8 +37,7 @@ export type OtpError =
   | "invalid_email"
   | "invalid_grade"
   | "invalid_birthdate"
-  | "too_young"
-  | "app_age"
+  | "child_age"
   | "guardian_required"
   | "terms_required";
 
@@ -58,7 +56,7 @@ async function openSession(phone: string, role: string, locale: string, next: un
   try {
     await signIn("otp", { proof: signProof(phone), redirectTo: homeFor(role, locale, next) });
   } catch (e) {
-    if (e instanceof AppAgeError) return "app_age" as const;
+    if (e instanceof ChildAgeError) return "child_age" as const;
     if (e instanceof AuthError) return "staff" as const;
     throw e; // the redirect itself
   }
@@ -142,7 +140,7 @@ export async function otpStep(_: OtpState, form: FormData): Promise<OtpState> {
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
     const f = String(issue.path[0]);
-    return { ...here, error: finishErrors[f] ?? (f === "dateOfBirth" ? (issue.message === "too_young" ? "too_young" : "invalid_birthdate") : "guardian_required") };
+    return { ...here, error: finishErrors[f] ?? (f === "dateOfBirth" ? "invalid_birthdate" : "guardian_required") };
   }
   const d = parsed.data;
   const parent = d.type === "PARENT";
@@ -151,8 +149,11 @@ export async function otpStep(_: OtpState, form: FormData): Promise<OtpState> {
   if (!parent && !(await gradeInCountry(d.gradeId!, d.countryId!))) return { ...here, error: "invalid_grade" };
 
   const dob = !parent && d.dateOfBirth ? parseBirthDate(d.dateOfBirth) : null;
-  const minor = dob !== null && ageOn(dob) < MINOR_AGE;
-  if (!parent && appRefusesMinor((await headers()).get("user-agent"), { role: "STUDENT", dateOfBirth: dob })) return { ...here, error: "app_age" };
+  // Under 13 there is no student account (a parent signs up instead); a teen under their country's age brings a guardian.
+  const country = parent ? null : await countryOfGrade(d.gradeId);
+  const ageError = parent ? null : studentAgeError(dob, country, d);
+  if (ageError) return { ...here, error: ageError };
+  const minor = !parent && needsGuardian(dob, country);
   if (minor && (d.guardianPhone === phone || (!guardianViaWhatsApp() && !d.guardianEmail))) return { ...here, error: "guardian_required" };
   const guardianToken = minor ? newToken() : null;
   try {

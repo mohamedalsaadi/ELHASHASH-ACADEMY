@@ -62,8 +62,8 @@ test.describe("in the store app", () => {
     await page.locator('input[name="login"]').fill(child.phone);
     await page.locator('input[name="password"]').fill(PASSWORD);
     await page.locator('form button[type="submit"], form button:not([type])').last().click();
-    await page.waitForURL((u) => u.searchParams.get("error") === "app_age");
-    await expect(page.locator("#signin-error")).toContainText(loc === "ar" ? "13 عامًا فأكثر" : "aged 13 and over");
+    await page.waitForURL((u) => u.searchParams.get("error") === "child_age");
+    await expect(page.locator("#signin-error")).toContainText(loc === "ar" ? "أقل من 13 عامًا" : "student under 13");
   });
 
   test("the FAQ does not name the website's way to pay", async ({ page }) => {

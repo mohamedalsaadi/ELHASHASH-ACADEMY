@@ -142,13 +142,12 @@ export default async function CheckoutPage({
   // A 100% code needs no gateway (the API settles it without one), so the button still shows.
   const gateway = activeGateway(priced.currency) ?? (priced.total === 0 ? { gateway: "ZIINA" as const, methods: ["CARD" as const] } : null);
 
-  // A parent pays for a student. A linked child is the usual path; with no link yet, checkout asks for
-  // the student's phone instead of blocking, and access goes to that student without granting visibility.
+  // A parent pays for their own account (a child under 13 studies on it), a linked child, or another student by phone,
+  // where access goes to that student without granting visibility.
   const children =
     user.role === "PARENT"
       ? (await db.parentLink.findMany({ where: { parentId: user.id }, select: { student: { select: { id: true, name: true } } }, orderBy: { createdAt: "asc" } })).map((l) => l.student)
       : null;
-  const needsPhone = children !== null && children.length === 0;
 
   const { skus, now, displayCurrency, fxRate } = result;
   const money = (n: number) => formatMoney(n, priced.currency, locale);
@@ -263,7 +262,7 @@ export default async function CheckoutPage({
         )}
       </section>
       {gateway ? (
-        <PayForm skuIds={skuIds} locale={locale} coupon={appliedCode ?? undefined} learners={children ?? undefined} needsPhone={needsPhone} {...gateway} />
+        <PayForm skuIds={skuIds} locale={locale} coupon={appliedCode ?? undefined} learners={children ?? undefined} {...gateway} />
       ) : (
         <p role="status" className="rounded-lg border border-hairline bg-surface shadow-paper p-4 text-small text-ink-muted">
           {t("errors.payments_unavailable")}

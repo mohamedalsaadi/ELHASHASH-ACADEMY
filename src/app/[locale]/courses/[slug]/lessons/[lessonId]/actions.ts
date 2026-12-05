@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { auth } from "@/auth";
-import { canAsk, hasLessonAccess, isCourseStaff, learnerFor, lessonScope } from "@/lib/catalog";
+import { canAsk, hasLessonAccess, isCourseStaff, lessonScope } from "@/lib/catalog";
 import { maskContacts } from "@/lib/contact-guard";
 import { aiEnabled } from "@/lib/ai";
 import { logAiRun } from "@/lib/ai-log";
@@ -64,7 +64,7 @@ async function lessonProgress(lessonId: string) {
   if (!lesson) notFound();
   const courseId = lesson.unit.courseId;
   const staff = isCourseStaff(session.user, lesson.unit.course);
-  const learnerId = (await learnerFor(session.user, courseId)) ?? session.user.id;
+  const learnerId = session.user.id;
   if (!staff && !lesson.unit.isFree && !(await hasLessonAccess(learnerId, courseId, lessonScope(lesson)))) notFound();
   return { viewerId: session.user.id, learnerId, staff, lesson };
 }
@@ -133,7 +133,7 @@ export async function askAssistant(_: AssistantState, form: FormData): Promise<A
   const { viewerId, learnerId, staff, lesson } = await lessonProgress(d.data.lessonId);
   const course = await db.course.findUniqueOrThrow({ where: { id: lesson.unit.courseId }, select: { aiAssistant: true } });
   if (!course.aiAssistant || !aiEnabled() || !hasLessonSource(lesson)) return { error: "off" };
-  if (!staff && !(await hasGuardianConsent(learnerId))) return { error: "consent" };
+  if (!staff && !(await hasGuardianConsent(learnerId, "ai"))) return { error: "consent" };
 
   const minute = `lessonai:m:${viewerId}`;
   const day = `lessonai:d:${viewerId}`;

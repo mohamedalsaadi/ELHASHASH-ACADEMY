@@ -4,8 +4,8 @@ import { Prisma } from "@/generated/prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { ageOn, MINOR_AGE, parseBirthDate } from "@/lib/age";
-import { guardianViaWhatsApp, sendGuardianRequest } from "@/lib/guardian";
+import { needsGuardian, parseBirthDate, studentAgeError } from "@/lib/age";
+import { countryOfGrade, guardianViaWhatsApp, sendGuardianRequest } from "@/lib/guardian";
 import { gradeCoursesUrl, gradeInCountry } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { PRIVACY_VERSION } from "@/lib/legal";
@@ -46,7 +46,7 @@ export async function completeProfile(form: FormData) {
     const issue = parsed.error.issues[0];
     const field = String(issue.path[0] ?? "");
     const code =
-      issue.message === "too_young" || issue.message === "guardian_required" || issue.message === "invalid_birthdate"
+      issue.message === "guardian_required" || issue.message === "invalid_birthdate"
         ? issue.message
         : field === "phone"
           ? "invalid_phone"
@@ -63,7 +63,11 @@ export async function completeProfile(form: FormData) {
   }
 
   const dob = need.dob ? parseBirthDate(d.dateOfBirth)! : null;
-  const minor = dob !== null && ageOn(dob) < MINOR_AGE;
+  // Under 13 there is no student account (a parent signs up instead); a teen under their country's age brings a guardian.
+  const country = await countryOfGrade(need.grade ? d.gradeId : user.gradeId);
+  const ageError = dob ? studentAgeError(dob, country, d) : null;
+  if (ageError) return back(ageError);
+  const minor = needsGuardian(dob, country);
   if (minor && (d.guardianPhone === (d.phone ?? user.phone) || (!guardianViaWhatsApp() && !d.guardianEmail))) {
     return back("guardian_required");
   }

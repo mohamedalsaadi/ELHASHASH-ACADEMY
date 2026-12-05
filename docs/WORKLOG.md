@@ -24,6 +24,31 @@ Git history has the rest (`git log --oneline`).
   - The old plan ideas (monthly plan, "ways to learn") are hidden, not deleted.
   - Migrations stay additive. Keep the `2027-full-release` tag (`f0bf453`).
 
+## 2026-12-06: simple age rules for the store launch (branch `claude/angry-pascal-4a2d9e`, not pushed)
+
+- **Why.** The owner wants a legal age workflow before the App Store and Google Play, but rejected verified parental
+  consent with child profiles as too hard. The simplest legal design is to hold no data about children under 13.
+- **Rules (`src/lib/age.ts`):**
+  - `CHILD_AGE = 13`: no student accounts under 13, on the website or in the apps. Signup and OTP signup refuse them
+    (`child_age`, with a "create a parent account" button), and sign-in refuses any old such account (`ChildAgeError`
+    in `src/auth.ts`).
+  - A child under 13 studies on a parent's own account. A parent with no child chosen buys for themselves
+    (`resolveBeneficiary`), and the parent's home lists "My courses". AI features stay off on parent accounts.
+    `learnerFor` (a parent watching a child's plans) is gone.
+  - `GUARDIAN_AGE` by the grade's country: AE 13 (no guardian from 13), EG 15, SA 18, and OM/KW/QA/BH set to 18
+    without a check. `needsGuardian` drives the existing guardian link before buying, live lessons and AI.
+- **Old accounts.** 3 live students are under 13 (2 paid). Each subscriber page now has "Move to a parent account"
+  for an under-13 student: the courses move to the parent's account and the child's account is erased
+  (`admin/subscribers/[id]/actions.ts`). An admin does this after deploy, after speaking with the family.
+- **Text.** /privacy and /terms (ar + en) state the rules; `TERMS_VERSION` and `PRIVACY_VERSION` are now
+  2026-12-06, so everyone accepts once again. `docs/store-submission.md`, `docs/compliance/ropa.md` and
+  `docs/launch-checklist.md` updated.
+- **No migration.**
+- **Open:**
+  - One lawyer review: the UAE reading of Decree-Law 26/2025, the four unchecked Gulf ages, the legal wording, and
+    ADEK/KHDA licensing.
+  - The 3 account moves after deploy.
+
 ## 2026-12-05: real app feel + in-app purchase with refund protection (branch `claude/angry-pascal-4a2d9e`, not pushed)
 
 - **Why.** The owner rejected the first Android test app ("a website inside"). Decisions:

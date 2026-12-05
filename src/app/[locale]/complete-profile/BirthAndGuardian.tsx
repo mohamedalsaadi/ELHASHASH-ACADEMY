@@ -5,21 +5,33 @@ import { useState } from "react";
 import { field } from "@/components/ui/form";
 import { PhoneField } from "@/components/ui/PhoneField";
 import { Req } from "@/components/ui/Req";
-import { ageOn, MINOR_AGE, parseBirthDate } from "@/lib/age";
+import { CountryGrade, type GradeGroup } from "@/components/CountryGrade";
+import { isChild, needsGuardian, parseBirthDate } from "@/lib/age";
 
-/** The birth date, and the guardian's details only when it says the student is under 13 (same rule as the sign-up form). */
-export function BirthAndGuardian() {
+/**
+ * The birth date, and the guardian's details only under the country's guardian age (same rule as the sign-up form).
+ * The country is the student's grade's: `countryCode` when it is already known, otherwise the picker passed in `groups`.
+ */
+export function BirthAndGuardian({ groups, countryCode, gradeInvalid }: { groups?: GradeGroup[]; countryCode?: string | null; gradeInvalid?: boolean }) {
   const t = useTranslations("signup");
   const [dob, setDob] = useState("");
+  const [country, setCountry] = useState(countryCode ?? "");
   const born = parseBirthDate(dob);
-  const minor = born !== null && ageOn(born) < MINOR_AGE;
+  const child = isChild(born);
+  const minor = needsGuardian(born, country);
   return (
     <>
+      {groups && <CountryGrade groups={groups} invalid={gradeInvalid} onCountry={setCountry} />}
       <label className="grid gap-2 text-label text-ink-muted">
         <Req>{t("dateOfBirth")}</Req>
         <input type="date" name="dateOfBirth" required max={new Date().toISOString().slice(0, 10)} value={dob} onChange={(e) => setDob(e.target.value)} dir="ltr" className={field} />
         <span className="text-label">{t("dateOfBirthHint")}</span>
       </label>
+      {child && (
+        <p role="status" className="rounded-md border border-hairline bg-raised p-3 text-small">
+          {t("childNote")}
+        </p>
+      )}
       {minor && (
         <>
           <label className="grid gap-2 text-label text-ink-muted">

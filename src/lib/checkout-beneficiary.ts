@@ -39,5 +39,7 @@ export function resolveBeneficiary(input: BeneficiaryInput): BeneficiaryResult {
     return { ok: true, beneficiaryId: id, declaredAt: input.now ?? new Date() };
   }
 
-  return { ok: false, error: "child_required" };
+  // No child chosen: the parent buys for their own account. A child under 13 has no account of their own and studies
+  // on the parent's (owner decision 2026-12-05), so the access lands on the parent.
+  return { ok: true, beneficiaryId: null, declaredAt: null };
 }

@@ -88,12 +88,14 @@ describe("password authorize", () => {
     expect(await password().authorize(login, req)).toBeNull();
   });
 
-  it("refuses an under-13 student inside the store app, after the password", async () => {
+  it("refuses an under-13 student everywhere, after the password, and lets a parent and a 13-year-old in", async () => {
     const child = { ...student, dateOfBirth: new Date("2016-01-01") };
     const app = { headers: new Headers({ "user-agent": "Mozilla/5.0 (Linux; Android 15; wv) DhirwaApp/android" }) };
     h.db.user.findUnique.mockResolvedValue(child);
-    await expect(password().authorize(login, app)).rejects.toMatchObject({ code: "app_age" });
-    expect(await password().authorize({ ...login, password: "nope" }, app)).toBeNull();
+    await expect(password().authorize(login, app)).rejects.toMatchObject({ code: "child_age" });
+    await expect(password().authorize(login, req)).rejects.toMatchObject({ code: "child_age" });
+    expect(await password().authorize({ ...login, password: "nope" }, req)).toBeNull();
+    h.db.user.findUnique.mockResolvedValue({ ...child, dateOfBirth: new Date("2012-01-01") });
     expect(await password().authorize(login, req)).toMatchObject({ id: "u1" });
   });
 });

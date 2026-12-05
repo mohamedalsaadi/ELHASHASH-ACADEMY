@@ -50,7 +50,7 @@ export default async function LivePage({ params }: { params: Promise<{ locale: s
   const role = await liveRole(session?.user, s, now);
   if (!s.course.published && role !== "host") notFound();
   // Every STUDENT account is treated as under 18, so a guardian must have consented first.
-  const consent = role === "student" && session?.user ? await hasGuardianConsent(session.user.id) : true;
+  const consent = role === "student" && session?.user ? await hasGuardianConsent(session.user.id, "live") : true;
 
   const endsAt = new Date(s.startsAt.getTime() + s.durationMin * 60_000);
   const path = `/${locale}/live/${s.id}`;

@@ -1,5 +1,5 @@
 import { auth } from "@/auth";
-import { grantsFor, learnerFor, lessonScope } from "@/lib/catalog";
+import { grantsFor, lessonScope } from "@/lib/catalog";
 import { streamBlob } from "@/lib/blob";
 import { db } from "@/lib/db";
 import { opensLesson } from "@/lib/plans";
@@ -21,7 +21,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ lessonId: 
   const now = new Date();
   const staff = await isCourseStaffDb(session.user.id, courseId);
   let allowed = lesson.unit.isFree || staff;
-  const learnerId = await learnerFor(session.user, courseId, now);
+  const learnerId = session.user.id;
   if (!allowed) {
     const scope = lessonScope(lesson);
     allowed = (await grantsFor(learnerId, courseId, now)).some((g) => opensLesson(g, scope, now));

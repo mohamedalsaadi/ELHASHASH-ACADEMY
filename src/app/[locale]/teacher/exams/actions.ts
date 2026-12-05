@@ -157,7 +157,7 @@ export async function askAiAboutAnswer(form: FormData) {
   });
   await assertCourse(me, answer.attempt.paper.courseId);
   // Same two gates as the automatic path: the course opted in, and a guardian consented for this student.
-  if (!answer.attempt.paper.course.aiGrading || !(await hasGuardianConsent(answer.attempt.userId))) return;
+  if (!answer.attempt.paper.course.aiGrading || !(await hasGuardianConsent(answer.attempt.userId, "ai"))) return;
   if (await isLimited(`ai-grade:${me.id}`, 100, 86_400_000)) return;
   if (await suggestAnswer(d.answerId).catch(() => false)) await recordAttempt(`ai-grade:${me.id}`);
   revalidatePath("/[locale]/teacher/exams/[id]", "page");

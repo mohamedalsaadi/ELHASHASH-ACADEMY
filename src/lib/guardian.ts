@@ -1,5 +1,12 @@
+import { db } from "@/lib/db";
 import { appUrl, emailLayout, sendMail } from "@/lib/mail";
 import { sendWhatsAppGuardianLink, whatsappEnabled } from "@/lib/whatsapp";
+
+/** The country code of a grade, which decides a student's guardian age (`needsGuardian` in lib/age). */
+export async function countryOfGrade(gradeId: string | null | undefined): Promise<string | null> {
+  if (!gradeId) return null;
+  return (await db.grade.findUnique({ where: { id: gradeId }, select: { country: { select: { code: true } } } }))?.country.code ?? null;
+}
 
 /** True when the consent link will go only to the guardian's WhatsApp, so opening it proves they hold that number. */
 export const guardianViaWhatsApp = () => whatsappEnabled();

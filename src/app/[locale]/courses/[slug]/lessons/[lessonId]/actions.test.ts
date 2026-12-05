@@ -8,7 +8,7 @@ const h = vi.hoisted(() => ({
 }));
 vi.mock("@/auth", () => ({ auth: h.auth }));
 vi.mock("@/lib/db", () => ({ db: h.db }));
-vi.mock("@/lib/catalog", () => ({ canAsk: async () => true, lessonScope: () => ({}), hasLessonAccess: vi.fn(), isCourseStaff: vi.fn(), learnerFor: vi.fn() }));
+vi.mock("@/lib/catalog", () => ({ canAsk: async () => true, lessonScope: () => ({}), hasLessonAccess: vi.fn(), isCourseStaff: vi.fn() }));
 vi.mock("@/lib/contact-guard", () => ({ maskContacts: (s: string) => ({ text: s, masked: false }) }));
 vi.mock("@/lib/ai", () => ({ aiEnabled: () => false }));
 vi.mock("@/lib/ai-log", () => ({ logAiRun: vi.fn() }));

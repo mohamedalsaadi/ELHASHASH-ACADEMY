@@ -80,9 +80,12 @@ const ar: Section[] = [
     h: "الأطفال وولي الأمر",
     body: (
       <p>
-        من هم تحت 13 عامًا يشتركون بموافقة ولي الأمر. نطلب تاريخ الميلاد عند التسجيل، وإذا كان الطالب تحت 13 نرسل إلى
-        ولي الأمر رسالة واتساب برابط تأكيد واحد؛ بالموافقة يُنشأ حساب ولي الأمر ويُربط بالطالب، فيتابع التقدم والمدفوعات
-        ويشاهد الدروس مع ابنه. ونسجّل عنوان IP والدولة عند تشغيل الدروس المسجلة لمنع مشاركة الحسابات.
+        حسابات الطلاب في ذروة لمن هم في عمر 13 عامًا فأكثر. من هم دون 13 لا يُنشئون حسابًا: ينشئ ولي الأمر حساب ولي أمر
+        باسمه، ويشتري الكورس عليه، ويدرس الطفل من ذلك الحساب، فلا نجمع أي بيانات عن الطفل. نطلب تاريخ الميلاد عند تسجيل
+        الطالب لنطبّق هذه القاعدة. من 13 عامًا يسجّل الطالب بنفسه في الإمارات؛ وفي مصر يلزم موافقة ولي الأمر لمن هم دون 15،
+        وفي السعودية وبقية دول الخليج لمن هم دون 18، فنرسل إلى ولي الأمر رابط تأكيد قبل الشراء والحصص المباشرة والذكاء
+        الاصطناعي. ويستطيع ولي الأمر ربط حساب ابنه ليتابع التقدم. ونسجّل عنوان IP والدولة عند تشغيل الدروس المسجلة لمنع
+        مشاركة الحسابات.
       </p>
     ),
   },
@@ -114,7 +117,7 @@ const ar: Section[] = [
     body: (
       <p>
         نعالج بياناتك لتنفيذ العقد بيننا (الحساب والدروس والدفع)، وبموافقتك حين تضع علامة في مربع الشروط وسياسة الخصوصية عند
-        التسجيل، ويوافق ولي الأمر عمّن هم دون 13 عامًا، وللوفاء بالتزامات قانونية مثل المحاسبة. يمكنك سحب موافقتك في أي وقت
+        التسجيل، ويوافق ولي الأمر عن الطالب حين يشترط قانون بلده ذلك، وللوفاء بالتزامات قانونية مثل المحاسبة. يمكنك سحب موافقتك في أي وقت
         بحذف حسابك.
       </p>
     ),
@@ -123,7 +126,7 @@ const ar: Section[] = [
     h: "التطبيقات",
     body: (
       <p>
-        تطبيقا ذروة على iPhone وAndroid يفتحان هذا الموقع نفسه، فتنطبق عليهما هذه السياسة، وهما للطلاب من عمر 13 عامًا فأكثر.
+        تطبيقا ذروة على iPhone وAndroid يفتحان هذا الموقع نفسه، فتنطبق عليهما هذه السياسة، وهما للطلاب من عمر 13 عامًا فأكثر ولأولياء الأمور.
         إذا سمحت بالإشعارات نحفظ رمز الإشعارات الخاص بجهازك مع حسابك، ونرسله مع نص الإشعار إلى Google Firebase Cloud Messaging
         لنوصل التذكيرات والإجابات إلى ذلك الجهاز فقط. يمكنك إيقاف الإشعارات من إعدادات الهاتف، ويُحذف الرمز عند تسجيل الخروج أو
         مع حسابك. الشراء داخل التطبيقين يتم عبر Apple أو Google وفق شروطهما. لا يحتوي التطبيقان على أي أداة إعلانات أو تتبّع،
@@ -212,10 +215,12 @@ your account at any time.
     h: "Children and parents",
     body: (
       <p>
-        Students under 13 join with a guardian&apos;s consent. We ask for a date of birth at sign-up; if the student is under
-        13, we send the guardian one WhatsApp message with a confirmation link. Approving it creates the guardian&apos;s parent
-        account and links the student, so the parent can follow progress and payments and watch lessons with their child.
-        When recorded lessons are played we log the IP address and country to stop account sharing.
+        Student accounts on Dhirwa are for ages 13 and over. Children under 13 do not get an account: a parent opens a parent
+        account in their own name, buys the course on it, and the child studies from that account, so we collect no data about
+        the child. We ask a student for a date of birth at sign-up to apply this rule. From 13, a student signs up alone in the
+        UAE; a guardian&apos;s approval is needed under 15 in Egypt and under 18 in Saudi Arabia and the rest of the Gulf, so we
+        send the guardian a confirmation link before buying, live lessons and AI features. A parent can link a child&apos;s
+        account to follow progress. When recorded lessons are played we log the IP address and country to stop account sharing.
       </p>
     ),
   },
@@ -249,7 +254,7 @@ your account at any time.
     body: (
       <p>
         We process your data to carry out the contract between us (your account, lessons and payments), with your consent when
-        you tick the terms and privacy policy box at sign-up (a guardian agrees for anyone under 13), and to meet legal duties
+        you tick the terms and privacy policy box at sign-up (a guardian agrees for the student where the law of their country requires it), and to meet legal duties
         such as accounting. You can withdraw your consent at any time by deleting your account.
       </p>
     ),
@@ -259,7 +264,7 @@ your account at any time.
     body: (
       <p>
         The Dhirwa apps for iPhone and Android open this same site, so this policy covers them; they are for students aged 13
-        and over. If you allow notifications, we store your device&apos;s notification token with your account and send it,
+        and over and for parents. If you allow notifications, we store your device&apos;s notification token with your account and send it,
         with the notice text, to Google Firebase Cloud Messaging to deliver reminders and answers to that device only. You can
         turn notifications off in your phone&apos;s settings, and the token is removed when you sign out or erase your account.
         Purchases inside the apps go through Apple or Google under their terms. The apps contain no advertising or tracking

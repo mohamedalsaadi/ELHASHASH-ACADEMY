@@ -10,7 +10,7 @@ import { PhoneField } from "@/components/ui/PhoneField";
 import { Req } from "@/components/ui/Req";
 import { Turnstile } from "@/components/Turnstile";
 import { Link } from "@/i18n/navigation";
-import { ageOn, MINOR_AGE, parseBirthDate } from "@/lib/age";
+import { isChild, needsGuardian, parseBirthDate } from "@/lib/age";
 import { signUp } from "./actions";
 
 
@@ -33,10 +33,12 @@ export function SignUpForm({ groups, locale, next, parent }: { groups: GradeGrou
   const [state, action] = useActionState(signUp, null);
   const v = state?.values;
   const [type, setType] = useState<"STUDENT" | "PARENT">((v ? v.type === "PARENT" : parent) ? "PARENT" : "STUDENT");
-  // A guardian is asked for only when the birth date says the student is under 18.
+  // Under 13 there is no student account; a guardian is asked for only under the chosen country's guardian age.
   const [dob, setDob] = useState(v?.dateOfBirth ?? "");
+  const [country, setCountry] = useState(groups.find((g) => g.grades.some((x) => x.id === v?.gradeId))?.code ?? "");
   const born = parseBirthDate(dob);
-  const minor = born !== null && ageOn(born) < MINOR_AGE;
+  const child = isChild(born);
+  const minor = needsGuardian(born, country);
   const hasGrades = groups.some((group) => group.grades.length > 0);
   return (
     // React resets the form after each submit; the key remounts it with what the student typed.
@@ -88,7 +90,7 @@ export function SignUpForm({ groups, locale, next, parent }: { groups: GradeGrou
       </label>
       {type === "STUDENT" ? (
         <>
-          <CountryGrade groups={groups} defaultGradeId={v?.gradeId} invalid={state?.error === "invalid_grade"} describedBy="signup-error" />
+          <CountryGrade groups={groups} defaultGradeId={v?.gradeId} invalid={state?.error === "invalid_grade"} describedBy="signup-error" onCountry={setCountry} />
           {!hasGrades && <span className="text-label text-down">{t("noGrades")}</span>}
         </>
       ) : (
@@ -106,12 +108,20 @@ export function SignUpForm({ groups, locale, next, parent }: { groups: GradeGrou
               value={dob}
               onChange={(e) => setDob(e.target.value)}
               dir="ltr"
-              aria-invalid={state?.error === "invalid_birthdate" || state?.error === "too_young"}
+              aria-invalid={state?.error === "invalid_birthdate" || state?.error === "child_age"}
               aria-describedby="signup-error"
               className={field}
             />
             <span className="text-label">{t("dateOfBirthHint")}</span>
           </label>
+          {child && (
+            <div role="status" className="grid gap-2 rounded-md border border-hairline bg-raised p-3 text-small">
+              <p>{t("childNote")}</p>
+              <button type="button" onClick={() => setType("PARENT")} className="btn btn-outline w-fit text-small">
+                {t("childSwitch")}
+              </button>
+            </div>
+          )}
           {minor && (
             <>
           <label className={label}>

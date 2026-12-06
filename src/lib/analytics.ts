@@ -2,9 +2,10 @@
 // there is deliberately no generic page-view event and no client tag.
 
 import { logError } from "@/lib/log-error";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { after } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
+import { platformOf } from "@/lib/app-platform";
 import { db } from "@/lib/db";
 import { DEVICE_COOKIE } from "@/lib/device";
 import { SRC_COOKIE, withSrc } from "@/lib/src-tag";
@@ -72,14 +73,19 @@ export async function logEvent(input: EventInput) {
 export async function logEventLater(input: EventInput) {
   let sessionId: string | null = null;
   let src: string | null = null;
+  let platform: string = "web";
   try {
+    platform = platformOf((await headers()).get("user-agent")) ?? "web";
     const jar = await cookies();
     sessionId = jar.get(DEVICE_COOKIE)?.value ?? null;
     src = jar.get(SRC_COOKIE)?.value ?? null;
   } catch {
     // Outside a request scope; the event still records userId and course.
   }
-  after(() => logEvent({ ...input, sessionId, props: withSrc(input.props, src) }));
+  // `platform` is web, ios or android (the store apps tag their user agent), so the funnel can be split by it.
+  const props = withSrc(input.props, src);
+  const withPlatform = props === undefined ? { platform } : typeof props === "object" && props !== null && !Array.isArray(props) ? { platform, ...props } : props;
+  after(() => logEvent({ ...input, sessionId, props: withPlatform }));
 }
 
 /**

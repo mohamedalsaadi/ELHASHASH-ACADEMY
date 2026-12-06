@@ -12,6 +12,12 @@ Start with `docs/WORKLOG.md`: the running log of what changed, why, and what is 
   Paymob stay in the code behind env flags and on test keys.
 - Tests: `npm test` (vitest). Before handing work back: `npx tsc --noEmit`, `npm test`, `npm run build`.
 
+## Shared logic (decided 2026-12-06)
+The website and the store apps (a Capacitor shell today) share one backend. Put new data logic (queries, rules, calculations) in
+plain functions under `src/lib`, and keep `page.tsx` and server actions thin: they read the session, call the function, render.
+A later native app (Expo) would call the same functions through JSON endpoints; logic left inside page files would have to be
+rewritten first. Do not add a native app or a REST layer before the owner decides (about 3 months after the stores go live).
+
 ## Hard rules
 - **Stripe stays on test keys.** Live payments are on hold. Never switch keys or webhooks to live.
 - **No push, deploy, merge, DNS change, or spending without the owner's approval** through the Manager. One standing exception, granted by the owner on 2026-11-16: the log coworker Sentinel may open pull requests, and merge them when auto-merge is on, within the limits in `docs/coworker.md`. No other agent may.

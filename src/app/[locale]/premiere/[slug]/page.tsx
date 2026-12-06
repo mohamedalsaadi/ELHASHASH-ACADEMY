@@ -65,7 +65,8 @@ async function Player({ videoId, title, path, userId, startAt, live }: { videoId
   const user = await db.user.findUniqueOrThrow({ where: { id: userId }, select: { name: true, phone: true } });
   try {
     const src = playerUrl(await getPlayback(videoId, [user.name, user.phone, ip].filter(Boolean).join(" · ")));
-    return <VdoFrame key={path} src={src} title={title} next={null} startAt={startAt || undefined} live={live} />;
+    const external = (await appPlatform()) === "ios" ? { label: t("playInSafari"), hint: t("playInSafariHint") } : undefined;
+    return <VdoFrame key={path} src={src} title={title} next={null} startAt={startAt || undefined} live={live} external={external} />;
   } catch (e) {
     console.error(e);
     await logError("video.playback", e, { message: "premiere playback token failed", path, userId });

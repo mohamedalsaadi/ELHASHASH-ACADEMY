@@ -1,5 +1,7 @@
 "use client";
 
+import { Play } from "lucide-react";
+import { plugin } from "@/components/app/native";
 import { Link } from "@/i18n/navigation";
 import { useEffect, useRef, useState } from "react";
 import { liveAtSec } from "@/lib/premiere";
@@ -49,6 +51,7 @@ export function VdoFrame({
   next,
   startAt,
   live,
+  external,
 }: {
   src: string;
   title: string;
@@ -58,6 +61,12 @@ export function VdoFrame({
   startAt?: number;
   /** Premiere in its live window: lock the player so the recording behaves like a stream. */
   live?: LiveMode;
+  /**
+   * Inside the iPhone app the page is a WKWebView, where Apple's FairPlay DRM does not play (the player says "open in Safari").
+   * So the player is not embedded: a play button opens the same one-time player address in Safari's own viewer
+   * (SFSafariViewController), which does play it. Nothing can be read back from there, so the lesson is completed by hand.
+   */
+  external?: { label: string; hint: string };
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
@@ -77,7 +86,7 @@ export function VdoFrame({
     liveRef.current = live;
   });
   const isLive = !!live;
-  const enabled = !!onWatched || !!startAt || isLive;
+  const enabled = !external && (!!onWatched || !!startAt || isLive);
 
   useEffect(() => {
     if (!enabled) return;
@@ -181,6 +190,24 @@ export function VdoFrame({
     if (document.fullscreenElement) void document.exitFullscreen();
     else void wrap.current?.requestFullscreen?.();
   };
+
+  if (external) {
+    return (
+      <div className="relative grid size-full place-items-center bg-stage text-stage-ink">
+        <button
+          type="button"
+          onClick={() => void plugin("Browser")?.open?.({ url, presentationStyle: "fullscreen" })}
+          className="grid min-h-11 justify-items-center gap-3 px-6 py-4 active:opacity-80"
+        >
+          <span className="grid size-16 place-items-center rounded-full bg-stage-ink/15">
+            <Play aria-hidden="true" className="size-7 translate-x-0.5" strokeWidth={1.75} fill="currentColor" />
+          </span>
+          <span className="text-body font-semibold">{external.label}</span>
+        </button>
+        <p className="absolute inset-x-0 bottom-3 px-6 text-center text-label opacity-80">{external.hint}</p>
+      </div>
+    );
+  }
 
   return (
     <div ref={wrap} className="relative size-full bg-stage">

@@ -15,6 +15,7 @@ import { canAsk, courseVisibleTo, grantsFor, isCourseStaff, lessonScope } from "
 import { db } from "@/lib/db";
 import { DEVICE_COOKIE } from "@/lib/device";
 import { courseZone, formatDate } from "@/lib/format";
+import { appPlatform } from "@/lib/app-platform";
 import { getPlayback, playerUrl } from "@/lib/vdocipher";
 import { neighbours, nextOpenLesson, orderedLessons } from "@/lib/learning";
 import { opensLesson } from "@/lib/plans";
@@ -96,7 +97,8 @@ async function SecurePlayer({ videoId, title, path, limits, onward }: { videoId:
     return <Notice>{t("unavailable")}</Notice>;
   }
   // A student finishing the video completes the lesson; staff previews do not touch progress.
-  return <VdoFrame key={limits?.lessonId ?? path} src={src} title={title} onWatched={limits ? completeFromPlayer.bind(null, limits.lessonId) : undefined} next={onward} />;
+  const external = (await appPlatform()) === "ios" ? { label: t("playInSafari"), hint: t("playInSafariHint") } : undefined;
+  return <VdoFrame key={limits?.lessonId ?? path} src={src} title={title} onWatched={limits ? completeFromPlayer.bind(null, limits.lessonId) : undefined} next={onward} external={external} />;
 }
 
 export function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -235,7 +237,8 @@ export default async function LessonPage({ params }: { params: Promise<{ locale:
   // A later lesson exists but this plan does not open it: say so instead of "last lesson".
   const lockedNext = !onward && entries.slice(entries.findIndex((e) => e.lesson.id === lesson.id) + 1).some((e) => !completed.has(e.lesson.id));
   // The student finishes by watching; staff and anyone without a learner use the button.
-  const autoDone = video?.provider === "VDOCIPHER" && !staff && !!learnerId;
+  // On iPhone the video plays outside the page (see VdoFrame `external`), so the end is not seen and the button stays.
+  const autoDone = video?.provider === "VDOCIPHER" && !staff && !!learnerId && (await appPlatform()) !== "ios";
 
   const viewer = userId && lesson.kind === "PDF" ? await db.user.findUnique({ where: { id: userId }, select: { name: true, phone: true } }) : null;
   const pdfMark = [viewer?.name, viewer?.phone].filter(Boolean).join(" · ");

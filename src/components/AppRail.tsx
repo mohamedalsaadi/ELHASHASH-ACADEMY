@@ -44,10 +44,12 @@ type Props = {
   tools: RailItem[];
   signOut: () => Promise<void>;
   labels: { nav: string; signOut: string; signingOut: string; collapse: string; expand: string };
+  /** Prefetch the main and tool pages in full so a tap is instant. Apps only: each prefetch is a server render. */
+  warm?: boolean;
 };
 
 /** Desktop app shell: one persistent rail, so moving between sections swaps only the main panel. Phones keep the TabBar. */
-export function AppRail({ main, section, tools, signOut, labels }: Props) {
+export function AppRail({ main, section, tools, signOut, labels, warm = false }: Props) {
   const pathname = usePathname();
   const locale = useLocale();
 
@@ -66,6 +68,7 @@ export function AppRail({ main, section, tools, signOut, labels }: Props) {
   const CloseIcon = rtl ? PanelRightClose : PanelLeftClose;
   const OpenIcon = rtl ? PanelRightOpen : PanelLeftOpen;
 
+  const warmHrefs = new Set(warm ? [...main, ...tools].map((i) => i.href) : []);
   const link = (item: RailItem) => {
     const Icon = ICONS[item.href] ?? LayoutDashboard;
     const current = isCurrent(pathname, item.href);
@@ -73,6 +76,7 @@ export function AppRail({ main, section, tools, signOut, labels }: Props) {
       <li key={item.href}>
         <Link
           href={item.href}
+          prefetch={warmHrefs.has(item.href) ? true : undefined}
           title={item.label}
           aria-current={current ? "page" : undefined}
           className="rail-link relative flex min-h-11 items-center gap-3 rounded-md px-3 text-small font-medium text-ink-muted transition-colors duration-(--dur-fast) ease-(--ease-out) hover:bg-raised hover:text-ink aria-[current=page]:bg-raised aria-[current=page]:font-bold aria-[current=page]:text-ink"

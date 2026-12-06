@@ -111,6 +111,18 @@ test.describe("in the store app", () => {
     await page.waitForURL((u) => u.pathname.endsWith("/dashboard"));
   });
 
+  test("a wide foldable (724 px, unfolded) gets the rail with the names, not the stretched tabs", async ({ page, loc, signIn }) => {
+    await signIn("studentAe2");
+    await page.setViewportSize({ width: 724, height: 784 });
+    await page.goto(`/${loc}/dashboard`);
+    await expect(page.locator(".app-rail")).toBeVisible();
+    await expect(page.locator(".app-tabs")).toBeHidden();
+    // Names show by default: the labels are not clipped to nothing.
+    const label = page.locator(".app-rail .rail-label").first();
+    await expect(label).toBeVisible();
+    expect((await label.boundingBox())?.width ?? 0).toBeGreaterThan(20);
+  });
+
   test("an in-app purchase: the webhook opens the course with the split after the store's cut, a refund takes it back", async ({ page, loc }) => {
     const student = await freshStudent("app-buyer");
     await sql(

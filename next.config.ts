@@ -6,6 +6,9 @@ const isProduction = process.env.NODE_ENV === "production";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Client router cache: a visited page is reused for 30 s and a prefetched one for 60 s (Next 15 defaults to 0 and 5 min). Server
+  // actions that call revalidatePath still clear it, so a change a person makes shows at once.
+  experimental: { staleTimes: { dynamic: 30, static: 60 } },
   // Covers are private blobs behind /api/covers; the optimizer resizes them to the card or page and caches the result.
   images: { localPatterns: [{ pathname: "/api/covers/**" }, { pathname: "/flags/**" }] },
   async headers() {

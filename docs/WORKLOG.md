@@ -24,6 +24,24 @@ Git history has the rest (`git log --oneline`).
   - The old plan ideas (monthly plan, "ways to learn") are hidden, not deleted.
   - Migrations stay additive. Keep the `2027-full-release` tag (`f0bf453`).
 
+## 2026-12-06: merged to main and live; Frankfurt functions, foldable layout, rail names, faster tabs
+
+- **Merged and deployed** (owner: "merge and deploy"): the whole branch is on main. The first production build of 63addbd
+  failed after about two minutes (cause not read, Vercel logs need a login; the migrate step is the suspect), an empty
+  commit redeployed it fine. The AI-consent migration was applied to the live DB first, by hand with `prisma migrate deploy`.
+- **Speed:** `vercel.json` pins server functions to `fra1`. They ran in `iad1` (Washington) with the Neon database in
+  Frankfurt, so every page paid several Atlantic round trips. Measured on a Honor Magic V5: tab switches 1.1 to 1.9 s before,
+  0.3 to 0.9 s after. `experimental.staleTimes` (30 s visited, 60 s prefetched) and full prefetch on the app tabs and the
+  rail's main links (apps only: each prefetch is a server render).
+- **Layout:** the Honor unfolded is 724 px wide, under the 48rem tablet line, so the phone layout stretched. In the apps only,
+  40rem to 48rem now gets the tablet rail (`globals.css`, `:root[data-app]` block). e2e covers 724 px.
+- **Rail names:** the rail now opens with the names by default (`public/theme-guard.js`); only a saved "closed" keeps it
+  icon-only. Before, it was icons only below 80rem.
+- **Notices:** the contact form and the suggestion box now name Google (Gemini).
+- **Open:** Apple membership still pending; `GOOGLE_SERVICES_JSON` secret, Apple push key in Firebase and
+  `FIREBASE_SERVICE_ACCOUNT` in Vercel for push; first Notifications visit once took over 8 s (cold start, not investigated);
+  teachers who use AI marking must be told existing students need to tap Agree.
+
 ## 2026-12-06: AI is opt-in, naming Google Gemini (Apple 5.1.2(i)); branch `claude/angry-pascal-4a2d9e`, not pushed
 
 - **Why:** Apple requires explicit permission, naming the third-party AI, before personal data goes to it. Until now

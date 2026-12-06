@@ -38,7 +38,7 @@ export function AppTabs({ tabs, groups, signOut, labels }: Props) {
             const Icon = ICONS[item.href] ?? LayoutDashboard;
             return (
               <li key={item.href}>
-                <Link href={item.href} onClick={() => haptic()} aria-current={isCurrent(pathname, item.href) ? "page" : undefined} className={tab}>
+                <Link href={item.href} prefetch onClick={() => haptic()} aria-current={isCurrent(pathname, item.href) ? "page" : undefined} className={tab}>
                   <Icon aria-hidden="true" className="size-[22px]" strokeWidth={1.75} />
                   <span className="line-clamp-1">{item.label}</span>
                   {item.badge ? (

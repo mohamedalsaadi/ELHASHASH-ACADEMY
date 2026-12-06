@@ -64,6 +64,7 @@ export async function SiteHeader() {
           { href: "/account", label: t("account") },
         ]}
         signOut={signOutAction}
+        warm={Boolean(await appPlatform())}
         labels={{ nav: t("mainNav"), signOut: t("signOut"), signingOut: t("signingOut"), collapse: t("collapseNav"), expand: t("expandNav") }}
       />
     );

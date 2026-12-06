@@ -67,6 +67,7 @@ export function ContactForm() {
           </a>
         </p>
       )}
+      <p className="text-label text-ink-muted">{t("aiNote")}</p>
       <button
         disabled={pending}
         className="btn btn-primary w-fit text-small"

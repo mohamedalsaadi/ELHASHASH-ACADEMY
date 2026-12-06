@@ -45,6 +45,7 @@
     "notInApp": "Subscriptions are not available in the app."
   },
   "contactForm": {
+    "aiNote": "Your message is read by our team. To help us answer faster, the text is also sent to Google (Gemini), an AI service, which drafts a reply that a person checks. Requests about your data go to a person only.",
     "title": "Send us a message",
     "name": "Your name",
     "email": "Email",
@@ -957,7 +958,7 @@
       "invalid": "Write between 10 and 1500 characters.",
       "limited": "Too many suggestions from this connection. Try again later."
     },
-    "privacyNote": "Do not write personal details. An AI tool summarises suggestions for the owner."
+    "privacyNote": "Do not write personal details. The text is sent to Google (Gemini), an AI service, to summarise suggestions for the owner."
   },
   "otp": {
     "phone": "Mobile number",

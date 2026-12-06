@@ -81,7 +81,7 @@ export async function completeProfile(form: FormData) {
           ...(need.phone ? { phone: d.phone, phoneVerifiedAt: null } : {}),
           ...(need.grade ? { gradeId: d.gradeId } : {}),
           ...(dob ? { dateOfBirth: dob } : {}),
-          ...(user.termsAcceptedAt ? {} : { termsAcceptedAt: new Date() }),
+          ...(user.termsAcceptedAt ? {} : { termsAcceptedAt: new Date(), aiConsentAt: new Date() }),
         },
       });
       if (minor) {

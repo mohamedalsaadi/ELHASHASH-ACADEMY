@@ -131,6 +131,7 @@ export async function signUp(_: SignUpState, form: FormData): Promise<SignUpStat
           locale,
           dateOfBirth: isParent ? null : dob,
           termsAcceptedAt: new Date(),
+          aiConsentAt: new Date(), // the terms tick names the AI service
           passwordHash: await bcrypt.hash(password, BCRYPT_COST),
         },
       });

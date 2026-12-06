@@ -169,6 +169,7 @@ export async function otpStep(_: OtpState, form: FormData): Promise<OtpState> {
           phoneVerifiedAt: new Date(),
           dateOfBirth: dob,
           termsAcceptedAt: new Date(),
+          aiConsentAt: new Date(), // the terms tick names the AI service
           // No password: the phone is the sign-in. A random one keeps password sign-in closed until the person sets one.
           passwordHash: await bcrypt.hash(randomUUID(), BCRYPT_COST),
         },

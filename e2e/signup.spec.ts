@@ -87,6 +87,9 @@ test("a UAE student of 14 signs up alone, with no guardian record", async ({ pag
   await page.waitForURL((u) => !u.pathname.endsWith("/signup"), { timeout: 30_000 });
   const rows = await sql<{ n: number }>(`SELECT count(gc.*)::int AS n FROM "User" u LEFT JOIN "GuardianConsent" gc ON gc."studentId" = u.id WHERE u.phone = $1`, [phone]);
   expect(rows[0].n).toBe(0);
+  // The terms tick names the AI service, so ticking it also turns AI on.
+  const ai = await sql<{ at: Date | null }>(`SELECT "aiConsentAt" AS at FROM "User" WHERE phone = $1`, [phone]);
+  expect(ai[0].at).not.toBeNull();
 });
 
 test("mandatory signup fields carry a red star and the phone has a country-code list", async ({ page, loc }) => {

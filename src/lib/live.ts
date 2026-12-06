@@ -36,18 +36,20 @@ export async function canPublishLive(me: { id: string; role: string }): Promise<
 }
 
 /**
- * Whether this account may join a live class or use AI (the assistant, AI grading). A student under their country's
+ * Whether this account may join a live class or use AI (the assistant, AI grading). AI needs the account's own opt-in. A student under their country's
  * guardian age needs a verified guardian; an adult needs nothing. A parent's account may be used by a young child, so
  * it joins the live classes it bought but never uses AI. A legacy under-13 account (no longer allowed) gets neither.
  */
 export async function hasGuardianConsent(userId: string, purpose: "live" | "ai"): Promise<boolean> {
   const user = await db.user.findUnique({
     where: { id: userId },
-    select: { role: true, dateOfBirth: true, gradeId: true, guardianConsent: { select: { verifiedAt: true } } },
+    select: { role: true, dateOfBirth: true, gradeId: true, aiConsentAt: true, guardianConsent: { select: { verifiedAt: true } } },
   });
   if (!user) return false;
   if (user.role === "PARENT") return purpose === "live";
   if (isChild(user.dateOfBirth)) return false;
+  // AI also needs the student's own opt-in that names Google Gemini (App Store rule 5.1.2(i)); a guardian is on top of it.
+  if (purpose === "ai" && !user.aiConsentAt) return false;
   // No birth date is a legacy account. The old rule treated every student as a minor, so keep that
   // for live and AI; the migration marks the consent rows that already existed as verified.
   const minor = user.dateOfBirth === null ? true : needsGuardian(user.dateOfBirth, await countryOfGrade(user.gradeId));

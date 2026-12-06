@@ -12,6 +12,7 @@ import { db } from "@/lib/db";
 import { courseZone, formatDate } from "@/lib/format";
 import { isLate } from "@/lib/grades";
 import { FinishForm } from "../FinishForm";
+import { AiConsentCard, needsAiConsent } from "@/components/AiConsentCard";
 import { SubmitForm } from "../SubmitForm";
 
 export const dynamic = "force-dynamic";
@@ -50,6 +51,7 @@ export default async function AssignmentPage({ params }: { params: Promise<{ loc
           slug: true,
           titleAr: true,
           titleEn: true,
+          aiGrading: true,
           grade: { select: { country: { select: { timeZone: true } } } },
         },
       },
@@ -184,6 +186,8 @@ export default async function AssignmentPage({ params }: { params: Promise<{ loc
           )}
         </Block>
       )}
+
+      {canSubmit && assignment.course.aiGrading && (await needsAiConsent(session.user.id)) && <AiConsentCard purpose="grading" />}
 
       {canSubmit ? (
         <Block title={sub ? t("resubmit") : t("submit")}>

@@ -24,6 +24,23 @@ Git history has the rest (`git log --oneline`).
   - The old plan ideas (monthly plan, "ways to learn") are hidden, not deleted.
   - Migrations stay additive. Keep the `2027-full-release` tag (`f0bf453`).
 
+## 2026-12-06: AI is opt-in, naming Google Gemini (Apple 5.1.2(i)); branch `claude/angry-pascal-4a2d9e`, not pushed
+
+- **Why:** Apple requires explicit permission, naming the third-party AI, before personal data goes to it. Until now
+  only a guardian's consent (minors) gated the lesson assistant and AI marking.
+- **What:** new column `User.aiConsentAt` (migration `20261206120000_ai_consent`, additive; the production build applies it).
+  `hasGuardianConsent(id, "ai")` now also needs it, so the lesson assistant, student-side AI marking (assignments,
+  exams) and the teacher's "mark with AI" all refuse a student who has not agreed; a guardian is still needed on top
+  for minors. `src/components/AiConsentCard.tsx` shows the agree card in place of the question box on the lesson
+  page, and above the submit form on assignments and exams of AI-marking courses. My account has an on/off panel for
+  students (`setAiConsent` in `account/actions.ts`). Texts: `aiConsent.*` and `account.ai*` (ar + en).
+- **Effect on live data:** every existing student starts with AI off. AI marking skips them (the teacher marks by hand,
+  as for any non-consenting student) until they tap Agree. Tell teachers who rely on AI marking.
+- **Not covered (open):** the public contact form and the suggestion box send typed text to Gemini for drafts and
+  summaries. Both already say so (suggestion box note, privacy policy) but have no tick box. The weekly parent note
+  sends only stored progress numbers, no names.
+- **Tests:** unit 775 pass; `e2e/ai-consent.spec.ts` (account panel on and off, 4 projects); signed-in pages e2e and build OK.
+
 ## 2026-12-06: both store apps finished up to upload; app errors readable from the PC (branch `claude/angry-pascal-4a2d9e`)
 
 - **Why.** The owner wants both apps complete, and every app problem fixable by Claude from the PC. No Apple or Google

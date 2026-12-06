@@ -11,11 +11,12 @@ const ADULT = new Date("1990-01-01T00:00:00Z");
 const TEEN = new Date(Date.UTC(new Date().getUTCFullYear() - 16, 0, 1));
 const CHILD = new Date(Date.UTC(new Date().getUTCFullYear() - 10, 0, 1));
 
-const user = (dateOfBirth: Date | null, opts: { role?: string; verifiedAt?: Date | null; country?: string } = {}) => {
+const user = (dateOfBirth: Date | null, opts: { role?: string; verifiedAt?: Date | null; country?: string; aiConsent?: boolean } = {}) => {
   h.findUnique.mockResolvedValueOnce({
     role: opts.role ?? "STUDENT",
     dateOfBirth,
     gradeId: "g1",
+    aiConsentAt: opts.aiConsent === false ? null : new Date(),
     guardianConsent: opts.verifiedAt === undefined ? null : { verifiedAt: opts.verifiedAt },
   });
   h.country.mockResolvedValueOnce(opts.country ?? "AE");
@@ -56,6 +57,18 @@ describe("hasGuardianConsent", () => {
     expect(await hasGuardianConsent("parent", "live")).toBe(true);
     user(null, { role: "PARENT" });
     expect(await hasGuardianConsent("parent", "ai")).toBe(false);
+  });
+
+  it("needs the student's own AI opt-in on top, but not for live", async () => {
+    user(ADULT, { aiConsent: false });
+    expect(await hasGuardianConsent("adult", "ai")).toBe(false);
+    user(ADULT, { aiConsent: false });
+    expect(await hasGuardianConsent("adult", "live")).toBe(true);
+  });
+
+  it("still asks a Saudi teen for the guardian when the opt-in is there", async () => {
+    user(TEEN, { country: "SA", verifiedAt: null });
+    expect(await hasGuardianConsent("teen", "ai")).toBe(false);
   });
 
   it("gives a legacy under-13 account nothing, even with a verified guardian", async () => {

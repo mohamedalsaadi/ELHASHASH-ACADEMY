@@ -24,6 +24,7 @@ import { SubmitButton } from "@/components/ui/SubmitButton";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatusChip } from "@/components/ui/StatusChip";
 import { AskForm } from "./AskForm";
+import { AiConsentCard, needsAiConsent } from "@/components/AiConsentCard";
 import { AskLesson } from "./AskLesson";
 import { aiEnabled } from "@/lib/ai";
 import { hasLessonSource } from "@/lib/ai-lesson";
@@ -316,7 +317,8 @@ export default async function LessonPage({ params }: { params: Promise<{ locale:
 
         {/* One tap, once the lesson is finished. No text box, no streak pressure: it only feeds
             the readiness index and the teacher's class pulse. */}
-        {userId && course.aiAssistant && aiEnabled() && hasLessonSource(lesson) && <AskLesson lessonId={lesson.id} />}
+        {userId && course.aiAssistant && aiEnabled() && hasLessonSource(lesson) &&
+          ((await needsAiConsent(userId)) ? <AiConsentCard purpose="assistant" /> : <AskLesson lessonId={lesson.id} />)}
 
         {userId && view?.completedAt && (
           <form action={setConfidence} className="flex flex-wrap items-center gap-2">

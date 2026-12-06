@@ -491,6 +491,13 @@
     "ownedChip": "Subscribed",
     "lockedChip": "Not subscribed"
   },
+  "aiConsent": {
+    "title": "Use AI features?",
+    "assistant": "To answer your question, Dhirwa sends the question you type, together with the lesson notes and pages, to Google (Gemini), an AI service. Google processes it only to write the reply, and Dhirwa does not keep your question.",
+    "grading": "For AI marking, Dhirwa sends the written answer you submit and any photos you upload to Google (Gemini), an AI service, to suggest a mark. A teacher reviews every suggested mark. Without your agreement your teacher marks it by hand.",
+    "terms": "AI can be wrong. You can turn this off at any time in My account. Details are in the privacy policy.",
+    "agree": "I agree"
+  },
   "assistant": {
     "title": "Ask about this lesson",
     "placeholder": "Type your question about the lesson",
@@ -1887,6 +1894,11 @@
     "emailTitle": "Email",
     "emailHint": "Receipts and account security emails always reach you. Reminders, answers and progress notes are optional.",
     "emailStop": "Turn off optional emails",
+    "aiTitle": "AI features",
+    "aiOn": "On. Questions you type to the lesson assistant and the answers you submit for AI marking are sent to Google (Gemini).",
+    "aiOff": "Off. Nothing you write is sent to an AI service. If you turn it on, the questions you type to the lesson assistant and the answers you submit for AI marking are sent to Google (Gemini).",
+    "aiStart": "Turn on AI features",
+    "aiStop": "Turn off AI features",
     "emailResume": "Turn optional emails back on",
     "deletionRequestHint": "A teacher account is not deleted at once: your courses and payouts are settled first. Send a request and we will delete the account within 30 days and tell you.",
     "deletionRequestButton": "Request account deletion",
@@ -2130,7 +2142,7 @@
     "aiUnavailable": "AI grading is not configured yet.",
     "aiLimited": "Daily AI grading limit reached. Try tomorrow.",
     "aiOff": "AI grading is switched off for this course. Turn it on in the course settings.",
-    "aiConsent": "This student's guardian has not consented to AI marking, so it was not run.",
+    "aiConsent": "This student has not agreed to AI marking (or a guardian has not consented), so it was not run.",
     "aiOk": "Suggestion received.",
     "aiNone": "Could not grade it. Review by hand.",
     "examsTitle": "Exams",

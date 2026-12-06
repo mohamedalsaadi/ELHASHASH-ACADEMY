@@ -38,7 +38,7 @@ vi.mock("next-intl/server", () => ({ getLocale: async () => "ar" }));
 // A phone or Google account holds the hash of a random string nobody knows; only "hash:<typed>" compares equal.
 vi.mock("bcryptjs", () => ({ default: { hash: async (p: string) => `hash:${p}`, compare: async (p: string, hash: string) => hash === `hash:${p}` } }));
 
-import { changeOwnPassword, deleteAccount, requestAccountDeletion, sendAccountCode } from "./actions";
+import { changeOwnPassword, deleteAccount, requestAccountDeletion, sendAccountCode, setAiConsent } from "./actions";
 
 const form = (o: Record<string, string>) => {
   const f = new FormData();
@@ -160,5 +160,14 @@ describe("requestAccountDeletion", () => {
     h.limited.mockResolvedValue(true);
     expect(await requestAccountDeletion()).toBe("limited");
     expect(h.ticket).not.toHaveBeenCalled();
+  });
+});
+
+describe("setAiConsent", () => {
+  it("stamps the opt-in for the signed-in user and clears it on withdrawal", async () => {
+    await setAiConsent(form({ on: "1" }));
+    expect(h.db.user.update).toHaveBeenLastCalledWith({ where: { id: "u1" }, data: { aiConsentAt: expect.any(Date) } });
+    await setAiConsent(form({ on: "0" }));
+    expect(h.db.user.update).toHaveBeenLastCalledWith({ where: { id: "u1" }, data: { aiConsentAt: null } });
   });
 });

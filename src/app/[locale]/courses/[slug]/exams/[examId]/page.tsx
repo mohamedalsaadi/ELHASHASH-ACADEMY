@@ -11,6 +11,7 @@ import { db } from "@/lib/db";
 import { shuffled } from "@/lib/exams";
 import { startExam } from "../actions";
 import { QuestionPages } from "@/components/QuestionPages";
+import { AiConsentCard, needsAiConsent } from "@/components/AiConsentCard";
 import { ExamForm } from "../ExamForm";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +37,7 @@ export default async function ExamPage({ params }: { params: Promise<{ locale: s
       title: true,
       durationMin: true,
       maxAttempts: true,
-      course: { select: { id: true, slug: true, titleAr: true, titleEn: true, instructorId: true } },
+      course: { select: { id: true, slug: true, titleAr: true, titleEn: true, instructorId: true, aiGrading: true } },
       items: {
         orderBy: { order: "asc" },
         select: { item: { select: { id: true, kind: true, prompt: true, marks: true, answer: true, explanation: true, media: true, choices: { orderBy: { order: "asc" }, select: { id: true, label: true } } } } },
@@ -80,6 +81,7 @@ export default async function ExamPage({ params }: { params: Promise<{ locale: s
           eyebrow={pick(ar, paper.course.titleAr, paper.course.titleEn)}
           title={<span dir="auto">{paper.title}</span>}
         />
+        {paper.course.aiGrading && (await needsAiConsent(session.user.id)) && <AiConsentCard purpose="grading" />}
         <ExamForm
           attemptId={attempt.id}
           expiresAt={attempt.expiresAt.toISOString()}

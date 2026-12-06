@@ -136,6 +136,13 @@ export async function setEmailOptOut(form: FormData) {
   revalidatePath("/[locale]/account", "page");
 }
 
+/** Turns the AI features on (the user has read that their text goes to Google Gemini) or off. */
+export async function setAiConsent(form: FormData) {
+  const user = await me();
+  await db.user.update({ where: { id: user.id }, data: { aiConsentAt: form.get("on") === "1" ? new Date() : null } });
+  revalidatePath("/", "layout");
+}
+
 export async function sendVerification() {
   const user = await me();
   // Three per hour, so the button cannot be used to flood an inbox or burn the mail quota.

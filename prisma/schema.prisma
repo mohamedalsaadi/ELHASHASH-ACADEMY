@@ -116,6 +116,8 @@ model User {
   termsAcceptedAt DateTime?
   /// Set when the person used an unsubscribe link. Receipts, security and consent mail still go out.
   emailOptOutAt   DateTime?
+  /// The user turned on AI features (lesson assistant, suggested marks), knowing their text goes to Google Gemini. Null = off.
+  aiConsentAt     DateTime?
   gradeId         String?
   /// The year the August job last moved this student up a grade (it never moves one twice in a year).
   gradePromotedYear Int?

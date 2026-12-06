@@ -16,7 +16,7 @@ import { getOrCreateReferralCode } from "@/lib/referral";
 import { findReward } from "@/lib/referral-reward";
 import { whatsappEnabled } from "@/lib/whatsapp";
 import { DeleteAccountForm, ParentCodeForm, PasswordForm, ProfileForm, RequestDeletionForm } from "./AccountForms";
-import { sendVerification, setEmailOptOut, unlinkParent } from "./actions";
+import { sendVerification, setAiConsent, setEmailOptOut, unlinkParent } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -129,6 +129,19 @@ export default async function AccountPage({
             <input type="hidden" name="off" value={u.emailOptOutAt ? "0" : "1"} />
             <SubmitButton pendingLabel={t("sending")} className={smallButton}>
               {u.emailOptOutAt ? t("emailResume") : t("emailStop")}
+            </SubmitButton>
+          </form>
+        </section>
+      )}
+
+      {u.role === "STUDENT" && (
+        <section className={panel}>
+          <h2 className="font-display text-h3 font-semibold">{t("aiTitle")}</h2>
+          <p className="text-small text-ink-muted">{u.aiConsentAt ? t("aiOn") : t("aiOff")}</p>
+          <form action={setAiConsent}>
+            <input type="hidden" name="on" value={u.aiConsentAt ? "0" : "1"} />
+            <SubmitButton pendingLabel={t("sending")} className={smallButton}>
+              {u.aiConsentAt ? t("aiStop") : t("aiStart")}
             </SubmitButton>
           </form>
         </section>

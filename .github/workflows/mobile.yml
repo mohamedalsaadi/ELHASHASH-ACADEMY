@@ -123,14 +123,24 @@ jobs:
             printf '<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0"><dict></dict></plist>\n' > ios/App/App/GoogleService-Info.plist
           fi
       - run: npx cap sync ios
-      - name: Compile check (simulator, unsigned)
+      - name: Unsigned device build (compile check, and a file to sideload with a free Apple ID)
         if: env.HAS_ASC != 'true'
         working-directory: mobile/ios/App
         run: |
-          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO \
+          # No push entitlement: a free Apple ID cannot sign it, and the app then runs without push.
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_ENTITLEMENTS="" \
             MARKETING_VERSION="$APP_VERSION" CURRENT_PROJECT_VERSION="$APP_BUILD" build | tail -40
-          exit "${PIPESTATUS[0]}"
+          test "${PIPESTATUS[0]}" -eq 0
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/App.app" "$RUNNER_TEMP/ipa/Payload/"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry "$GITHUB_WORKSPACE/Dhirwa-unsigned.ipa" Payload)
+      - uses: actions/upload-artifact@v4
+        if: env.HAS_ASC != 'true'
+        with:
+          name: dhirwa-ios-unsigned-${{ env.APP_VERSION }}-${{ github.run_number }}
+          path: Dhirwa-unsigned.ipa
       - name: Archive, sign and upload to TestFlight
         if: env.HAS_ASC == 'true'
         working-directory: mobile/ios/App

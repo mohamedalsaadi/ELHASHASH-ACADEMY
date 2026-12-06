@@ -70,7 +70,13 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon bundleRelease assembleDebug
+          # A failed build prints Gradle's own explanation as one public annotation (no secrets in it).
+          ./gradlew --no-daemon bundleRelease assembleDebug 2>&1 | tee "$RUNNER_TEMP/gradle.log" | tail -40
+          if [ "${PIPESTATUS[0]}" -ne 0 ]; then
+            MSG=$(grep -A8 -E "What went wrong|Execution failed|FAILURE:" "$RUNNER_TEMP/gradle.log" | head -24 | sed 's/%/%25/g' | paste -sd '|' -)
+            echo "::error title=gradle failed::$MSG"
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: dhirwa-android-${{ env.APP_VERSION }}-${{ github.run_number }}

@@ -24,6 +24,19 @@ Git history has the rest (`git log --oneline`).
   - The old plan ideas (monthly plan, "ways to learn") are hidden, not deleted.
   - Migrations stay additive. Keep the `2027-full-release` tag (`f0bf453`).
 
+## 2026-12-06: test accounting deleted (owner-confirmed), events tagged by platform
+
+- **Deleted on the live DB, one transaction, owner confirmed the list:** 7 test orders (4 "Test Student" Egypt maths/physics orders,
+  and the AED 4 + AED 0 + duplicate pending AED 4 orders on ae-12-adv-math), their 6 ledger rows, 6 entitlements, invoices
+  AE-2026-000001 and 000002, and 3 open teacher statements (2 for "Elhashash", 1 for Sayed). The Sayed statement double-counted
+  money already covered by the 1,819.50 transfer.
+- **Kept:** the AED 1,819.50 transfer to Sayed (28 Structure Review sales, balance zero), Biology (2 sales, AED 420 teacher share
+  still unpaid), invoices 000003 to 000032 (the sequence now starts at 3, VAT is off), the Egypt courses and the Test Student account.
+- **Backup of every deleted row:** `C:\Users\sw-os\Documents\dhirwa-backups\accounting-test-cleanup-2026-12-06.json` (outside the
+  public repo; contains buyer ids and order data, keep it private).
+- **Events:** `logEventLater` now adds `props.platform` (web, ios, android) so the funnel can be split. `AGENTS.md` has the
+  "shared logic in src/lib" rule for a possible Expo app (decision about 3 months after the stores go live).
+
 ## 2026-12-06: merged to main and live; Frankfurt functions, foldable layout, rail names, faster tabs
 
 - **Merged and deployed** (owner: "merge and deploy"): the whole branch is on main. The first production build of 63addbd

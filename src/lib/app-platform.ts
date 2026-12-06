@@ -9,9 +9,11 @@ export function platformOf(userAgent: string | null | undefined): AppPlatform | 
 }
 
 /**
- * Which store app is asking, or null on the website. The apps are learn-only (App Store 3.1.1, Play payments policy):
- * no price, no buy button, no checkout and no hint to buy elsewhere. Reading headers makes the page dynamic.
+ * Which store app is asking, or null on the website. Inside the apps, courses are bought with Apple or Google
+ * in-app purchase only (App Store 3.1.1, Play payments policy): no Ziina checkout and no hint to buy on the website.
+ * Reading headers makes the page dynamic.
  */
 export async function appPlatform(): Promise<AppPlatform | null> {
   return platformOf((await headers()).get("user-agent"));
 }
+

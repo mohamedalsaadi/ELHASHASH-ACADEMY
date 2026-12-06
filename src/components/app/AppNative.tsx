@@ -2,19 +2,32 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
+import { isOlderVersion } from "@/lib/app-version";
+import { setAppVersion } from "@/lib/client-log";
 import { bridge, haptic, plugin } from "./native";
 
 const PULL = 80; // px of pull before a release refreshes, as native lists do
 
+/** Where each store sells the app. The App Store id exists only once the app is created in App Store Connect. */
+function storeUrl(): string | null {
+  if (bridge()?.getPlatform?.() === "android") return "https://play.google.com/store/apps/details?id=ae.dhirwa.app";
+  const id = process.env.NEXT_PUBLIC_APP_STORE_ID;
+  return id ? `https://apps.apple.com/app/id${id}` : null;
+}
+
+type UpdateLabels = { title: string; body: string; cta: string };
+
 /**
  * Native behaviour for the store apps, mounted only when the page is inside one:
  * splash hidden once the page is live, status bar following the theme, Android's back button, the share sheet,
- * outside links in the system browser, and pull-to-refresh at the top of any screen.
+ * outside links in the system browser, pull-to-refresh at the top of any screen, the app version on every error
+ * report, and a forced update when the installed build is older than NEXT_PUBLIC_APP_MIN_VERSION.
  */
-export function AppNative({ refreshingLabel }: { refreshingLabel: string }) {
+export function AppNative({ refreshingLabel, update }: { refreshingLabel: string; update: UpdateLabels }) {
   const router = useRouter();
   const [pull, setPull] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
+  const [outdated, setOutdated] = useState(false);
   const start = useRef<number | null>(null);
   const pullRef = useRef(0);
   pullRef.current = pull;
@@ -22,6 +35,16 @@ export function AppNative({ refreshingLabel }: { refreshingLabel: string }) {
   useEffect(() => {
     if (!bridge()) return;
     void plugin("SplashScreen")?.hide?.();
+
+    // Which build this is: tagged on every error report, and checked against the minimum the site still supports.
+    void Promise.resolve(plugin("App")?.getInfo?.())
+      .then((info) => {
+        const { version, build } = (info ?? {}) as { version?: string; build?: string };
+        if (!version) return;
+        setAppVersion(`${version} (${build ?? "?"})`);
+        if (isOlderVersion(version, process.env.NEXT_PUBLIC_APP_MIN_VERSION)) setOutdated(true);
+      })
+      .catch(() => undefined);
 
     // Dark text on the light theme, light text on the dark one.
     const html = document.documentElement;
@@ -96,6 +119,23 @@ export function AppNative({ refreshingLabel }: { refreshingLabel: string }) {
       window.removeEventListener("touchend", up);
     };
   }, [router]);
+
+  if (outdated) {
+    const url = storeUrl();
+    return (
+      <div role="alertdialog" aria-modal="true" aria-labelledby="app-update-title" className="fixed inset-0 z-50 grid place-items-center bg-ground p-6">
+        <div className="grid max-w-sm gap-4 text-center">
+          <h2 id="app-update-title" className="font-display text-h2 font-semibold">{update.title}</h2>
+          <p className="text-body text-ink-muted">{update.body}</p>
+          {url && (
+            <button type="button" className="btn btn-primary" onClick={() => void plugin("Browser")?.open?.({ url })}>
+              {update.cta}
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   if (!pull && !refreshing) return null;
   return (

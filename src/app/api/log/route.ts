@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { platformOf } from "@/lib/app-platform";
 import { clientIp } from "@/lib/client-ip";
 import { db } from "@/lib/db";
 import { isLimited, recordAttempt } from "@/lib/rate-limit";
@@ -10,10 +11,10 @@ export const dynamic = "force-dynamic";
 /** Written by signed-in staff only (the admin video and PDF uploaders). */
 const STAFF_SOURCES = new Set(["client.vdo_upload", "client.pdf_upload"]);
 /** Anyone's browser may report these: crashes and failed fetches on the public pages. */
-const PUBLIC_SOURCES = new Set(["client.error", "client.unhandled", "client.checkout", "client.upload"]);
+const PUBLIC_SOURCES = new Set(["client.error", "client.unhandled", "client.checkout", "client.upload", "client.app"]);
 
 export async function POST(req: Request) {
-  const b = (await req.json().catch(() => ({}))) as { source?: string; level?: string; message?: string; path?: string; meta?: { size?: number; type?: string; digest?: string } };
+  const b = (await req.json().catch(() => ({}))) as { source?: string; level?: string; message?: string; path?: string; meta?: { size?: number; type?: string; digest?: string; appVersion?: string } };
   const source = b.source ?? "";
   if (!b.message || !(STAFF_SOURCES.has(source) || PUBLIC_SOURCES.has(source))) return NextResponse.json({ error: "bad request" }, { status: 400 });
 
@@ -40,8 +41,15 @@ export async function POST(req: Request) {
     message: String(b.message).slice(0, 300),
     path,
     userId,
-    // Only a size, a type tag and an error digest: nothing free-form beyond the message.
-    meta: { size: Number(b.meta?.size) || 0, type: String(b.meta?.type ?? "").slice(0, 40), digest: String(b.meta?.digest ?? "").slice(0, 40) },
+    // Only a size, a type tag, an error digest, and where it ran: nothing free-form beyond the message.
+    // The platform comes from the request's user agent; the app version is the app's own report (logs.mjs filters on both).
+    meta: {
+      size: Number(b.meta?.size) || 0,
+      type: String(b.meta?.type ?? "").slice(0, 40),
+      digest: String(b.meta?.digest ?? "").slice(0, 40),
+      platform: platformOf(req.headers.get("user-agent")) ?? "web",
+      appVersion: String(b.meta?.appVersion ?? "").slice(0, 24),
+    },
     sample: 60_000,
   });
   return NextResponse.json({ ok: true });

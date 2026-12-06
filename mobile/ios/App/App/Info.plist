@@ -66,6 +66,10 @@
 	</array>
 	<key>FirebaseMessagingAutoInitEnabled</key>
 	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>Dhirwa uses the camera only when you choose to photograph your homework to upload it.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Dhirwa opens your photos only when you choose a picture of your homework to upload.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>UIViewControllerBasedStatusBarAppearance</key>

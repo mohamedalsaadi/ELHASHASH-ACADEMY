@@ -293,3 +293,21 @@ html[data-app] :is(.app-bar, .app-tabs, .app-sheet, .app-rail) {
   from { transform: translateY(100%); }
   to { transform: none; }
 }
+/* Tactile tabs: the icon presses in quickly under the finger and springs back on release (--ease-spring), so a tap
+   feels like a physical key. The sheet keeps its plain ease-out: an overshoot there would lift it off the bottom edge. */
+.app-tabs :is(a, button) svg {
+  transition: transform var(--dur-spring) var(--ease-spring);
+}
+.app-tabs :is(a, button):active svg {
+  transform: scale(.86);
+  transition-duration: var(--dur-press);
+  transition-timing-function: var(--ease-out);
+}
+/* A finished store purchase: the tick lands with the same spring. */
+.app-done {
+  animation: app-done var(--dur-spring) var(--ease-spring) both;
+}
+@keyframes app-done {
+  from { transform: scale(.4); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}

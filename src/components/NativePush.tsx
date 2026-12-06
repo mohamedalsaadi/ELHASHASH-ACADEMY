@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { errorText, reportClient } from "@/lib/client-log";
 
 // The store app's Capacitor bridge, present only inside the app (`mobile/`); the website never loads a plugin.
 type Messaging = {
@@ -56,7 +57,7 @@ export function NativePush() {
         if (href?.startsWith("/")) location.assign(`/${locale()}${href}`);
       });
     }
-    sync(fm, cap.getPlatform()).catch(() => undefined);
+    sync(fm, cap.getPlatform()).catch((e) => reportClient("client.app", `push: ${errorText(e)}`));
   }, [path]);
   return null;
 }

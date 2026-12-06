@@ -12,6 +12,6 @@ capacitor-cordova-ios-plugins
 App/App/capacitor.config.json
 App/App/config.xml
 
-# Firebase app config: written by Codemagic from env, kept out of the public repo
+# Firebase app config: written by .github/workflows/mobile.yml from secrets, kept out of the public repo
 App/App/GoogleService-Info.plist
 App/CapApp-SPM/symlinks/

@@ -98,7 +98,7 @@ export default async function LocaleLayout({
         <ErrorReporter />
         <NextIntlClientProvider messages={pickMessages(messages, PUBLIC_CLIENT_NAMESPACES)}>
           {app ? (
-            <AppNative refreshingLabel={ta("refreshing")} />
+            <AppNative refreshingLabel={ta("refreshing")} update={{ title: ta("updateTitle"), body: ta("updateBody"), cta: ta("updateCta") }} />
           ) : (
             <>
               <MarketingOnly>

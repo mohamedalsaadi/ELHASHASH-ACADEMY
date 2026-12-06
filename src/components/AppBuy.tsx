@@ -1,10 +1,12 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { canStoreBuy, hapticSuccess, storeBuy } from "@/components/app/native";
 import { useRouter } from "@/i18n/navigation";
 import { appTierFor } from "@/lib/app-price";
+import { errorText, reportClient } from "@/lib/client-log";
 import type { AppOffer } from "@/lib/app-offer";
 import { formatMoney } from "@/lib/format";
 
@@ -69,7 +71,8 @@ function BuyButton({ skuId, label, price, t }: { skuId: string; label: string | 
         }
       }
       setState({ kind: "late" });
-    } catch {
+    } catch (e) {
+      reportClient("client.app", `purchase ${skuId}: ${errorText(e)}`);
       setState({ kind: "error", message: t("buyFailed") });
     }
   }
@@ -81,7 +84,8 @@ function BuyButton({ skuId, label, price, t }: { skuId: string; label: string | 
         <span>{label ?? t("buy")}</span>
         {price}
       </button>
-      <p role="status" className="min-h-5 text-small text-ink-muted">
+      <p role="status" className="flex min-h-5 items-center gap-1.5 text-small text-ink-muted">
+        {state.kind === "done" && <Check aria-hidden="true" className="app-done size-4 text-ink" strokeWidth={2.25} />}
         {state.kind === "confirming" ? t("confirming") : state.kind === "done" ? t("bought") : state.kind === "late" ? t("confirmLater") : state.kind === "error" ? state.message : ""}
       </p>
     </div>

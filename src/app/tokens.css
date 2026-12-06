@@ -89,6 +89,10 @@
   --dur-count: 700ms;
   --dur-press: 80ms;
   --stagger: 60ms;
+  /* A real spring, not a curve that only looks like one (ui-moments "mechanical" material: ω 38, ζ 0.62): a crisp
+     8% overshoot that settles in 260 ms. Sampled from the damped-oscillator step response. App chrome only. */
+  --ease-spring: linear(0, 0.119, 0.367, 0.627, 0.839, 0.98, 1.056, 1.082, 1.078, 1.059, 1.037, 1.018, 1.005, 0.997, 0.993, 0.993, 0.995, 0.996, 1);
+  --dur-spring: 260ms;
 }
 
 :root {
@@ -147,5 +151,5 @@ h1, h2, h3 { text-wrap: balance; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-fast: 0ms; --dur-base: 0ms; --dur-reveal: 0ms; --dur-count: 0ms; --dur-press: 0ms; --stagger: 0ms; }
+  :root { --dur-fast: 0ms; --dur-base: 0ms; --dur-reveal: 0ms; --dur-count: 0ms; --dur-press: 0ms; --stagger: 0ms; --dur-spring: 0ms; }
 }

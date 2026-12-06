@@ -8,13 +8,21 @@ export const onRequestError: Instrumentation.onRequestError = async (err, reques
   // The site log needs the database client, which only exists on the Node runtime.
   if (process.env.NEXT_RUNTIME === "nodejs") {
     const { logEvent } = await import("@/lib/site-log");
+    const { platformOf } = await import("@/lib/app-platform");
     const e = err instanceof Error ? err : new Error(String(err));
+    const ua = request.headers["user-agent"];
     await logEvent({
       level: "ERROR",
       source: "server.error",
       message: `${e.name}: ${e.message}`,
       path: request.path,
-      meta: { route: context.routePath, kind: context.routeType, method: request.method, digest: (e as { digest?: string }).digest ?? null },
+      meta: {
+        route: context.routePath,
+        kind: context.routeType,
+        method: request.method,
+        digest: (e as { digest?: string }).digest ?? null,
+        platform: platformOf(Array.isArray(ua) ? ua[0] : ua) ?? "web",
+      },
     });
   }
 };

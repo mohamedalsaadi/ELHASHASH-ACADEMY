@@ -2525,6 +2525,9 @@
     "bought": "Purchased. The course is yours now.",
     "buyFailed": "The purchase did not go through. Nothing was charged; please try again.",
     "buyBlocked": "In-app purchases are not available for this account.",
-    "confirmLater": "Payment received. The course will appear within minutes."
+    "confirmLater": "Payment received. The course will appear within minutes.",
+    "updateTitle": "Update Dhirwa",
+    "updateBody": "This version of the app is no longer supported. Update it from the store to keep learning.",
+    "updateCta": "Update the app"
   }
 }

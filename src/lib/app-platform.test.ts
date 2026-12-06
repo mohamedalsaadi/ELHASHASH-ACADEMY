@@ -1,5 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { platformOf } from "./app-platform";
+import { isOlderVersion } from "./app-version";
+
+describe("isOlderVersion", () => {
+  it("compares part by part, not as text", () => {
+    expect(isOlderVersion("1.2.0", "1.10.0")).toBe(true);
+    expect(isOlderVersion("1.10.0", "1.2.0")).toBe(false);
+    expect(isOlderVersion("1.2", "1.2.0")).toBe(false);
+    expect(isOlderVersion("2.0.0", "2.0.1")).toBe(true);
+  });
+
+  it("never blocks on a missing or odd version", () => {
+    expect(isOlderVersion(null, "1.0.0")).toBe(false);
+    expect(isOlderVersion("1.0.0", "")).toBe(false);
+    expect(isOlderVersion("1.0.0-beta", "2.0.0")).toBe(false);
+  });
+});
 
 describe("platformOf", () => {
   it("reads the app suffix", () => {

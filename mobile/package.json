@@ -1,5 +1,6 @@
 {
   "name": "dhirwa-mobile",
+  "version": "1.0.0",
   "private": true,
   "description": "Dhirwa store apps: a Capacitor shell that loads https://dhirwa.ae and adds native push. Separate from the Next app's dependencies.",
   "scripts": {

@@ -7,8 +7,9 @@ android {
         applicationId "ae.dhirwa.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode Integer.parseInt(System.getenv("NEW_BUILD_NUMBER") ?: "1") // codemagic.yaml sets it one above the latest on Play
-        versionName "1.0"
+        // .github/workflows/mobile.yml sets both: APP_VERSION from mobile/package.json, APP_BUILD from the run number.
+        versionCode Integer.parseInt(System.getenv("APP_BUILD") ?: "1")
+        versionName System.getenv("APP_VERSION") ?: "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,20 +17,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    // Release signing comes from Codemagic's keystore (env group `android_signing`); a local release build stays unsigned.
+    // Release signing uses the upload key from GitHub secrets (decoded to ANDROID_KEYSTORE_PATH by the workflow);
+    // without it the release build stays unsigned, which still proves the build compiles.
     signingConfigs {
         release {
-            if (System.getenv("CM_KEYSTORE_PATH")) {
-                storeFile file(System.getenv("CM_KEYSTORE_PATH"))
-                storePassword System.getenv("CM_KEYSTORE_PASSWORD")
-                keyAlias System.getenv("CM_KEY_ALIAS")
-                keyPassword System.getenv("CM_KEY_PASSWORD")
+            if (System.getenv("ANDROID_KEYSTORE_PATH")) {
+                storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
             }
         }
     }
     buildTypes {
         release {
-            if (System.getenv("CM_KEYSTORE_PATH")) signingConfig signingConfigs.release
+            if (System.getenv("ANDROID_KEYSTORE_PATH")) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

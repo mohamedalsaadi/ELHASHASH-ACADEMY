@@ -34,6 +34,11 @@ Levels: `INFO` something finished (heartbeats), `WARN` a refusal or a limit, `ER
 | `analytics.write` | WARN | `lib/analytics.ts` | A behaviour event could not be saved. |
 | `client.error`, `client.unhandled` | ERROR | browser | A page crashed (`error.tsx` boundary) or threw an uncaught error or rejected promise. |
 | `client.checkout`, `client.upload` | ERROR | browser | The pay button's request failed or was refused; a homework or image upload failed. |
+| `client.app` | ERROR | store app | A native plugin failed inside the iOS or Android app: `purchase <sku>` (Apple/Google billing via RevenueCat) or `push` (notification registration). |
+
+Every `client.*` and `server.error` row carries `meta.platform` (`web`, `ios` or `android`, from the user agent), and
+rows sent from the store apps carry `meta.appVersion` (`1.0.2 (14)`). To see one app's problems:
+`node --env-file=.env.local scripts/logs.mjs platform=ios level=ERROR`, or add `version=1.0.2` for one build.
 | `admin.subscriber_grade` | INFO | admin actions | An admin changed a student's grade. |
 
 Browser lines come through `POST /api/log`: anonymous callers are limited to 20 per 10 minutes per address, only the sources above, and the same page and message are sent once.

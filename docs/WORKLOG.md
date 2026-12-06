@@ -24,6 +24,33 @@ Git history has the rest (`git log --oneline`).
   - The old plan ideas (monthly plan, "ways to learn") are hidden, not deleted.
   - Migrations stay additive. Keep the `2027-full-release` tag (`f0bf453`).
 
+## 2026-12-06: both store apps finished up to upload; app errors readable from the PC (branch `claude/angry-pascal-4a2d9e`)
+
+- **Why.** The owner wants both apps complete, and every app problem fixable by Claude from the PC. No Apple or Google
+  account exists yet, so everything stops at the upload step. Owner choices: GitHub Actions instead of Codemagic (free
+  Mac minutes on a public repo), and Dhirwa's own log instead of Sentry.
+- **Live data.** The 3 wrong 2026 birth dates were cleared (owner approved); 0 students are under 13. Old values:
+  2026-11-08, 2026-08-27 and 2026-11-24, on Grade 12 students `cmw7i2vf3…`, `cmwq4jnys…` and `cmwuxpts1…`.
+- **Builds.** `.github/workflows/mobile.yml` replaces `codemagic.yaml` (deleted).
+  - It starts on a tag `app-v*` or from the Actions tab.
+  - Android: AAB plus a debug APK. iOS: compile on the Mac runner.
+  - With the store secrets it signs and uploads to Play internal (draft) and TestFlight.
+  - Version: `version` in `mobile/package.json`; the build number is the run number.
+  - Signing reads `ANDROID_*` and `ASC_*` secrets; `docs/store-submission.md` §5 lists them.
+- **iOS review fixes** (app-store-preflight skill): `PrivacyInfo.xcprivacy` (registered in the project), camera and
+  photo usage texts (homework upload). Still open: Apple 5.1.2(i) wants explicit consent naming Google Gemini before a
+  student's question or homework goes to AI; that needs an owner decision.
+- **Fixing from the PC.**
+  - Every `client.*` and `server.error` row carries `meta.platform` (web/ios/android), and app rows carry
+    `meta.appVersion`. A new source, `client.app`, records native failures (purchase, push).
+  - `scripts/logs.mjs platform=ios version=1.0.0` reads them; Sentinel already scans every ERROR row.
+  - `NEXT_PUBLIC_APP_MIN_VERSION` forces old builds to show "Update Dhirwa".
+  - Most fixes ship with a normal site deploy, because the apps load the live site.
+- **ui-moments.** `--ease-spring`, the skill's "mechanical" spring (ω 38, ζ 0.62, 260 ms, 8% overshoot), drives the
+  tab icon press and the purchase tick. Reduced motion sets `--dur-spring` to 0.
+- **Skills installed for the user** (`~/.claude/skills`, not in the repo): ui-moments, app-store-preflight-skills,
+  publish-mobile-app, and six capawesome Capacitor skills.
+
 ## 2026-12-06: simple age rules for the store launch (branch `claude/angry-pascal-4a2d9e`, not pushed)
 
 - **Why.** The owner wants a legal age workflow before the App Store and Google Play, but rejected verified parental

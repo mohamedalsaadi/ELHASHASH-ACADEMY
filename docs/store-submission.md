@@ -11,10 +11,18 @@ and what to paste into each store form. Do the steps in order; each one needs th
 - **In-app purchases** (owner decision 2026-12-05): inside the app a course is paid through Apple or Google, using
   RevenueCat (`@revenuecat/purchases-capacitor` 15.1 in `mobile/`). The site knows it is inside the app from the
   `DhirwaApp/ios` or `DhirwaApp/android` tag the app adds to every request, and there it shows the store price instead
-  of Ziina. Not built yet: the purchase screens on the site, and the server side (RevenueCat webhook, granting the
-  course, the ledger rows). The website keeps Ziina.
-- `codemagic.yaml`: Codemagic, a build service with Macs in the cloud, builds the iPhone app (you have no Mac) and the
-  Android app, and uploads them to TestFlight and Play internal testing.
+  of Ziina. The purchase screens (`AppBuy`), `/api/app-purchase` and the RevenueCat webhook that grants the course
+  and writes the ledger rows are built. The website keeps Ziina.
+- `.github/workflows/mobile.yml`: GitHub builds both apps on its own machines, the iPhone app on a Mac (you have no
+  Mac; Mac minutes are free because the repository is public). It starts when a tag `app-v<version>` is pushed, or
+  from the Actions tab. Without the secrets in step 5 it only proves both apps compile; with them it signs and uploads
+  to TestFlight and Play internal testing.
+- **Fixing problems from the PC.** The apps open the live site, so almost every fix ships with a normal site deploy and
+  reaches every phone at once, with no store update. Every error from inside an app is logged with `ios` or
+  `android` and the app version (`docs/log-sources.md`); Claude reads them with
+  `node --env-file=.env.local scripts/logs.mjs platform=ios level=ERROR`. A native change needs a new build: raise
+  `version` in `mobile/package.json` and push a tag `app-v<that version>`. To retire a broken build, set
+  `NEXT_PUBLIC_APP_MIN_VERSION` in Vercel: older apps then show "Update Dhirwa" with the store link.
 - App id on both stores: **`ae.dhirwa.app`**. It can never change after the first upload, so confirm it before step 3.
 - Push is off until the Firebase key is in Vercel (step 4). Without it the site works exactly as today.
 
@@ -46,44 +54,45 @@ and what to paste into each store form. Do the steps in order; each one needs th
    (APNs)** > download the `.p8` file (only once!). Note the Key ID and your Team ID.
    Then in Firebase: Project settings > **Cloud Messaging** > Apple app configuration > upload the `.p8` with the Key ID
    and Team ID.
-5. In the Apple developer site: **Identifiers** > `ae.dhirwa.app` (create it if Codemagic has not) > tick
+5. In the Apple developer site: **Identifiers** > `ae.dhirwa.app` (create it if it does not exist yet) > tick
    **Push Notifications** > Save.
 6. Project settings > Privacy (or "Data Processing and Security Terms") > accept the terms, and file a copy
    (see `docs/compliance/processors.md`).
 7. Project settings > **Service accounts** > Generate new private key. Keep this JSON file secret: it can send
    notifications to every phone.
 
-Never commit these three files: the repository is public. They go into Codemagic and Vercel only.
+Never commit these three files: the repository is public. They go into GitHub secrets and Vercel only.
 
 ### 4. Vercel
 
 Add `FIREBASE_SERVICE_ACCOUNT` (Production) with the whole service-account JSON from step 3.7 as its value. The next
 deploy (only with your approval) also creates the new `PushDevice` table; the migration only adds a table.
 
-### 5. Codemagic (free plan: 500 Mac build minutes a month)
+### 5. GitHub secrets (free)
 
-1. Sign up at https://codemagic.io with the GitHub account that owns the repository and add the repository.
-   Codemagic reads `codemagic.yaml` from it.
-2. **Team settings > Global variables and secrets**, create two groups (tick "Secret" on each value):
-   - `firebase`: `GOOGLE_SERVICES_JSON` and `GOOGLE_SERVICE_INFO_PLIST`, each the file turned into one line of base64.
-     In PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("google-services.json"))`.
-   - `google_play`: `GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS`, a Google Cloud service-account JSON that has release
-     rights in Play Console (Play Console > Users and permissions > invite the service account's email).
-3. **Android signing key.** Make one once and keep two copies somewhere safe (losing it means you can never update
-   the app without Google support):
+GitHub > the repository > Settings > Secrets and variables > Actions > **New repository secret**, one per line below.
+Secrets are never shown in the public repository or its build logs. To turn a file into one line of base64, in
+PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("google-services.json"))`.
+
+1. **Firebase files** (from step 3): `GOOGLE_SERVICES_JSON` and `GOOGLE_SERVICE_INFO_PLIST`, each as base64.
+2. **Android upload key.** Make one once and keep two copies somewhere safe, outside the repository (losing it means
+   asking Google support before you can update the app):
    `keytool -genkey -v -keystore dhirwa-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`
-   Upload it in Codemagic under **Code signing identities > Android keystores** with the reference name `dhirwa_upload`.
-   Google keeps the real app-signing key (Play App Signing); this file is only the upload key.
+   Then add `ANDROID_KEYSTORE_B64` (the .jks as base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`upload`)
+   and `ANDROID_KEY_PASSWORD`. Google keeps the real app-signing key (Play App Signing); this file is only the upload key.
+3. **Play upload access.** Google Cloud > a service account > a JSON key; in Play Console > Users and permissions,
+   invite the service account's email with release rights. Add the whole JSON as `PLAY_SERVICE_ACCOUNT_JSON`.
 4. **App Store Connect API key.** App Store Connect > Users and Access > Integrations > App Store Connect API >
-   generate a key with the **App Manager** role. In Codemagic: Team integrations > Developer Portal > add it with the
-   name `dhirwa_asc`.
-5. Create the app record in App Store Connect (My Apps > "+", bundle id `ae.dhirwa.app`, name below). Copy its
-   **Apple ID** (General > App Information) into `APP_STORE_APPLE_ID` in `codemagic.yaml`.
+   generate a key with the **App Manager** role. Add `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (the text of the
+   .p8 file) and `APPLE_TEAM_ID` (Membership details on developer.apple.com). Xcode on GitHub's Mac then creates the
+   signing certificate and profile by itself.
+5. Create the app record in App Store Connect (My Apps > "+", bundle id `ae.dhirwa.app`, name below) and note its
+   **Apple ID** (General > App Information); the forced update needs it in Vercel as `NEXT_PUBLIC_APP_STORE_ID`.
 6. Create the app in Play Console. Google requires the **first** Android bundle to be uploaded by hand: run the
-   `android-release` workflow once, download the `.aab` from Codemagic, and upload it in Play Console > Testing >
-   Internal testing. After that Codemagic uploads by itself.
-7. Start `ios-release` from the Codemagic dashboard. The build lands in TestFlight; install TestFlight on an iPhone
-   and test there (see "Needs a real phone" below).
+   workflow once, download the `.aab` from the run's artifacts, and upload it in Play Console > Testing > Internal
+   testing. After that every run uploads a draft by itself.
+7. A run with the Apple secrets lands in TestFlight; install TestFlight on an iPhone and test there (see "Needs a real
+   phone" below).
 
 ### 6. In-app purchases: Apple, Google and RevenueCat
 
@@ -104,7 +113,7 @@ deploy (only with your approval) also creates the new `PushDevice` table; the mi
    Console's financial data (RevenueCat's setup screen walks through the roles).
 4. Copy the two **public SDK keys** (`appl_...` and `goog_...`) into Vercel as `NEXT_PUBLIC_REVENUECAT_APPLE_KEY` and
    `NEXT_PUBLIC_REVENUECAT_GOOGLE_KEY`. They are public by RevenueCat's design (every app ships them), and the page
-   inside the app is what calls RevenueCat, so they live with the site, not in Codemagic.
+   inside the app is what calls RevenueCat, so they live with the site, not in GitHub secrets.
 5. Accept RevenueCat's DPA and file it (`docs/compliance/processors.md`).
 
 **Products, one per price point, in both stores:**
@@ -326,7 +335,7 @@ Change these together, or a store review will find the mismatch:
 - `mobile/` has its own `package.json` (Capacitor 8.6, `@capacitor-firebase/messaging` 8.7). Capacitor 9 came out on
   2026-11-30, but the Firebase plugin's iOS package still requires Capacitor 8; move to 9 when the plugin does.
 - `cd mobile && npm ci && npx cap sync`. On Windows the iOS step cannot create its Swift Package symlink (Windows needs
-  Developer Mode for symlinks); Codemagic's Mac does it. `npm run icons` redraws icons and splash from the brand mark.
+  Developer Mode for symlinks); GitHub's Mac does it in `.github/workflows/mobile.yml`. `npm run icons` redraws icons and splash from the brand mark.
 - Local Android build: Android Studio (JDK 21 and SDK 36), then `cd mobile/android && ./gradlew assembleDebug`. Put a
   `google-services.json` in `mobile/android/app/` to test push.
 - In-app purchases: `@revenuecat/purchases-capacitor` 15.1 (registers as `Capacitor.Plugins.Purchases`). Its iOS

@@ -101,6 +101,11 @@ jobs:
           pattern: shots-*
           path: out
           merge-multiple: true
+      # The debug APK (it loads the preview site; no secrets in it) so a phone or Firebase Test Lab can fetch it from the branch.
+      - uses: actions/download-artifact@v4
+        with:
+          name: sim-apk
+          path: out
       - name: Contact sheet and publish to the sim-shots-android-output branch
         working-directory: out
         env:

@@ -1,0 +1,57 @@
+# Screenshots of the iPhone/iPad app in real iOS Simulators, for design checks without a Mac (free for this public repo).
+# Runs on a push to the `sim-shots` branch or by hand. The result is force-pushed to the throwaway branch
+# `sim-shots-output` (JPEGs plus index.html) and kept as a build artifact. It shows signed-out screens only: no logins here.
+name: iOS simulator shots
+on:
+  push:
+    branches: [sim-shots]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ios-sim-shots
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: macos-latest
+    timeout-minutes: 75
+    env:
+      # The branch preview the test apps load; its address is public.
+      PREVIEW_URL: https://elhashash-academy-git-app-test-elhashash-academy.vercel.app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Newest Xcode
+        run: |
+          XC=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+      - run: npm ci
+        working-directory: mobile
+      - name: Firebase placeholder (a build with it is never uploaded anywhere)
+        run: printf '<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0"><dict></dict></plist>\n' > mobile/ios/App/App/GoogleService-Info.plist
+      - name: Simulator shots
+        run: bash mobile/scripts/ios-sim-shots.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-sim-shots
+          path: ${{ runner.temp }}/simshots/out
+          if-no-files-found: ignore
+      - name: Publish to the sim-shots-output branch
+        working-directory: ${{ runner.temp }}/simshots/out
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git init -q
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.example"
+          git checkout -q -b sim-shots-output
+          git add -A
+          git commit -qm "iOS simulator shots for ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" sim-shots-output

@@ -1,0 +1,6 @@
+welcome "{\"iw\":448,\"ih\":921,\"dpr\":3,\"sw\":448,\"sh\":998,\"app\":\"android\",\"ua\":\"537.36 DhirwaApp/android\",\"rail\":false,\"tabs\":false,\"path\":\"/ar\"}"
+courses "{\"iw\":448,\"ih\":921,\"dpr\":3,\"sw\":448,\"sh\":998,\"app\":\"android\",\"ua\":\"537.36 DhirwaApp/android\",\"rail\":false,\"tabs\":false,\"path\":\"/ar/courses\"}"
+country "{\"iw\":448,\"ih\":921,\"dpr\":3,\"sw\":448,\"sh\":998,\"app\":\"android\",\"ua\":\"537.36 DhirwaApp/android\",\"rail\":false,\"tabs\":false,\"path\":\"/ar/courses/c/ae\"}"
+signin "{\"iw\":448,\"ih\":921,\"dpr\":3,\"sw\":448,\"sh\":998,\"app\":\"android\",\"ua\":\"537.36 DhirwaApp/android\",\"rail\":false,\"tabs\":false,\"path\":\"/ar/signin\"}"
+faq "{\"iw\":448,\"ih\":921,\"dpr\":3,\"sw\":448,\"sh\":998,\"app\":\"android\",\"ua\":\"537.36 DhirwaApp/android\",\"rail\":false,\"tabs\":false,\"path\":\"/ar/faq\"}"
+courses-landscape "{\"iw\":945,\"ih\":372,\"dpr\":3,\"sw\":998,\"sh\":448,\"app\":\"android\",\"ua\":\"537.36 DhirwaApp/android\",\"rail\":false,\"tabs\":false,\"path\":\"/ar/faq\"}"

@@ -1,0 +1,5 @@
+label: fold
+model: sdk_gphone64_x86_64
+android: 15
+size: Physical size: 2208x1840
+density: Physical density: 420

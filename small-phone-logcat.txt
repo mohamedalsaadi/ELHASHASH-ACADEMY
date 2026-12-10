@@ -1,0 +1,442 @@
+--------- beginning of main
+12-10 08:39:56.872  4452  4540 V Capacitor: callback: 46293934, pluginId: App, methodName: getInfo, methodData: {}
+12-10 08:39:56.873  4452  4540 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 46293935, pluginId: StatusBar, methodName: setStyle
+12-10 08:39:56.873  4452  4540 V Capacitor: callback: 46293935, pluginId: StatusBar, methodName: setStyle, methodData: {"style":"LIGHT"}
+12-10 08:39:56.874  4452  4540 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 46293936, pluginId: App, methodName: addListener
+12-10 08:39:56.874  4452  4540 V Capacitor: callback: 46293936, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+12-10 08:39:57.127  4452  4471 D EGL_emulation: app_time_stats: avg=3429.63ms min=65.83ms max=6793.44ms count=2
+12-10 08:39:57.133  4452  4452 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-10 08:39:57.134  4452  4452 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-10 08:39:57.134  4452  4452 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-10 08:39:57.135  4452  4452 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-10 08:39:57.136  4452  4452 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-10 08:39:57.173  4452  4452 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-10 08:39:57.181  4452  4452 I Capacitor/Console: File:  - Line 334 - Msg: {"name":"Dhirwa","id":"ae.dhirwa.app","build":"6","version":"1.0.0"}
+12-10 08:39:57.182  4452  4452 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-10 08:39:58.559  1198  2381 I NearbyDiscovery: FastPair: isDestroyable: Scanner is alive. [CONTEXT service_id=265 ]
+12-10 08:39:58.559  1198  2381 I NearbyDiscovery: DiscoveryService: Skip stopSelf(), fast pair controller is not destroyable. [CONTEXT service_id=265 ]
+12-10 08:39:58.994   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:39:58.994   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:39:58.995   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:39:58.995   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:39:58.995   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:39:58.995   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:39:58.995   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:39:58.995   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:39:58.997  3481  3542 I BugleRcsEngine: Connected state: [1], networkType: [WIFI] [CONTEXT thread_id=60 ]
+12-10 08:39:58.998  3481  3735 I BugleRcsEngine: handleMessage processing message:[NOTIFY_UPTIME_IGNORE_STATE_CHANGED] with [non-null]:RcsEngineImpl reference [CONTEXT log_prefix="RcsEngineImpl[DUAL_REG]:[d7aa8479-34d5]>Handler" thread_id=69 ]
+12-10 08:39:58.999  1198  1979 I ChimeraSrvcProxy: NullBinder for android.net.action.RECOMMEND_NETWORKS triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-10 08:39:58.999  1198  1979 W .gms.persistent: Large reply transaction of 1056768 bytes, interface descriptor , code 1
+12-10 08:39:59.002  3481  3735 I BugleRcsEngine: No RCS Configuration was found in Bugle for simID: redacted-pii:sim_id[chars:20,last3:897] [CONTEXT log_prefix="ProvisioningEngineDataRetriever" thread_id=69 ]
+12-10 08:40:00.032   916  1050 D EGL_emulation: app_time_stats: avg=15541.06ms min=15541.06ms max=15541.06ms count=1
+12-10 08:40:00.032  1408  1632 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-10 08:40:00.032  1408  1632 I AiAiEcho: EchoTargets: 
+12-10 08:40:00.032  1408  1632 I AiAiEcho: Filtered by AiAi flag check: 
+12-10 08:40:00.032  1408  1632 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-10 08:40:00.033  1408  1632 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-10 08:40:00.033  1408  1632 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-10 08:40:00.033  1408  1632 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-10 08:40:00.033  1408  1632 I AiAiEcho: EchoTargets: 
+12-10 08:40:00.033  1408  1632 I AiAiEcho: Filtered by AiAi flag check: 
+12-10 08:40:00.033  1408  1632 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-10 08:40:00.033  1408  1632 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-10 08:40:00.033  1408  1632 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-10 08:40:00.034  1408  1632 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-10 08:40:00.034  1408  1632 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-10 08:40:00.034  2228  2228 D SsBaseTemplateCard: No text view can be set up
+12-10 08:40:00.034  2228  2228 D SsBaseTemplateCard: Passed-in item info is null
+12-10 08:40:00.034  2228  2228 D SsBaseTemplateCard: Passed-in item info is null
+12-10 08:40:00.034  2228  2228 D SsBaseTemplateCard: Passed-in item info is null
+12-10 08:40:00.034  2228  2228 I SsBaseTemplateCard: Secondary card pane is null
+12-10 08:40:00.039   916   916 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+--------- beginning of system
+12-10 08:40:05.025   563   598 D OomAdjuster: Not killing cached processes
+12-10 08:40:05.502  4595  4595 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-10 08:40:05.502  4595  4595 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-10 08:40:05.511   149   149 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-10 08:40:05.511  4595  4596 I Gralloc4: mapper 4.x is not supported
+--------- beginning of kernel
+12-10 08:40:05.680     0     0 I servicemanager: Caller(pid=4595,uid=2000,sid=u:r:shell:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-10 08:40:06.152  4452  4452 W Capacitor/Console: File:  - Line 0 - Msg: Error with Permissions-Policy header: Unrecognized feature: 'payment'.
+12-10 08:40:06.152  4452  4452 W Capacitor/Console: File:  - Line 0 - Msg: Error with Permissions-Policy header: Unrecognized feature: 'usb'.
+12-10 08:40:06.163  4489  4505 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-10 08:40:06.192  4452  4452 E Capacitor/Console: File: https://elhashash-academy-git-app-test-elhashash-academy.vercel.app/_next/static/chunks/webpack-0e5238065b0fa392.js?dpl=dpl_BDFhRnZaS5nxs5q5M6aaFcaroRPi - Line 2 - Msg: Refused to load the script 'https://vercel.live/_next-live/feedback/feedback.js' because it violates the following Content Security Policy directive: "script-src 'self' 'nonce-YTZhYmQxMWMtNjI3Ny00YTRmLWE0NTEtYzBiMTAyMGZiNzdh' https://player.vdocipher.com https://challenges.cloudflare.com". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+12-10 08:40:06.192  4452  4452 E Capacitor/Console: 
+12-10 08:40:06.195  4489  4505 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-10 08:40:06.242  4489  4505 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-10 08:40:06.282  4452  4452 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-10 08:40:06.283  4452  4540 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 62376313, pluginId: FirebaseMessaging, methodName: addListener
+12-10 08:40:06.283  4452  4540 V Capacitor: callback: 62376313, pluginId: FirebaseMessaging, methodName: addListener, methodData: {"eventName":"notificationActionPerformed"}
+12-10 08:40:06.284  4452  4540 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 62376314, pluginId: SplashScreen, methodName: hide
+12-10 08:40:06.284  4452  4540 V Capacitor: callback: 62376314, pluginId: SplashScreen, methodName: hide, methodData: {}
+12-10 08:40:06.285  4452  4452 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-10 08:40:06.285  4452  4452 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-10 08:40:06.286  4452  4540 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 62376315, pluginId: App, methodName: getInfo
+12-10 08:40:06.288  4452  4540 V Capacitor: callback: 62376315, pluginId: App, methodName: getInfo, methodData: {}
+12-10 08:40:06.288  4452  4452 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-10 08:40:06.289  4452  4540 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 62376316, pluginId: StatusBar, methodName: setStyle
+12-10 08:40:06.289  4452  4540 V Capacitor: callback: 62376316, pluginId: StatusBar, methodName: setStyle, methodData: {"style":"LIGHT"}
+12-10 08:40:06.290  4452  4452 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-10 08:40:06.291  4452  4540 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 62376317, pluginId: App, methodName: addListener
+12-10 08:40:06.292  4452  4540 V Capacitor: callback: 62376317, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+12-10 08:40:06.294  4452  4452 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-10 08:40:06.295  4452  4452 I Capacitor/Console: File:  - Line 334 - Msg: {"name":"Dhirwa","id":"ae.dhirwa.app","build":"6","version":"1.0.0"}
+12-10 08:40:06.302  4452  4452 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-10 08:40:06.323  4452  4471 D EGL_emulation: app_time_stats: avg=655.02ms min=28.73ms max=8466.18ms count=14
+12-10 08:40:08.008   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:08.008   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:08.008   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:08.009   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:08.009   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:08.009   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:08.009   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:08.009   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:08.011  3481  3542 I BugleRcsEngine: Connected state: [1], networkType: [WIFI] [CONTEXT thread_id=60 ]
+12-10 08:40:08.012  3481  3735 I BugleRcsEngine: handleMessage processing message:[NOTIFY_UPTIME_IGNORE_STATE_CHANGED] with [non-null]:RcsEngineImpl reference [CONTEXT log_prefix="RcsEngineImpl[DUAL_REG]:[d7aa8479-34d5]>Handler" thread_id=69 ]
+12-10 08:40:08.014  1198  2319 I ChimeraSrvcProxy: NullBinder for android.net.action.RECOMMEND_NETWORKS triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-10 08:40:08.014  1198  2319 W .gms.persistent: Large reply transaction of 1056768 bytes, interface descriptor , code 1
+12-10 08:40:08.017  3481  3735 I BugleRcsEngine: No RCS Configuration was found in Bugle for simID: redacted-pii:sim_id[chars:20,last3:897] [CONTEXT log_prefix="ProvisioningEngineDataRetriever" thread_id=69 ]
+12-10 08:40:14.037   563   598 D OomAdjuster: Not killing cached processes
+12-10 08:40:14.923  4599  4599 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-10 08:40:14.923  4599  4599 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-10 08:40:14.939   149   149 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-10 08:40:14.939  4599  4600 I Gralloc4: mapper 4.x is not supported
+12-10 08:40:15.109     0     0 I servicemanager: Caller(pid=4599,uid=2000,sid=u:r:shell:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-10 08:40:15.623  4452  4452 W Capacitor/Console: File:  - Line 0 - Msg: Error with Permissions-Policy header: Unrecognized feature: 'payment'.
+12-10 08:40:15.623  4452  4452 W Capacitor/Console: File:  - Line 0 - Msg: Error with Permissions-Policy header: Unrecognized feature: 'usb'.
+12-10 08:40:15.633  4489  4505 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-10 08:40:15.661  4452  4452 E Capacitor/Console: File: https://elhashash-academy-git-app-test-elhashash-academy.vercel.app/_next/static/chunks/webpack-0e5238065b0fa392.js?dpl=dpl_BDFhRnZaS5nxs5q5M6aaFcaroRPi - Line 2 - Msg: Refused to load the script 'https://vercel.live/_next-live/feedback/feedback.js' because it violates the following Content Security Policy directive: "script-src 'self' 'nonce-YzI1ZGEyNWQtZjIxNC00MDI3LWIxZjEtOGUzMjM1NjFlNmNj' https://player.vdocipher.com https://challenges.cloudflare.com". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+12-10 08:40:15.661  4452  4452 E Capacitor/Console: 
+12-10 08:40:15.701  4452  4452 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-10 08:40:15.702  4452  4540 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 119374057, pluginId: FirebaseMessaging, methodName: addListener
+12-10 08:40:15.702  4452  4540 V Capacitor: callback: 119374057, pluginId: FirebaseMessaging, methodName: addListener, methodData: {"eventName":"notificationActionPerformed"}
+12-10 08:40:15.704  4452  4452 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-10 08:40:15.704  4452  4540 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 119374058, pluginId: SplashScreen, methodName: hide
+12-10 08:40:15.704  4452  4540 V Capacitor: callback: 119374058, pluginId: SplashScreen, methodName: hide, methodData: {}
+12-10 08:40:15.706  4452  4540 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 119374059, pluginId: App, methodName: getInfo
+12-10 08:40:15.706  4452  4540 V Capacitor: callback: 119374059, pluginId: App, methodName: getInfo, methodData: {}
+12-10 08:40:15.707  4452  4452 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-10 08:40:15.711  4452  4452 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-10 08:40:15.711  4452  4540 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 119374060, pluginId: StatusBar, methodName: setStyle
+12-10 08:40:15.712  4452  4540 V Capacitor: callback: 119374060, pluginId: StatusBar, methodName: setStyle, methodData: {"style":"LIGHT"}
+12-10 08:40:15.714  4452  4452 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-10 08:40:15.714  4452  4540 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 119374061, pluginId: App, methodName: addListener
+12-10 08:40:15.714  4452  4540 V Capacitor: callback: 119374061, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+12-10 08:40:15.727  4452  4452 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-10 08:40:15.727  4452  4452 I Capacitor/Console: File:  - Line 334 - Msg: {"name":"Dhirwa","id":"ae.dhirwa.app","build":"6","version":"1.0.0"}
+12-10 08:40:15.727  4452  4452 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-10 08:40:15.794  4452  4471 D EGL_emulation: app_time_stats: avg=4735.35ms min=53.27ms max=9417.42ms count=2
+12-10 08:40:16.750  1424  1691 I BistoHotwordHelper: (REDACTED) getHotwordActive::active query: %s, watch: %s, devices connected: %s
+12-10 08:40:17.021   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:17.021   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:17.021   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:17.022   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:17.022   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:17.022   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:17.022   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:17.022   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:17.024  1198  2319 I ChimeraSrvcProxy: NullBinder for android.net.action.RECOMMEND_NETWORKS triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-10 08:40:17.025  1198  2319 W .gms.persistent: Large reply transaction of 1056768 bytes, interface descriptor , code 1
+12-10 08:40:17.025  3481  3735 I BugleRcsEngine: handleMessage processing message:[NOTIFY_UPTIME_IGNORE_STATE_CHANGED] with [non-null]:RcsEngineImpl reference [CONTEXT log_prefix="RcsEngineImpl[DUAL_REG]:[d7aa8479-34d5]>Handler" thread_id=69 ]
+12-10 08:40:17.026  3481  3542 I BugleRcsEngine: Connected state: [1], networkType: [WIFI] [CONTEXT thread_id=60 ]
+12-10 08:40:17.028  3481  3735 I BugleRcsEngine: No RCS Configuration was found in Bugle for simID: redacted-pii:sim_id[chars:20,last3:897] [CONTEXT log_prefix="ProvisioningEngineDataRetriever" thread_id=69 ]
+12-10 08:40:23.038   563   598 D OomAdjuster: Not killing cached processes
+12-10 08:40:24.335  4603  4603 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-10 08:40:24.335  4603  4603 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-10 08:40:24.348   149   149 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-10 08:40:24.348  4603  4604 I Gralloc4: mapper 4.x is not supported
+12-10 08:40:24.518     0     0 I servicemanager: Caller(pid=4603,uid=2000,sid=u:r:shell:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-10 08:40:24.621   916   967 V WindowManagerShell: Transition requested (#23): android.os.BinderProxy@a789b8 TransitionRequestInfo { type = CHANGE, triggerTask = null, pipTask = null, remoteTransition = null, displayChange = DisplayChange { displayId = 0, startAbsBounds = null, endAbsBounds = null, startRotation = 0, endRotation = 1, physicalDisplayChanged = false }, flags = 0, debugId = 23 }
+12-10 08:40:24.631   563   666 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:24.631  1408  2227 I AiAiEcho: Settings changed for uri: content://settings/secure/device_state_rotation_lock
+12-10 08:40:24.635  1408  1632 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-10 08:40:24.635  1408  1632 I AiAiEcho: EchoTargets: 
+12-10 08:40:24.635  1408  1632 I AiAiEcho: Filtered by AiAi flag check: 
+12-10 08:40:24.635  1408  1632 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-10 08:40:24.636  1408  1632 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-10 08:40:24.636  1408  1632 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-10 08:40:24.636  1408  1632 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-10 08:40:24.636  1408  1632 I AiAiEcho: EchoTargets: 
+12-10 08:40:24.636  1408  1632 I AiAiEcho: Filtered by AiAi flag check: 
+12-10 08:40:24.636  1408  1632 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-10 08:40:24.636  1408  1632 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-10 08:40:24.636  1408  1632 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-10 08:40:24.638  1408  1632 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-10 08:40:24.638  1408  1632 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-10 08:40:24.639   431   431 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-10 08:40:24.639  2228  2228 D SsBaseTemplateCard: No text view can be set up
+12-10 08:40:24.639  2228  2228 D SsBaseTemplateCard: Passed-in item info is null
+12-10 08:40:24.639  2228  2228 D SsBaseTemplateCard: Passed-in item info is null
+12-10 08:40:24.639  2228  2228 D SsBaseTemplateCard: Passed-in item info is null
+12-10 08:40:24.639  2228  2228 I SsBaseTemplateCard: Secondary card pane is null
+12-10 08:40:24.641   916   916 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-10 08:40:24.649   563   618 D BrightnessThermalClamper: Thermal status observer already started
+12-10 08:40:24.654   563   590 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw360dp w640dp h360dp 480dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1920, 1080) mAppBounds=Rect(0, 0 - 1920, 1080) mMaxBounds=Rect(0, 0 - 1920, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.2 s.53 fontWeightAdjustment=0}
+12-10 08:40:24.660   563   590 D CompatChangeReporter: Compat change id reported: 151861875; UID 10140; state: ENABLED
+12-10 08:40:24.661   563   590 D CompatChangeReporter: Compat change id reported: 151861875; UID 10191; state: ENABLED
+12-10 08:40:24.661   563   590 D CompatChangeReporter: Compat change id reported: 151861875; UID 10133; state: ENABLED
+12-10 08:40:24.661   563   590 D CompatChangeReporter: Compat change id reported: 151861875; UID 10167; state: ENABLED
+12-10 08:40:24.662   563   590 D CompatChangeReporter: Compat change id reported: 151861875; UID 10205; state: ENABLED
+12-10 08:40:24.662   563   590 D CompatChangeReporter: Compat change id reported: 151861875; UID 10207; state: ENABLED
+12-10 08:40:24.662   563   590 D CompatChangeReporter: Compat change id reported: 151861875; UID 10208; state: ENABLED
+12-10 08:40:24.662   563   590 D CompatChangeReporter: Compat change id reported: 151861875; UID 2000; state: ENABLED
+12-10 08:40:24.662   563   590 D CompatChangeReporter: Compat change id reported: 151861875; UID 1000; state: ENABLED
+12-10 08:40:24.662   563   590 D CompatChangeReporter: Compat change id reported: 151861875; UID 10111; state: ENABLED
+12-10 08:40:24.662   563   590 D CompatChangeReporter: Compat change id reported: 151861875; UID 10128; state: ENABLED
+12-10 08:40:24.662   563   590 D CompatChangeReporter: Compat change id reported: 151861875; UID 10138; state: ENABLED
+12-10 08:40:24.662   563   590 D CompatChangeReporter: Compat change id reported: 151861875; UID 10097; state: ENABLED
+12-10 08:40:24.663   563   590 D CompatChangeReporter: Compat change id reported: 151861875; UID 10101; state: ENABLED
+12-10 08:40:24.663   563   590 D CompatChangeReporter: Compat change id reported: 151861875; UID 10104; state: ENABLED
+12-10 08:40:24.663   563   590 D CompatChangeReporter: Compat change id reported: 151861875; UID 10176; state: ENABLED
+12-10 08:40:24.663   563   590 D CompatChangeReporter: Compat change id reported: 151861875; UID 10178; state: ENABLED
+12-10 08:40:24.669   563   590 D CompatChangeReporter: Compat change id reported: 151861875; UID 10102; state: ENABLED
+12-10 08:40:24.670   563   590 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw360dp w640dp h336dp 480dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1920, 1080) mAppBounds=Rect(0, 0 - 1920, 1008) mMaxBounds=Rect(0, 0 - 1920, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.2 s.100 fontWeightAdjustment=0}
+12-10 08:40:24.670   563   590 I WindowManager: Override config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw360dp w640dp h360dp 480dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1920, 1080) mAppBounds=Rect(0, 0 - 1920, 1080) mMaxBounds=Rect(0, 0 - 1920, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.2 s.53 fontWeightAdjustment=0} for displayId=0
+12-10 08:40:24.683   563   590 W ImageReader_JNI: Unable to acquire a buffer item, very likely client tried to acquire more than maxImages buffers
+12-10 08:40:24.695   563   563 W WindowTokenClientController: Can't find attached WindowTokenClient for android.window.WindowTokenClient@7614366
+12-10 08:40:24.695   563   590 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:24.695   563   590 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:24.697   563   590 D CompatChangeReporter: Compat change id reported: 151861875; UID 10179; state: ENABLED
+12-10 08:40:24.699   563   590 W OptProp : Cannot read opt property android.window.PROPERTY_CAMERA_COMPAT_ALLOW_REFRESH
+12-10 08:40:24.702   563   590 I InputManager-JNI: Viewport [0] to add: local:4619827259835644672, isActive: true
+12-10 08:40:24.704   563   590 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:24.704  1345  1345 I AppBase : AppBase.onConfigurationChanged():419 onConfigurationChanged() : NewConfig = {1.0 310mcc260mnc [en_US] ldltr sw360dp w640dp h336dp 480dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1920, 1080) mAppBounds=Rect(0, 0 - 1920, 1008) mMaxBounds=Rect(0, 0 - 1920, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.2 s.100 fontWeightAdjustment=0}
+12-10 08:40:24.715  1345  1345 W GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1644 onConfigurationChanged() : NewConfig = {1.0 310mcc260mnc [en_US] ldltr sw360dp w640dp h360dp 480dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1920, 1080) mAppBounds=Rect(0, 0 - 1920, 1080) mMaxBounds=Rect(0, 0 - 1920, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.2 s.53 fontWeightAdjustment=0}
+12-10 08:40:24.721   916   967 V ShellDragAndDrop: Display changed: 0
+12-10 08:40:24.724   916   967 D ShellSplitScreen: onTaskInfoChanged: taskId=3 taskAct=null
+12-10 08:40:24.725  1345  1345 I GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1645 device real metrics: DisplayMetrics{density=3.0, width=1920, height=1080, scaledDensity=3.0, xdpi=480.0, ydpi=480.0}
+12-10 08:40:24.726  1345  1345 I InputMethodEntryManager: InputMethodEntryManager.notifyCurrentInputMethodEntryOnContextChanged():521 notifyCurrentInputMethodEntryOnContextChanged()
+12-10 08:40:24.726  1345  1345 I InputMethodEntryManager: InputMethodEntryManager.notifyCurrentInputMethodEntryOnContextChanged():542 Notify current input method entry changed on context change
+12-10 08:40:24.726  1345  1345 I SystemSubtypesReportModule: SystemSubtypesReportModule$3.onCurrentInputMethodEntryChanged():136 entry: en-US, source: UNSPECIFIED
+12-10 08:40:24.726   916   916 I NoBackGesture: Config changed: newConfig={1.0 310mcc260mnc [en_US] ldltr sw360dp w640dp h360dp 480dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1920, 1080) mAppBounds=Rect(0, 0 - 1920, 1080) mMaxBounds=Rect(0, 0 - 1920, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.2 s.109 fontWeightAdjustment=0} lastReportedConfig={1.0 310mcc260mnc [en_US] ldltr sw360dp w360dp h640dp 480dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 1920) mAppBounds=Rect(0, 0 - 1080, 1920) mMaxBounds=Rect(0, 0 - 1080, 1920) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.51 fontWeightAdjustment=0}
+12-10 08:40:24.727   563   590 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:24.727   563   680 I InputReader: Reconfiguring input devices, changes=DISPLAY_INFO
+12-10 08:40:24.729  1345  1345 I KeyboardContextProvider: KeyboardContextProvider$KeyboardContextCache.createKeyboardContext():173 createKeyboardContext(): en-US, jgg@bfc7c4f(com.android.inputmethod.latin.LatinIME@6d89a67), {1.0 310mcc260mnc [en_US] ldltr sw360dp w640dp h360dp 480dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1920, 1080) mAppBounds=Rect(0, 0 - 1920, 1080) mMaxBounds=Rect(0, 0 - 1920, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.2 s.53 fontWeightAdjustment=0}
+12-10 08:40:24.731   916   916 I NoBackGesture: NavbarController: newConfig={1.0 310mcc260mnc [en_US] ldltr sw360dp w640dp h360dp 480dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1920, 1080) mAppBounds=Rect(0, 0 - 1920, 1080) mMaxBounds=Rect(0, 0 - 1920, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.2 s.109 fontWeightAdjustment=0} mTaskbarDelegate initialized=true willApplyConfigToNavbars=false navBarCount=0
+12-10 08:40:24.731   563   680 I InputReader: Touch device 'virtio_input_multi_touch_3' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-10 08:40:24.731   563   680 I InputReader: Touch device 'virtio_input_multi_touch_4' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-10 08:40:24.731   563   680 I InputReader: Touch device 'virtio_input_multi_touch_5' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-10 08:40:24.731   563   680 I InputReader: Touch device 'virtio_input_multi_touch_6' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-10 08:40:24.731   563   680 I InputReader: Touch device 'virtio_input_multi_touch_7' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-10 08:40:24.731   563   680 I InputReader: Touch device 'virtio_input_multi_touch_9' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-10 08:40:24.731   563   680 I InputReader: Touch device 'virtio_input_multi_touch_10' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-10 08:40:24.731   563   680 I InputReader: Touch device 'virtio_input_multi_touch_11' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-10 08:40:24.731   563   680 I InputReader: Touch device 'virtio_input_multi_touch_8' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-10 08:40:24.731   563   680 I InputReader: Touch device 'virtio_input_multi_touch_2' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-10 08:40:24.731  1345  1345 I GoogleInputMethodService: GoogleInputMethodService.onCurrentInputMethodEntryChanged():3655 onCurrentInputMethodEntryChanged(): imeDefsChanged=false, initializedEntryChanged=false, keyboardContextChanged=true
+12-10 08:40:24.731  1345  1345 I GoogleInputMethodService: GoogleInputMethodService.clearInputMethodServiceData():1613 clearInputMethodServiceData for entryChange
+12-10 08:40:24.732  1345  1345 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 291 height for app when ime window height:1848, header height:132 and isFullscreenMode:false, so the max keyboard body height is:1425
+12-10 08:40:24.732  1345  1345 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 291 height for app when ime window height:1848, header height:132 and isFullscreenMode:false, so the max keyboard body height is:1425
+12-10 08:40:24.732  1345  1345 I KeyboardModeManager: KeyboardModeManager.onCurrentInputMethodEntryChanged():1133 Reload data for context change
+12-10 08:40:24.732  1345  1345 I GoogleInputMethodService: GoogleInputMethodService.initializeInputMethodServiceData():1382 initializeInputMethodServiceData for kct{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_cache_additional_ime_defs_for_condition_change=false_cache_ime_defs_for_condition_change=false_device=phone_device_size=default_enable_flick_symbols=false_enable_more_candidates_view_for_multilingual=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_digits=true_enable_secondary_symbols=false_enable_show_foldable_layout_on_small_tablet=true_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=portrait_physical_keyboard=qwerty_rtl_layout=false_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-10 08:40:24.733  1345  1345 I StyledKeyboardThemeBuilder: StyledKeyboardThemeBuilder.build():132 Pref: [], themeName: [silk:], darkMode: [false], cacheKey: [overlay_builtin_dynamic_color_light_base.binarypb:dynamic-gm3-light-fffefbff-ff495d92-8adeb286894d7d4cce285b6f16b95faf]
+12-10 08:40:24.735  2228  2228 D b/254119092: TaskbarManager#mComponentCallbacks.onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw360dp w640dp h360dp 480dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1920, 1080) mAppBounds=Rect(0, 0 - 1920, 1080) mMaxBounds=Rect(0, 0 - 1920, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.2 s.53 fontWeightAdjustment=0}
+12-10 08:40:24.735  2228  2228 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-10 08:40:24.736  2228  2228 D b/254119092: ComponentCallbacks#onConfigurationChanged() configDiff={}
+12-10 08:40:24.736  2228  2228 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-10 08:40:24.736  2228  2228 D b/254119092: destroyExistingTaskbar: com.android.launcher3.taskbar.TaskbarActivityContext@3b0c5cd
+12-10 08:40:24.736  2228  2228 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-10 08:40:24.745  1345  1345 I KeyboardThemeProvider: KeyboardThemeProvider.applyKeyboardTheme():27 Apply keyboard theme: theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_hover_light_phone_navredesign_350_overlay_builtin_dynamic_color_light_base.binarypb:dynamic-gm3-light-fffefbff-ff495d92-8adeb286894d7d4cce285b6f16b95faf_port
+12-10 08:40:24.746  1345  1345 I AndroidIME: InputBundleManager.loadActiveInputBundleId():450 loadActiveInputBundleId: und-Latn-x-password, password
+12-10 08:40:24.746  1345  1345 I KeyboardContextProvider: KeyboardContextProvider.setBaseContextAndInvalidKeyboardContextCache():88 setBaseContextAndInvalidKeyboardContextCache(): com.android.inputmethod.latin.LatinIME@6d89a67
+12-10 08:40:24.746  1345  1345 I InputMethodEntryManager: InputMethodEntryManager.resetLanguages():2621 resetLanguages(): languages=null, conditionName=orientation
+12-10 08:40:24.746  1345  1345 I ImeDefCache: ImeDefCache.clearCacheForLanguages():387 clearCacheForLanguages(): []
+12-10 08:40:24.746  1345  1345 I AdditionalImeDefCache: AdditionalImeDefCache.clearAdditionalImeDefsForCondition():435 clearAdditionalImeDefsForCondition() clear additional ImeDefs: []
+12-10 08:40:24.746  1345  1345 I InputMethodEntryManager: InputMethodEntryManager.resetLanguages():2634 Clear cache for languages: null, changed=false
+12-10 08:40:24.746  1345  1345 I InputMethodEntryManager: InputMethodEntryManager.startLoadingInputMethodEntrySettings():700 Start loading input method entry settings: [LanguageTagVariantTuple{languageTag=en-US, variant=qwerty}]
+12-10 08:40:24.746  1345  1345 I InputMethodEntryManager: InputMethodEntryManager.updateInputMethodEntrySettingsLoadingTask():787 update loading task with resetImplicitlyEnabledEntries is false
+12-10 08:40:24.746  1345  1345 I InputMethodEntryManager: InputMethodEntryManager$4.onSuccess():806 Success load entries: [LanguageTagVariantTuple{languageTag=en-US, variant=qwerty}], resetImplicitlyEnabledEntries=false, initialized=true
+12-10 08:40:24.747  1345  1345 I SystemSubtypesReportModule: SystemSubtypesReportModule$2.onEnabledInputMethodEntriesChanged():122 1 entries
+12-10 08:40:24.750   431   448 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-10 08:40:24.754  2228  2228 D b/254119092: recreateTaskbar: isTaskbarEnabled=true [dp != null (i.e. mUserUnlocked)]=true FLAG_HIDE_NAVBAR_WINDOW=true dp.isTaskbarPresent=false
+12-10 08:40:24.754  2228  2228 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-10 08:40:24.761  1345  4610 I DelightKLPDownloader: DelightKLPDownloader.downloadKLPInternal():185 downloading KLP for en_840
+12-10 08:40:24.761  1345  4610 I ManifestedDataDownloader: ManifestedDataDownloader.download():57 downloading manifest https://www.gstatic.com/android/keyboard/dictionarypack/2024070918/metadata.json-perlang/en-840.json?v=2024071002
+12-10 08:40:24.795  1345  4570 I DownloadManager: DownloadManager.downloadInternal():390 Download for __KLP_manifest_delight__en-840 scheduled with params DownloadParams{allowMetered=true, requireCharging=false, foreground=false, immediately=true, priority=0}
+12-10 08:40:24.796  1345  4570 I DownloadManager: DownloadManager.startDownload():484 start download of __KLP_manifest_delight__en-840
+12-10 08:40:24.797  1345  1345 I InputMethodEntryManager: InputMethodEntryManager.changeCurrentInputMethodEntry():2829 Set current input method entry: source=UNSPECIFIED, entryChanged=false, kct{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_cache_additional_ime_defs_for_condition_change=false_cache_ime_defs_for_condition_change=false_device=phone_device_size=default_enable_flick_symbols=false_enable_more_candidates_view_for_multilingual=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_digits=true_enable_secondary_symbols=false_enable_show_foldable_layout_on_small_tablet=true_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=landscape_physical_keyboard=qwerty_rtl_layout=false_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-10 08:40:24.797  1345  1345 I InputMethodEntryManager: InputMethodEntryManager.loadAdditionalImeDefsForCurrentEntry():2851 loadAdditionalImeDefsForCurrentEntry(): kct{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_cache_additional_ime_defs_for_condition_change=false_cache_ime_defs_for_condition_change=false_device=phone_device_size=default_enable_flick_symbols=false_enable_more_candidates_view_for_multilingual=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_digits=true_enable_secondary_symbols=false_enable_show_foldable_layout_on_small_tablet=true_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=landscape_physical_keyboard=qwerty_rtl_layout=false_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-10 08:40:24.798  1345  1345 I InputMethodEntryManager: InputMethodEntryManager$6.onSuccess():2864 Success load additional ImeDefs, entryChanged=false, additionalImeDefsChanged=false, [ktt{stringId=password, language=und-Latn-x-password, languageTag=und-Latn-x-password, processedConditions={variant=qwerty, enable_number_row=false, device=phone}, className=com.google.android.libraries.inputmethod.ime.password.PasswordIme, label=2132018743, keyEventInterpreter=null, inlineComposing=true, autoCapital=true, announceAutoSelectedCandidate=true, statusIcon=0, primeKeyboardType=SOFT, indicatorIcon=0, indicatorLabel=null, displayAppCompletions=false, extraValues=ktl{}, processors=kvl@c2bf85b, unacceptableMetaKeys=4098, languageSpecificSettings=0, asciiCapable=false, alwaysShowSuggestions=false, useAsciiPasswordKeyboard=false, secondaryIme=null, keyboardGroupDef=kut@5c6a8f8, phenotypeFlagId=0, localizationLanguageTag=null, supportsInlineSuggestion=false, supportsAccessPoints=false}, ktt{stringId=number, language=und-Latn-x-number, languageTag=und-Latn-x-number, processedConditions={}, className=com.google.android.libraries.inputmethod.ime.DummyIme, label=2132018692, keyEventInterpreter=null, inlineComposing=true, autoCapital=false, announceAutoSelectedCandidate=false, statusIcon=0, primeKeyboardType=SOFT, indicatorIcon=0, indicatorLabel=null, displayAppCompletions=false, extraValues=ktl{}, processors=kvl@c2bf85b, unacceptableMetaKeys=4098, languageSpecificSettings=0, asciiCapable=false, alwaysShowSuggestions=false, useAsciiPasswordKeyboard=false, secondaryIme=null, keyboardGroupDef=kut@4e1b1d1, phenotypeFlagId=0, localizationLanguageTag=null, supportsInlineSuggestion=false, supportsAccessPoints=false}, ktt{stringId=number_password, language=und-Latn-x-number-password, languageTag=und-Latn-x-number-password, processedConditions={}, className=com.google.android.libraries.inputmethod.ime.DummyIme, label=2132018693, keyEventInterpreter=null, inlineComposing=true, autoCapital=false, announceAutoSelectedCandidate=false, statusIcon=0, primeKeyboardType=SOFT, indicatorIcon=0, indicatorLabel=null, displayAppCompletions=false, extraValues=ktl{}, processors=kvl@c2bf85b, unacceptableMetaKeys=4098, languageSpecificSettings=0, asciiCapable=false, alwaysShowSuggestions=false, useAsciiPasswordKeyboard=false, secondaryIme=null, keyboardGroupDef=kut@ec9436, phenotypeFlagId=0, localizationLanguageTag=null, supportsInlineSuggestion=false, supportsAccessPoints=false}, ktt{stringId=phone_number, language=und-Latn-x-phone-number, languageTag=und-Latn-x-phone-number, processedConditions={}, className=com.google.android.libraries.inputmethod.ime.DummyIme, label=2132018778, keyEventInterpreter=null, inlineComposing=true, autoCapital=false, announceAutoSelectedCandidate=false, statusIcon=0, primeKeyboardType=SOFT, indicatorIcon=0, indicatorLabel=null, displayAppCompletions=false, extraValues=ktl{}, processors=kvl@c2bf85b, unacceptableMetaKeys=4098, languageSpecificSettings=0, asciiCapable=false, alwaysShowSuggestions=false, useAsciiPasswordKeyboard=false, secondaryIme=null, keyboardGroupDef=kut@1a7bf37, phenotypeFlagId=0, localizationLanguageTag=null, supportsInlineSuggestion=false, supportsAccessPoints=false}, ktt{stringId=date_time, language=und-Latn-x-date-time, languageTag=und-Latn-x-date-time, processedConditions={}, className=com.google.android.libraries.inputmethod.ime.DummyIme, label=2132017511, keyEventInterpreter=null, inlineComposing=true, autoCapital=false, announceAutoSelectedCandidate=false, statusIcon=0, primeKeyboardType=SOFT, indicatorIcon=0, indicatorLabel=null, displayAppCompletions=false, extraValues=ktl{}, processors=kvl@c2bf85b, unacceptableMetaKeys=4098, languageSpecificSettings=0, asciiCapable=false, alwaysShowSuggestions=false, useAsciiPasswordKeyboard=false, secondaryIme=null, keyboardGroupDef=kut@c395ca4, phenotypeFlagId=0, localizationLanguageTag=null, supportsInlineSuggestion=false, supportsAccessPoints=false}, ktt{stringId=dummy_hard, language=en, languageTag=en, processedConditions={device=unknown}
+12-10 08:40:24.798  1345  1345 I InputMethodEntryManager: , className=com.google.android.apps.inputmethod.libs.latin5.LatinDummyIme, label=0, keyEventInterpreter=null, inlineComposing=true, autoCapital=false, announceAutoSelectedCandidate=true, statusIcon=0, primeKeyboardType=HARD_QWERTY, indicatorIcon=0, indicatorLabel=null, displayAppCompletions=false, extraValues=ktl{}, processors=kvl@c2bf85b, unacceptableMetaKeys=4098, languageSpecificSettings=0, asciiCapable=false, alwaysShowSuggestions=false, useAsciiPasswordKeyboard=false, secondaryIme=null, keyboardGroupDef=kut@97e9a0d, phenotypeFlagId=0, localizationLanguageTag=null, supportsInlineSuggestion=false, supportsAccessPoints=false}, ktt{stringId=password_floating_hard_qwerty, language=und-Latn-x-password, languageTag=und-Latn-x-password, processedConditions={}, className=com.google.android.libraries.inputmethod.ime.DummyIme, label=2132018779, keyEventInterpreter=null, inlineComposing=true, autoCapital=false, announceAutoSelectedCandidate=false, statusIcon=2131231632, primeKeyboardType=HARD_QWERTY, indicatorIcon=0, indicatorLabel=null, displayAppCompletions=false, extraValues=ktl{}, processors=kvl@c2bf85b, unacceptableMetaKeys=4098, languageSpecificSettings=0, asciiCapable=false, alwaysShowSuggestions=false, useAsciiPasswordKeyboard=false, secondaryIme=null, keyboardGroupDef=kut@e5bdc2, phenotypeFlagId=0, localizationLanguageTag=null, supportsInlineSuggestion=false, supportsAccessPoints=false}, ktt{stringId=phone_number_floating_hard_qwerty, language=und-Latn-x-phone-number, languageTag=und-Latn-x-phone-number, processedConditions={}, className=com.google.android.libraries.inputmethod.ime.DummyIme, label=2132018779, keyEventInterpreter=null, inlineComposing=true, autoCapital=false, announceAutoSelectedCandidate=false, statusIcon=2131231823, primeKeyboardType=HARD_QWERTY, indicatorIcon=0, indicatorLabel=null, displayAppCompletions=false, extraValues=ktl{}, processors=kvl@c2bf85b, unacceptableMetaKeys=4098, languageSpecificSettings=0, asciiCapable=false, alwaysShowSuggestions=false, useAsciiPasswordKeyboard=false, secondaryIme=null, keyboardGroupDef=kut@7af17d3, phenotypeFlagId=0, localizationLanguageTag=null, supportsInlineSuggestion=false, supportsAccessPoints=false}, ktt{stringId=number_floating_hard_qwerty, language=und-Latn-x-number, languageTag=und-Latn-x-number, processedConditions={}, className=com.google.android.libraries.inputmethod.ime.DummyIme, label=2132018779, keyEventInterpreter=null, inlineComposing=true, autoCapital=false, announceAutoSelectedCandidate=false, statusIcon=2131231823, primeKeyboardType=HARD_QWERTY, indicatorIcon=0, indicatorLabel=null, displayAppCompletions=false, extraValues=ktl{}, processors=kvl@c2bf85b, unacceptableMetaKeys=4098, languageSpecificSettings=0, asciiCapable=false, alwaysShowSuggestions=false, useAsciiPasswordKeyboard=false, secondaryIme=null, keyboardGroupDef=kut@f019f10, phenotypeFlagId=0, localizationLanguageTag=null, supportsInlineSuggestion=false, supportsAccessPoints=false}, ktt{stringId=date_time_floating_hard_qwerty, language=und-Latn-x-date-time, languageTag=und-Latn-x-date-time, processedConditions={}, className=com.google.android.libraries.inputmethod.ime.DummyIme, label=2132018779, keyEventInterpreter=null, inlineComposing=true, autoCapital=false, announceAutoSelectedCandidate=false, statusIcon=2131231823, primeKeyboardType=HARD_QWERTY, indicatorIcon=0, indicatorLabel=null, displayAppCompletions=false, extraValues=ktl{}, processors=kvl@c2bf85b, unacceptableMetaKeys=4098, languageSpecificSettings=0, asciiCapable=false, alwaysShowSuggestions=false, useAsciiPasswordKeyboard=false, secondaryIme=null, keyboardGroupDef=kut@887ca09, phenotypeFlagId=0, localizationLanguageTag=null, supportsInlineSuggestion=false, supportsAccessPoints=false}]
+12-10 08:40:24.800  1345  1345 I InputMethodEntryManager: InputMethodEntryManager.onSuccessLoadingAdditionalImeDefs():2918 Additional ImeDefs have been loaded, maybe notify entry change: false
+12-10 08:40:24.800  1345  1345 I SystemSubtypesReportModule: SystemSubtypesReportModule$3.onCurrentInputMethodEntryChanged():136 entry: en-US, source: UNSPECIFIED
+12-10 08:40:24.801  1345  1345 I GoogleInputMethodService: GoogleInputMethodService.onCurrentInputMethodEntryChanged():3655 onCurrentInputMethodEntryChanged(): imeDefsChanged=false, initializedEntryChanged=false, keyboardContextChanged=false
+12-10 08:40:24.801  1345  1345 I GoogleInputMethodService: GoogleInputMethodService.onCurrentInputMethodEntryChanged():3675 Skip the entry change as the input method entry is consider as not changed.
+12-10 08:40:24.801  1345  1345 W GoogleInputMethodService: GoogleInputMethodService.reactivateKeyboard():3830 No need to reactivate keyboard when input view is not started.
+12-10 08:40:24.801  1345  1345 W NotificationCenter: NotificationCenter$ListenerData.notifyOnExecutor():672 Heavy notify work detected on UI thread: |lor->mpx| takes 55ms
+12-10 08:40:24.802  1345  1345 I DeviceModeMonitor2: DeviceModeMonitor2.onConfigurationChanged():62 
+12-10 08:40:24.803  1345  1345 I DeviceModeMonitor2: DeviceModeMonitor2.calculateAndNotify():72 Window metrics is not available, fallback to app context.
+12-10 08:40:24.803  1345  1345 I DeviceModeMonitor2: DeviceModeMonitor2.calculateAndNotify():101 Device mode 'phone' from display metrics 'DisplayMetrics{density=3.0, width=1920, height=1080, scaledDensity=3.0, xdpi=480.0, ydpi=480.0}' or smallestScreenWidthDp: 360
+12-10 08:40:24.804  1345  1345 I GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1665 changedMask : 20000480
+12-10 08:40:24.804  1345  1345 I GoogleInputMethodService: GoogleInputMethodService.clearInputMethodServiceData():1613 clearInputMethodServiceData for configurationChange
+12-10 08:40:24.804  1345  1692 W LatinCommonMetricsProcessor: LatinCommonMetricsProcessor.processInputMethodEntryChanged():2300 The new entry is equal to the old entry
+12-10 08:40:24.804  1345  4570 I DownloadManager: DownloadManager.downloadInternal():390 Download for __KLP_delight__en-840 scheduled with params DownloadParams{allowMetered=false, requireCharging=false, foreground=false, immediately=false, priority=500}
+12-10 08:40:24.804  1345  1345 I GoogleInputMethodService: GoogleInputMethodService.discardAllKeyboardViewAndInputView():1818 discardAllKeyboardViewAndInputView()
+12-10 08:40:24.804  1345  1345 I KeyboardModeManager: KeyboardModeManager.setInputViewKeyboardViewHolderProvider():625 setInputView() : supportsOneHandedMode=false supportsSplitMode=true
+12-10 08:40:24.805  1345  1345 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():104 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-10 08:40:24.810  1020  1056 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:24.810  1345  1345 I KeyboardModeManager: KeyboardModeManager.setInputViewKeyboardViewHolderProvider():613 setInputView() : supportsOneHandedMode=false, supportSplitMode=true
+12-10 08:40:24.810  1345  1345 I DeviceModeMonitor2: DeviceModeMonitor2.calculateAndNotify():101 Device mode 'phone' from display metrics 'DisplayMetrics{density=0.0, width=1920, height=1080, scaledDensity=0.0, xdpi=480.0, ydpi=480.0}' or smallestScreenWidthDp: 360
+12-10 08:40:24.812  1345  1345 I GoogleInputMethodService: GoogleInputMethodService$10.onWindowMetricsChanged():1226 windowMetrics: bounds() = Rect(0, 72 - 1920, 1080), insets() = Rect(0, 0 - 0, 0)
+12-10 08:40:24.812  1345  1345 I WindowMetricsNotification: WindowMetricsNotification.notify():106 WindowMetricsNotification{bounds=Rect(0, 72 - 1920, 1080), insets=Rect(0, 0 - 0, 0), densityDpi=480, smallestScreenWidthDp=360, displayWidth=1920, displayHeight=1080, xdpi=480.0, ydpi=480.0}; DisplayMetrics{density=3.0, width=1920, height=1080, scaledDensity=3.0, xdpi=480.0, ydpi=480.0}
+12-10 08:40:24.812  1345  1345 I WindowMetricsHelper: WindowMetricsHelper.predictAndNotify():140 Window metrics predicted.
+12-10 08:40:24.812  1345  1345 I GoogleInputMethodService: GoogleInputMethodService.initializeInputMethodServiceData():1382 initializeInputMethodServiceData for kct{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_cache_additional_ime_defs_for_condition_change=false_cache_ime_defs_for_condition_change=false_device=phone_device_size=default_enable_flick_symbols=false_enable_more_candidates_view_for_multilingual=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_digits=true_enable_secondary_symbols=false_enable_show_foldable_layout_on_small_tablet=true_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=landscape_physical_keyboard=qwerty_rtl_layout=false_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-10 08:40:24.813  1345  1345 I StyledKeyboardThemeBuilder: StyledKeyboardThemeBuilder.build():132 Pref: [], themeName: [silk:], darkMode: [false], cacheKey: [overlay_builtin_dynamic_color_light_base.binarypb:dynamic-gm3-light-fffefbff-ff495d92-8adeb286894d7d4cce285b6f16b95faf]
+12-10 08:40:24.825  1020  1056 E SystemServiceRegistry: No service published for: ethernet
+12-10 08:40:24.825  1020  1056 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-10 08:40:24.825  1020  1056 E SystemServiceRegistry: 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:203)
+12-10 08:40:24.825  1020  1056 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$145.createService(SystemServiceRegistry.java:2120)
+12-10 08:40:24.825  1020  1056 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:2231)
+12-10 08:40:24.825  1020  1056 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1812)
+12-10 08:40:24.825  1020  1056 E SystemServiceRegistry: 	at android.app.ContextImpl.getSystemService(ContextImpl.java:2241)
+12-10 08:40:24.825  1020  1056 E SystemServiceRegistry: 	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:936)
+12-10 08:40:24.825  1020  1056 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.isEthernetSupported(Tethering.java:1579)
+12-10 08:40:24.825  1020  1056 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.makeSupportedDownstreams(Tethering.java:2562)
+12-10 08:40:24.825  1020  1056 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateSupportedDownstreams(Tethering.java:2536)
+12-10 08:40:24.825  1020  1056 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateConfiguration(Tethering.java:549)
+12-10 08:40:24.825  1020  1056 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.-$$Nest$mupdateConfiguration(Tethering.java:0)
+12-10 08:40:24.825  1020  1056 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering$StateReceiver.onReceive(Tethering.java:1186)
+12-10 08:40:24.825  1020  1056 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1814)
+12-10 08:40:24.825  1020  1056 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$mcNAAl1SQ4MyJPyDg8TJ2x2h0Rk(Unknown Source:0)
+12-10 08:40:24.825  1020  1056 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-10 08:40:24.825  1020  1056 E SystemServiceRegistry: 	at android.os.Handler.handleCallback(Handler.java:959)
+12-10 08:40:24.825  1020  1056 E SystemServiceRegistry: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-10 08:40:24.825  1020  1056 E SystemServiceRegistry: 	at android.os.Looper.loopOnce(Looper.java:232)
+12-10 08:40:24.825  1020  1056 E SystemServiceRegistry: 	at android.os.Looper.loop(Looper.java:317)
+12-10 08:40:24.825  1020  1056 E SystemServiceRegistry: 	at android.os.HandlerThread.run(HandlerThread.java:85)
+12-10 08:40:24.827  1345  1345 I KeyboardThemeProvider: KeyboardThemeProvider.applyKeyboardTheme():27 Apply keyboard theme: theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_hover_light_phone_navredesign_350_overlay_builtin_dynamic_color_light_base.binarypb:dynamic-gm3-light-fffefbff-ff495d92-8adeb286894d7d4cce285b6f16b95faf_land
+12-10 08:40:24.835   563  1902 I WindowManager: finishDrawing of orientation change: Window{41a36f3 u0 ae.dhirwa.app/ae.dhirwa.app.MainActivity} 135ms
+12-10 08:40:24.838   916  2294 V WindowManagerShell: onTransitionReady(transaction=2418066588370)
+12-10 08:40:24.839   916   967 V WindowManagerShell: onTransitionReady (#23) android.os.BinderProxy@a789b8: {id=23 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@80eff1d} m=CHANGE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@d8ba592} leash=Surface(name=Task=8)/@0xf82e348 sb=Rect(0, 0 - 1080, 1920) eb=Rect(0, 0 - 1920, 1080) d=0 r=0->1:0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@1d42b63} m=CHANGE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@e20d360} leash=Surface(name=DefaultTaskDisplayArea)/@0xdaae5e1 sb=Rect(0, 0 - 1080, 1920) eb=Rect(0, 0 - 1920, 1080) d=0 r=0->1:-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@a17019} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0xd49f06 sb=Rect(0, 0 - 1080, 1920) eb=Rect(0, 0 - 1920, 1080) d=0 r=0->1:-1 snapshot=Surface(name=RotationLayer)/@0x79fb9c7}]}
+12-10 08:40:24.839   916   967 V WindowManagerShell: Playing animation for (#23) android.os.BinderProxy@a789b8@0
+12-10 08:40:24.839   916   967 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@2939efb
+12-10 08:40:24.839   916   967 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@46d5b18
+12-10 08:40:24.839   916   967 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@e14971
+12-10 08:40:24.839   916   967 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@2b2e356
+12-10 08:40:24.839   916   967 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@1f32fd7
+12-10 08:40:24.839   916   967 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-10 08:40:24.839   916   967 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@46910c4
+12-10 08:40:24.839   916   967 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@f700bad
+12-10 08:40:24.839   916   967 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@977b45c
+12-10 08:40:24.839   916   967 V WindowManagerShell: start default transition animation, info = {id=23 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@80eff1d} m=CHANGE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@d8ba592} leash=Surface(name=Task=8)/@0xf82e348 sb=Rect(0, 0 - 1080, 1920) eb=Rect(0, 0 - 1920, 1080) d=0 r=0->1:0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@1d42b63} m=CHANGE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@e20d360} leash=Surface(name=DefaultTaskDisplayArea)/@0xdaae5e1 sb=Rect(0, 0 - 1080, 1920) eb=Rect(0, 0 - 1920, 1080) d=0 r=0->1:-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@a17019} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0xd49f06 sb=Rect(0, 0 - 1080, 1920) eb=Rect(0, 0 - 1920, 1080) d=0 r=0->1:-1 snapshot=Surface(name=RotationLayer)/@0x79fb9c7}]}
+12-10 08:40:24.839   916   967 V WindowManagerShell: Display is changing, resolve the animation hint.
+12-10 08:40:24.853   916   967 V WindowManagerShell:   task 8 isn't requesting seamless, so not seamless.
+12-10 08:40:24.854   563   587 V WindowManager: Sent Transition (#23) createdAt=12-10 08:40:24.621 via request=TransitionRequestInfo { type = CHANGE, triggerTask = null, pipTask = null, remoteTransition = null, displayChange = DisplayChange { displayId = 0, startAbsBounds = null, endAbsBounds = null, startRotation = 0, endRotation = 1, physicalDisplayChanged = false }, flags = 0, debugId = 23 }
+12-10 08:40:24.854   563   587 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-10 08:40:24.854   563   587 V WindowManager:     info={id=23 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[
+12-10 08:40:24.854   563   587 V WindowManager:         {WCT{RemoteToken{80a5836 Task{d4de5fe #8 type=standard A=10209:ae.dhirwa.app}}} m=CHANGE f=NONE p=WCT{RemoteToken{4c05a53 DefaultTaskDisplayArea@116716170}} leash=Surface(name=Task=8)/@0xc712c5b sb=Rect(0, 0 - 1080, 1920) eb=Rect(0, 0 - 1920, 1080) d=0 r=0->1:0 taskParent=-1},
+12-10 08:40:24.854   563   587 V WindowManager:         {WCT{RemoteToken{4c05a53 DefaultTaskDisplayArea@116716170}} m=CHANGE f=NONE p=WCT{RemoteToken{9def90 Display{#0 state=ON size=1920x1080 ROTATION_90}}} leash=Surface(name=DefaultTaskDisplayArea)/@0xa1772ed sb=Rect(0, 0 - 1080, 1920) eb=Rect(0, 0 - 1920, 1080) d=0 r=0->1:-1},
+12-10 08:40:24.854   563   587 V WindowManager:         {WCT{RemoteToken{9def90 Display{#0 state=ON size=1920x1080 ROTATION_90}}} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0x1af271e sb=Rect(0, 0 - 1080, 1920) eb=Rect(0, 0 - 1920, 1080) d=0 r=0->1:-1}
+12-10 08:40:24.854   563   587 V WindowManager:     ]}
+12-10 08:40:24.863  1345  1739 I SP      : Registering emoticon_content_description.2022081613, url: https://www.gstatic.com/android/keyboard/emoticon_content_desc/202208161305/superpacks_manifest.json, constraints: W:*:*:*, flags: bg, requested: 2022081613, current: -1
+12-10 08:40:24.863  1345  1739 I SP      : Registering emoticon_content_description.2022081613, url: https://www.gstatic.com/android/keyboard/emoticon_content_desc/202208161305/superpacks_manifest.json, constraints: W:*:*:*, flags: bg, requested: 2022081613, current: -1
+12-10 08:40:24.863  1345  1739 I SP      : Registering emoticon_content_description.2022081613, url: https://www.gstatic.com/android/keyboard/emoticon_content_desc/202208161305/superpacks_manifest.json, constraints: W:*:*:*, flags: bg, requested: 2022081613, current: -1
+12-10 08:40:24.863  1345  1739 I SP      : Registering emoticon_content_description.2022081613, url: https://www.gstatic.com/android/keyboard/emoticon_content_desc/202208161305/superpacks_manifest.json, constraints: W:*:*:*, flags: bg, requested: 2022081613, current: -1
+12-10 08:40:24.869   916   967 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@977b45c
+12-10 08:40:24.869   916   967 W Looper  : Slow dispatch took 30ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda0@c88d5b6 m=0
+12-10 08:40:24.869   916   967 W Looper  : Slow delivery took 30ms wmshell.main h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@824a2b7 m=0
+12-10 08:40:24.895  1345  1345 I AndroidIME: InputBundleManager.loadActiveInputBundleId():450 loadActiveInputBundleId: und-Latn-x-password, password
+12-10 08:40:24.903  1345  1739 I SP      : Scheduling job with delay of 0s for {W:b:u:l, bg}, 1 candidates
+12-10 08:40:24.906   405   416 I RanchuHwc: logCompositionFallbackIfChanged: layer 18 CompositionType fallback from 3 to 1
+12-10 08:40:24.925   412   412 I android.hardware.power-service.example: Power isModeSupported: 6
+12-10 08:40:24.951   916   980 W Looper  : Slow delivery took 46ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@1428869 m=0
+12-10 08:40:24.952  2228  2228 D StatsLog: LAUNCHER_TRANSIENT_TASKBAR_HIDE
+12-10 08:40:24.957   916   980 W Looper  : Drained
+12-10 08:40:24.958  1345  1345 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=ae.dhirwa.app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=12000000, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-10 08:40:24.963  1345  1345 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2248 repeatCheckTimes = 1, locked = false
+12-10 08:40:24.963  1345  1345 W SessionManager: SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+12-10 08:40:24.964  1345  1345 I AndroidIME: InputBundleManager.loadActiveInputBundleId():450 loadActiveInputBundleId: und-Latn-x-password, password
+12-10 08:40:24.965  2228  2228 D b/254119092: DisplayController#onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw360dp w640dp h360dp 480dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1920, 1080) mAppBounds=Rect(0, 0 - 1920, 1080) mMaxBounds=Rect(0, 0 - 1920, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.2 s.53 fontWeightAdjustment=0}
+12-10 08:40:24.967   563   653 W PackageConfigPersister: App-specific configuration not found for packageName: ae.dhirwa.app and userId: 0
+12-10 08:40:24.970  1345  1345 I HandwritingOfflineSuperpacks: HandwritingOfflineSuperpacks.syncInternal():80 no bundled lm for handwriting.
+12-10 08:40:24.970  1345  1345 I HandwritingSuperpacks: HandwritingSuperpacks.register():273 register(): version '86', url 'https://dl.google.com/handwriting/models/handwriting_release.superpack_manifest.20231127.json' [ONLINE]
+12-10 08:40:24.972  1345  1345 I DictionarySuperpacksManager: DictionarySuperpacksManager$1.onEnabledInputMethodEntriesChanged():65 onEnabledInputMethodEntriesChanged
+12-10 08:40:24.972  1345  1345 I KeyboardManager: KeyboardManager.createKeyboardInternal():407 Keyboard request for prime is out-of-date.
+12-10 08:40:24.972  1345  1345 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 291 height for app when ime window height:1008, header height:114 and isFullscreenMode:false, so the max keyboard body height is:603
+12-10 08:40:24.972  1345  1345 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 291 height for app when ime window height:1008, header height:114 and isFullscreenMode:false, so the max keyboard body height is:603
+12-10 08:40:24.972  1345  1345 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():104 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-10 08:40:25.148   563   618 W system_server: Long monitor contention with owner binder:563_10 (1780) at void com.android.server.power.PowerManagerService.acquireWakeLockInternal(android.os.IBinder, int, int, java.lang.String, java.lang.String, android.os.WorkSource, java.lang.String, int, int, android.os.IWakeLockCallback)(PowerManagerService.java:1681) waiters=0 in void com.android.server.power.PowerManagerService.handleSandman(int) for 202ms
+12-10 08:40:25.157   916   967 W Looper  : Drained
+12-10 08:40:25.157   563   686 I ImeTracker: ae.dhirwa.app:4e3a799c: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-10 08:40:25.161   916   967 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#23) android.os.BinderProxy@a789b8@0
+12-10 08:40:25.163   563   587 V WindowManager: Finish Transition (#23): created at 12-10 08:40:24.621 collect-started=0.391ms request-sent=0.415ms started=6.825ms ready=78.035ms sent=216.881ms finished=541.594ms
+12-10 08:40:25.166   563  1902 I WindowManager: finishDrawing of orientation change: Window{65e51ae u0 Taskbar} 466ms
+12-10 08:40:25.168   916   967 V WindowManagerShell: Track 0 became idle
+12-10 08:40:25.168   916   967 V WindowManagerShell: All active transition animations finished
+12-10 08:40:25.179  1345  1345 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3157 
+12-10 08:40:25.198   563  1902 I WindowManager: finishDrawing of orientation change: Window{1400445 u0 StatusBar} 498ms
+12-10 08:40:25.199  1345  1345 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2248 repeatCheckTimes = 0, locked = false
+12-10 08:40:25.199  1345  1345 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=ae.dhirwa.app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=12000000, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-10 08:40:25.199  1345  1345 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2248 repeatCheckTimes = 1, locked = false
+12-10 08:40:25.200   916   916 D DisplayRepository: combining enabled=[0], connectedExternalDisplayIds=[], ignored=[]
+12-10 08:40:25.200  1345  1345 I AndroidIME: InputBundleManager.loadActiveInputBundleId():450 loadActiveInputBundleId: und-Latn-x-password, password
+12-10 08:40:25.203   563  1902 W PackageConfigPersister: App-specific configuration not found for packageName: ae.dhirwa.app and userId: 0
+12-10 08:40:25.207  4452  4452 D InsetsController: hide(ime(), fromIme=true)
+12-10 08:40:25.207  4452  4452 I ImeTracker: ae.dhirwa.app:4e3a799c: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-10 08:40:25.214   916   916 D DisplayRepository: combining enabled=[0], connectedExternalDisplayIds=[], ignored=[]
+12-10 08:40:25.251   563   584 W UserManagerService: Requested status bar icon for non-badged user 0
+12-10 08:40:25.636  1345  1345 I MDDTaskScheduler: MDDTaskScheduler$Worker.startWorkInner():122 work mdd_download_work started
+12-10 08:40:25.636  1345  1345 I DownloadManager: DownloadManager.startDownload():484 start download of __KLP_delight__en-840
+12-10 08:40:25.636   563   584 D ConnectivityService: requestNetwork for uid/pid:10156/1345 activeRequest: null callbackRequest: 150 [NetworkRequest [ REQUEST id=151, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10156 RequestorUid: 10156 RequestorPkg: com.google.android.inputmethod.latin UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false
+12-10 08:40:25.638  1345  4614 I DelightKLPDownloader: DelightKLPDownloader$2.onSuccess():207 klp en_840 downloaded with version 2024070900
+12-10 08:40:25.638  1345  4613 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=20948beb-1407-4742-86bd-0039130cf862, tags={ com.google.android.libraries.inputmethod.mdd.MDDTaskScheduler$Worker } ]
+12-10 08:40:25.639   916   916 D DefaultDeviceEntrySection: isUdfpsSupported=false
+12-10 08:40:25.642   563   829 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=151, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10156 RequestorUid: 10156 RequestorPkg: com.google.android.inputmethod.latin UnderlyingNetworks: Null] ]
+12-10 08:40:25.642   563   829 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=151, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10156 RequestorUid: 10156 RequestorPkg: com.google.android.inputmethod.latin UnderlyingNetworks: Null] ]
+12-10 08:40:25.642   563   829 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=151, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10156 RequestorUid: 10156 RequestorPkg: com.google.android.inputmethod.latin UnderlyingNetworks: Null] ]
+12-10 08:40:25.642   563   829 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=151, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10156 RequestorUid: 10156 RequestorPkg: com.google.android.inputmethod.latin UnderlyingNetworks: Null] ]
+12-10 08:40:25.642   563   836 D ConnectivityService: NetReassign [151 : null → 100] [c 1] [a 0] [i 1]
+12-10 08:40:25.649   916  2395 I HWUI    : Davey! duration=747ms; Flags=0, FrameTimelineVsyncId=22153, IntendedVsync=288615041841, Vsync=288931708495, InputEventId=0, HandleInputStart=288932210567, AnimationStart=288932210877, PerformTraversalsStart=288932262533, DrawStart=288937759642, FrameDeadline=288965041827, FrameInterval=288932160844, FrameStartTime=16666666, SyncQueued=288937782274, SyncStart=288937797382, IssueDrawCommandsStart=288937827379, SwapBuffers=289349465377, FrameCompleted=289362397694, DequeueBufferDuration=8613684, QueueBufferDuration=236501, GpuCompleted=289353730209, SwapBuffersCompleted=289362397694, DisplayPresentTime=0, CommandSubmissionCompleted=289349465377, 
+12-10 08:40:25.653  1345  1739 I SP      : Scheduling: download registered, 0 started, 0 paused, 1 scheduled, 1 pending: manifests:emoticon_content_description-2022081613 * {W:b:u:l, bg}
+12-10 08:40:25.654  1345  1739 I SuperpacksManagerImpl: SuperpacksManagerImpl$3$1.onFailure():588 emoticon_content_description.registerManifest() cancelled
+12-10 08:40:25.654  1345  1739 I SuperpacksManagerImpl: SuperpacksManagerImpl$3$1.onFailure():588 emoticon_content_description.registerManifest() cancelled
+12-10 08:40:25.654  1345  1739 I SuperpacksManagerImpl: SuperpacksManagerImpl$3$1.onFailure():588 emoticon_content_description.registerManifest() cancelled
+12-10 08:40:25.654  1345  1739 I SuperpacksManagerImpl: SuperpacksManagerImpl$3$1.onFailure():588 emoticon_content_description.registerManifest() cancelled
+12-10 08:40:25.654  1345  1739 I SP      : Registering handwriting_recognition.86, url: https://dl.google.com/handwriting/models/handwriting_release.superpack_manifest.20231127.json, constraints: m:*:*:*, flags: fg, requested: 86, current: 86
+12-10 08:40:25.658  1345  4613 I HandwritingOnlineSuperpacks: HandwritingOnlineSuperpacks$2.apply():184 syncPackMapping()
+12-10 08:40:25.659  1345  1739 I HandwritingSlicingStrategy: HandwritingSlicingStrategy.getSlices():44 getSlices(): handwriting_recognition.86 useForeground=true
+12-10 08:40:25.660  1345  1739 I HandwritingSlicingStrategy: HandwritingSlicingStrategy.getSlices():103 getSlices(): result {slices=[{handwriting_recognition:pack_mapping_v1_lstm_20231127, m:*:*:*, fg}, {handwriting_recognition:transformer_latin_tflite_20231010_zip, m:*:*:*, fg}, {handwriting_recognition:qrnn_en_us_reco_20231010_fst_20230613_recospec_zip, m:*:*:*, fg}, {handwriting_recognition:transformer_latin_conf_tflite_20231010_zip, m:*:*:*, fg}, {handwriting_recognition:transformer_latin_seg_tflite_20231010_zip, m:*:*:*, fg}, {handwriting_recognition:en_us_20230613_compact_fst_zip, m:*:*:*, fg}, {handwriting_recognition:scribe_latin_20231123_tflite_zip, m:*:*:*, fg}, {handwriting_recognition:scribe_latin_20231123_recospec_zip, m:*:*:*, fg}], last batch=true, sync metadata=false}
+12-10 08:40:25.660  1345  1739 I SP      : Syncing handwriting_recognition (86) with slices: [{pack_mapping_v1_lstm_20231127, m:*:*:*, fg}, {transformer_latin_tflite_20231010_zip, m:*:*:*, fg}, {qrnn_en_us_reco_20231010_fst_20230613_recospec_zip, m:*:*:*, fg}, {transformer_latin_conf_tflite_20231010_zip, m:*:*:*, fg}, {transformer_latin_seg_tflite_20231010_zip, m:*:*:*, fg}, {en_us_20230613_compact_fst_zip, m:*:*:*, fg}, {scribe_latin_20231123_tflite_zip, m:*:*:*, fg}, {scribe_latin_20231123_recospec_zip, m:*:*:*, fg}], metadata: false
+12-10 08:40:25.675  1345  1361 I putmethod.latin: JIT allocated 54KB for compiled code of boolean fjt.a(kwp, java.lang.Object[])
+12-10 08:40:25.675  1345  1361 I putmethod.latin: Compiler allocated 4809KB to compile boolean fjt.a(kwp, java.lang.Object[])
+12-10 08:40:25.734  1345  1739 I SP      : Sync for handwriting_recognition succeeded in 74 ms: no changes
+12-10 08:40:25.734  1345  1739 I SP      : GC for 'handwriting_recognition' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-10 08:40:25.735  1345  4614 I HandwritingOnlineSuperpacks: HandwritingOnlineSuperpacks.lambda$syncInternal$1():204 syncInternal(): syncing packs
+12-10 08:40:25.735  1345  4610 I HandwritingOnlineSuperpacks: HandwritingOnlineSuperpacks$3.onSyncSuccess():252 syncInternal(): complete {old=[en_us_20230613_compact_fst_zip, pack_mapping_v1_lstm_20231127, qrnn_en_us_reco_20231010_fst_20230613_recospec_zip, scribe_latin_20231123_recospec_zip, scribe_latin_20231123_tflite_zip, transformer_latin_conf_tflite_20231010_zip, transformer_latin_seg_tflite_20231010_zip, transformer_latin_tflite_20231010_zip], new=[en_us_20230613_compact_fst_zip, pack_mapping_v1_lstm_20231127, qrnn_en_us_reco_20231010_fst_20230613_recospec_zip, scribe_latin_20231123_recospec_zip, scribe_latin_20231123_tflite_zip, transformer_latin_conf_tflite_20231010_zip, transformer_latin_seg_tflite_20231010_zip, transformer_latin_tflite_20231010_zip], metadata=false, last batch=true}
+12-10 08:40:25.735  1345  4611 E HandwritingSuperpacksUtil: HandwritingSuperpacksUtil.getPackMappingPackName():40 No pack mapping pack found in []
+12-10 08:40:25.735  1345  4611 I HandwritingSuperpacks: HandwritingSuperpacks.lambda$reloadCache$0():237 updatePackMappingsCache(): pack mapping pack unavailable [OFFLINE]
+12-10 08:40:25.762   563   579 I system_server: Background concurrent mark compact GC freed 22MB AllocSpace bytes, 53(1112KB) LOS objects, 48% free, 25MB/49MB, paused 807us,1.147ms total 119.722ms
+12-10 08:40:25.764   563   580 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-10 08:40:25.765   563   580 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-10 08:40:25.765   563   580 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-10 08:40:25.766   563   581 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /system_ext/priv-app/NexusLauncherRelease/NexusLauncherRelease.apk' with 1 weak references
+12-10 08:40:25.767   563   581 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~YE_S2R322bz965JG-4whWA==/ae.dhirwa.app-lWI4bglYhkL08iZ1d0ykOQ==/base.apk' with 1 weak references
+12-10 08:40:25.767   563   581 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/LatinIMEGooglePrebuilt/LatinIMEGooglePrebuilt.apk' with 1 weak references
+12-10 08:40:25.767   563   581 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/GoogleTTS/GoogleTTS.apk' with 1 weak references
+12-10 08:40:25.768   563   589 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-10 08:40:29.035   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:29.035   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:29.035   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:29.035   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:29.035   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:29.035   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:29.035   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:29.035   563   836 W IPCThreadState: Sending oneway calls to frozen process.
+12-10 08:40:29.037  1198  2319 I ChimeraSrvcProxy: NullBinder for android.net.action.RECOMMEND_NETWORKS triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-10 08:40:29.037  1198  2319 W .gms.persistent: Large reply transaction of 1056768 bytes, interface descriptor , code 1
+12-10 08:40:29.038  3481  3542 I BugleRcsEngine: Connected state: [1], networkType: [WIFI] [CONTEXT thread_id=60 ]
+12-10 08:40:29.039  3481  3735 I BugleRcsEngine: handleMessage processing message:[NOTIFY_UPTIME_IGNORE_STATE_CHANGED] with [non-null]:RcsEngineImpl reference [CONTEXT log_prefix="RcsEngineImpl[DUAL_REG]:[d7aa8479-34d5]>Handler" thread_id=69 ]
+12-10 08:40:29.039   563  1788 D OomAdjuster: Not killing cached processes
+12-10 08:40:29.041  3481  3735 I BugleRcsEngine: No RCS Configuration was found in Bugle for simID: redacted-pii:sim_id[chars:20,last3:897] [CONTEXT log_prefix="ProvisioningEngineDataRetriever" thread_id=69 ]
+12-10 08:40:29.687  4618  4618 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-10 08:40:29.687  4618  4618 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-10 08:40:29.702   149   149 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-10 08:40:29.702  4618  4619 I Gralloc4: mapper 4.x is not supported
+12-10 08:40:29.873     0     0 I servicemanager: Caller(pid=4618,uid=2000,sid=u:r:shell:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-10 08:40:29.965   916   967 V WindowManagerShell: Transition requested (#24): android.os.BinderProxy@343c1c6 TransitionRequestInfo { type = CHANGE, triggerTask = null, pipTask = null, remoteTransition = null, displayChange = DisplayChange { displayId = 0, startAbsBounds = null, endAbsBounds = null, startRotation = 1, endRotation = 0, physicalDisplayChanged = false }, flags = 0, debugId = 24 }
+12-10 08:40:29.968   563   618 D BrightnessThermalClamper: Thermal status observer already started
+12-10 08:40:29.968   563   590 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw360dp w360dp h640dp 480dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 1920) mAppBounds=Rect(0, 0 - 1080, 1920) mMaxBounds=Rect(0, 0 - 1080, 1920) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.113 fontWeightAdjustment=0}
+12-10 08:40:29.972   431   431 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-10 08:40:29.985   563   590 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw360dp w360dp h616dp 480dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 1920) mAppBounds=Rect(0, 0 - 1080, 1848) mMaxBounds=Rect(0, 0 - 1080, 1920) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.160 fontWeightAdjustment=0}
+12-10 08:40:29.988   563   590 I WindowManager: Override config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw360dp w360dp h640dp 480dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 1920) mAppBounds=Rect(0, 0 - 1080, 1920) mMaxBounds=Rect(0, 0 - 1080, 1920) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.113 fontWeightAdjustment=0} for displayId=0
+12-10 08:40:30.029   563   590 W ImageReader_JNI: Unable to acquire a buffer item, very likely client tried to acquire more than maxImages buffers

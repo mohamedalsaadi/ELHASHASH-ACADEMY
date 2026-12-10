@@ -1,0 +1,5 @@
+label: large-phone
+model: sdk_gphone64_x86_64
+android: 15
+size: Physical size: 1344x2992
+density: Physical density: 480

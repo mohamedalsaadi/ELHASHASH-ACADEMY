@@ -33,13 +33,13 @@ jobs:
           xcodebuild -version
       - run: npm ci
         working-directory: mobile
-      - name: "Firebase placeholder (well-formed dummy values, because an empty file makes Firebase crash the app at launch; never uploaded anywhere)"
+      - name: "Firebase placeholder (well-formed dummy values, Firebase checks the format at launch: API_KEY is exactly 39 characters; never uploaded anywhere)"
         run: |
           cat > mobile/ios/App/App/GoogleService-Info.plist <<'PLIST'
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
-            <key>API_KEY</key><string>AIzaSyDummyKeyForSimulatorScreenshots0000000</string>
+            <key>API_KEY</key><string>AIzaSyDummyKeyForSimulatorShots00000000</string>
             <key>GCM_SENDER_ID</key><string>123456789012</string>
             <key>PLIST_VERSION</key><string>1</string>
             <key>BUNDLE_ID</key><string>ae.dhirwa.app</string>

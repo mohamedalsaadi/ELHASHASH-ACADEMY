@@ -93,6 +93,9 @@
      8% overshoot that settles in 260 ms. Sampled from the damped-oscillator step response. App chrome only. */
   --ease-spring: linear(0, 0.119, 0.367, 0.627, 0.839, 0.98, 1.056, 1.082, 1.078, 1.059, 1.037, 1.018, 1.005, 0.997, 0.993, 0.993, 0.995, 0.996, 1);
   --dur-spring: 260ms;
+  /* Ambient landscape drift on the apps' welcome (Ether): slower than a breath, eased like a sine wave. */
+  --dur-drift: 26s;
+  --ease-sine: cubic-bezier(.37, 0, .63, 1);
 }
 
 :root {

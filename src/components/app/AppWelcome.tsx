@@ -1,28 +1,75 @@
 import { getTranslations } from "next-intl/server";
 import { Mark } from "@/components/brand/Mark";
-import { Link } from "@/i18n/navigation";
+import { LessonPanel, ProgressPanel } from "@/components/marketing/ProductPanels";
+import { getHomeCounts, visibleCounts } from "@/lib/home-stats";
+import { Onboarding } from "./Onboarding";
 
-/** The store apps' first screen for someone not signed in: what Dhirwa is, then sign up, sign in or look around. */
+/**
+ * The store apps' first screen for someone not signed in: "the climb". Three pages over the living ridge map: what
+ * Dhirwa is (with today's real counts), how you learn, and where it takes you. Create account and Sign in on every page.
+ */
 export async function AppWelcome({ locale }: { locale: string }) {
-  const t = await getTranslations({ locale, namespace: "app" });
+  const [t, th, counts] = await Promise.all([getTranslations({ locale, namespace: "app" }), getTranslations({ locale, namespace: "home" }), getHomeCounts()]);
+  const stats = visibleCounts(counts);
+  const total = 3;
+
+  const pages = [
+    {
+      key: "arrive",
+      title: t("welcomeTitle"),
+      body: t("welcomeLede"),
+      // The brand intro lands on this mark on the first launch.
+      visual: (
+        <span data-intro-target="" className="inline-block">
+          <Mark size={88} className="text-ink" />
+        </span>
+      ),
+      extra:
+        stats.length > 0 ? (
+          <ul aria-label={t("onboardStats")} className="onboard-stats">
+            {stats.map((s) => (
+              <li key={s.key} className="grid justify-items-center">
+                <span className="num font-display text-h2 leading-tight font-semibold">{s.value}</span>
+                <span className="text-small text-ink-muted">{th(`legend.units.${s.key}`)}</span>
+              </li>
+            ))}
+          </ul>
+        ) : undefined,
+    },
+    {
+      key: "learn",
+      title: t("onboardLearnTitle"),
+      body: t("onboardLearnBody"),
+      visual: (
+        <div className="card p-5 text-start">
+          <LessonPanel t={th} />
+        </div>
+      ),
+    },
+    {
+      key: "peak",
+      title: t("onboardPeakTitle"),
+      body: t("onboardPeakBody"),
+      visual: (
+        <div className="card p-5 text-start">
+          <ProgressPanel t={th} />
+        </div>
+      ),
+    },
+  ];
+
   return (
-    <main className="mx-auto grid min-h-[calc(100dvh-3.5rem-env(safe-area-inset-top))] max-w-md content-between gap-10 px-6 pt-16 [@media(max-height:44rem)]:gap-6 [@media(max-height:44rem)]:pt-8 pb-[max(2rem,env(safe-area-inset-bottom))]">
-      <div className="as-hero-copy grid justify-items-center gap-6 text-center">
-        <Mark size={96} className="text-ink [@media(max-height:44rem)]:size-16" />
-        <h1 className="font-display text-h1 font-semibold text-balance">{t("welcomeTitle")}</h1>
-        <p className="text-ink-muted text-pretty">{t("welcomeLede")}</p>
-      </div>
-      <div className="grid gap-3">
-        <Link href="/signup" className="btn btn-primary w-full">
-          {t("welcomeSignUp")}
-        </Link>
-        <Link href="/signin" className="btn btn-outline w-full">
-          {t("welcomeSignIn")}
-        </Link>
-        <Link href="/courses" className="link-tap mx-auto min-h-11 px-4 py-2 text-small font-medium text-ink-muted">
-          {t("welcomeBrowse")}
-        </Link>
-      </div>
-    </main>
+    <Onboarding
+      pages={pages}
+      rtl={locale === "ar"}
+      labels={{
+        region: t("onboardRegion"),
+        next: t("onboardNext"),
+        pages: pages.map((_, i) => t("onboardPage", { n: i + 1, total })),
+        signUp: t("welcomeSignUp"),
+        signIn: t("welcomeSignIn"),
+        browse: t("welcomeBrowse"),
+      }}
+    />
   );
 }

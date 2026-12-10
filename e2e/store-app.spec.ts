@@ -84,7 +84,9 @@ test.describe("in the store app", () => {
     await expect(page.locator('main a[href$="/signup"]')).toBeVisible();
     await expect(page.locator(".site-header")).toHaveCount(0);
     await expect(page.locator("footer")).toHaveCount(0);
-    await expect(page.locator(".app-bar")).toBeVisible();
+    // The welcome ("the climb") is full screen: the app bar steps aside there.
+    await expect(page.locator(".onboard")).toBeVisible();
+    await expect(page.locator(".app-bar")).toBeHidden();
   });
 
   test("signed in, app chrome: tabs on a phone or the rail on a wider screen, back on inner screens, help in More", async ({ page, loc, signIn }) => {

@@ -14,8 +14,8 @@ html[data-intro] .as-intro {
 }
 html[data-intro="play"] .as-intro svg { visibility: hidden; }
 html[data-intro="skip"] .as-intro { display: none; }
-html[data-intro] [data-header-mark] { opacity: 0; }
-html[data-intro="skip"] [data-header-mark] { opacity: 1; }
+html[data-intro] :is([data-header-mark], [data-intro-target]) { opacity: 0; }
+html[data-intro="skip"] :is([data-header-mark], [data-intro-target]) { opacity: 1; }
 html[data-intro] .as-hero-copy > * { opacity: 0; }
 html[data-intro="run"] .as-hero-copy > * {
   animation: as-rise var(--dur-reveal) var(--ease-out) forwards;

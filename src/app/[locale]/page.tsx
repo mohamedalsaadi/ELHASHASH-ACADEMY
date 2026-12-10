@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
-import { ArrowLeft, ArrowRight, Check, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/brand/Mark";
 import { Intro } from "@/components/brand/Intro";
@@ -9,12 +9,14 @@ import { CourseCard } from "@/components/CourseCard";
 import { ReferralPopup } from "@/components/home/ReferralPopup";
 import { JsonLd } from "@/components/JsonLd";
 import { Motion } from "@/components/motion/Motion";
+import { ExamPanel, LessonPanel, ProgressPanel } from "@/components/marketing/ProductPanels";
 import { PromoBand } from "@/components/PromoBand";
 import { Link } from "@/i18n/navigation";
 import { AppWelcome } from "@/components/app/AppWelcome";
 import { appPlatform } from "@/lib/app-platform";
 import { cardInclude } from "@/lib/catalog";
 import { db } from "@/lib/db";
+import { loadHomeCounts } from "@/lib/home-stats";
 import { alternates, siteUrl } from "@/lib/seo";
 
 // This route renders per request: the shared header reads the session, and any cookie read in the
@@ -45,12 +47,7 @@ function loadHome() {
       },
       orderBy: { order: "asc" },
     }),
-    Promise.all([
-      db.course.count({ where: published }),
-      db.lesson.count({ where: { unit: { course: published } } }),
-      db.subject.count({ where: { active: true, courses: { some: published } } }),
-      db.user.count({ where: { courses: { some: published } } }),
-    ]),
+    loadHomeCounts().then((c) => [c.courses, c.lessons, c.subjects, c.teachers] as const),
   ]);
 }
 
@@ -63,7 +60,6 @@ function reviveSkuDates<C extends Awaited<ReturnType<typeof loadHome>>[1][number
   return { ...course, skus: course.skus.map((s) => ({ ...s, discountFrom: revive(s.discountFrom), discountTo: revive(s.discountTo), saleFrom: revive(s.saleFrom), saleTo: revive(s.saleTo) })) };
 }
 
-type T = Awaited<ReturnType<typeof getTranslations<"home">>>;
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -263,74 +259,3 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   );
 }
 
-function Example({ t }: { t: T }) {
-  return <span className="justify-self-start rounded-full bg-raised px-2.5 py-0.5 text-label font-medium text-ink-muted">{t("sample.label")}</span>;
-}
-
-function LessonPanel({ t }: { t: T }) {
-  return (
-    <div className="grid gap-4">
-      <Example t={t} />
-      <p className="font-display text-h3 font-bold">{t("sample.unit")}</p>
-      <ul className="grid gap-1">
-        {(["a", "b", "c"] as const).map((k, i) => (
-          <li key={k} className="flex items-center gap-3 rounded-(--radius-sm) py-2">
-            <span className={`grid size-8 shrink-0 place-items-center rounded-full ${i === 0 ? "bg-primary text-on-primary" : "bg-raised text-ink-muted"}`}>
-              {i === 0 ? <Check aria-hidden="true" className="size-4" /> : <Play aria-hidden="true" className="size-3.5" />}
-            </span>
-            <span className="min-w-0 flex-1">{t(`sample.lessons.${k}`)}</span>
-            <span className="num text-small text-ink-muted">{[12, 18, 25][i]}:00</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function ExamPanel({ t }: { t: T }) {
-  return (
-    <div className="grid gap-4">
-      <div className="flex items-center justify-between">
-        <Example t={t} />
-        <span className="num text-small font-semibold">14:32</span>
-      </div>
-      <p className="font-display text-h3 font-bold">{t("sample.question")}</p>
-      <ul className="grid gap-2">
-        {["3", "4", "5"].map((a) => (
-          <li key={a} className={`num flex min-h-11 items-center justify-between rounded-(--radius-md) border px-4 ${a === "4" ? "border-ink font-semibold" : "border-hairline text-ink-muted"}`}>
-            {a}
-            {a === "4" && <Check aria-hidden="true" className="size-4" />}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function ProgressPanel({ t }: { t: T }) {
-  return (
-    <div className="grid gap-4">
-      <Example t={t} />
-      <p className="flex items-baseline gap-3">
-        <span className="num font-display text-[3.5rem] leading-none font-bold">81</span>
-        <span className="text-ink-muted">/ 100 · {t("sample.tier")}</span>
-      </p>
-      <ul className="grid gap-3">
-        {[
-          { k: "a", v: 92, gold: true },
-          { k: "b", v: 74, gold: false },
-        ].map(({ k, v, gold }) => (
-          <li key={k} className="grid gap-1.5 text-small">
-            <span className="flex justify-between gap-3">
-              {t(`sample.concepts.${k}`)}
-              <span className="num font-semibold">{v}</span>
-            </span>
-            <span className="h-1.5 overflow-hidden rounded-full bg-raised">
-              <span className={`block h-full rounded-full ${gold ? "bg-summit" : "bg-ink-muted"}`} style={{ width: `${v}%` }} />
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}

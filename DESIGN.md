@@ -24,6 +24,13 @@ Redesigned in November 2026 with Apple's Human Interface Guidelines as the revie
 
 **Honesty.** Sample product UI on marketing pages is visibly labelled as an example. See §2.
 
+**The apps' welcome ("the climb", signed-out start screen).** A marketing surface inside the apps: three pages the
+visitor swipes (never autoplay), over the brand's ridgelines drifting on CSS (transform only, 17–26 s sine loops, paused in
+the background, still under reduced motion). The swipe is the climb: near ridges sink, the gold point rises to the peak on
+the last page, one ring and a success haptic mark the arrival. Real counts only on the first page; the product panels carry
+the Example pill. Create account and Sign in stay on every page. No GSAP beyond the first-launch intro, which lands on the
+welcome's hero mark (`data-intro-target`).
+
 **Allowed patterns:** pill actions, hairline cards, glass on the floating header and phone tab bar only, the gold point, country dots and badges, the once-per-session intro, scroll reveals and pinned sections on marketing pages.
 
 **Forbidden:** blobs, gradient text, stock-photo heroes, emoji icons, autoplay carousels, bounce, wheel hijacking, decoration behind data, gold as text on the page ground.

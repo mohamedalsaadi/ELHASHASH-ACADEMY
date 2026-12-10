@@ -442,6 +442,232 @@ html[data-app] :is(.app-tabs, .app-bar) {
     padding-bottom: 0;
   }
 }
+/* ---- The apps' welcome: "the climb" (AppWelcome, Onboarding, Ether) ---- */
+.onboard {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding-top: env(safe-area-inset-top);
+  overflow: hidden;
+  background: var(--color-ground);
+}
+/* Full screen: the app bar has nothing to add here. */
+body:has(.onboard) .app-bar {
+  display: none;
+}
+.onboard-top {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.25rem 0.75rem 0;
+}
+.onboard-track {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  outline: none;
+}
+.onboard-track::-webkit-scrollbar {
+  display: none;
+}
+.onboard-page {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  display: grid;
+  /* "safe": when a page is taller than the screen it starts at the top instead of being cut off above it. */
+  align-content: safe center;
+  justify-items: center;
+  gap: 1.75rem;
+  padding: 0.5rem 1.5rem 1rem;
+  overflow-y: auto;
+  text-align: center;
+}
+.onboard-visual {
+  width: min(100%, 24rem);
+  display: grid;
+  justify-items: center;
+}
+.onboard-copy {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  max-width: 30rem;
+}
+.onboard-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 2rem;
+  margin-top: 0.5rem;
+}
+.onboard-foot {
+  position: relative;
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+  padding: 0.25rem 1.5rem max(1.25rem, env(safe-area-inset-bottom));
+}
+.onboard-ctas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.onboard-ctas .btn {
+  padding-inline: 0.75rem;
+  white-space: nowrap;
+}
+/* Progress dots: 44 px targets around a small mark; the current page is a longer ink pill (form, not only colour). */
+.onboard-dot > span {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--color-rule);
+  transition: width var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out);
+}
+.onboard-dot[aria-current] > span {
+  width: 1.5rem;
+  background: var(--color-ink);
+}
+/* Each page's picture arrives with its page (only once the script runs; without it everything shows). */
+.onboard[data-ready] .onboard-visual {
+  transition: opacity var(--dur-reveal) var(--ease-out), transform var(--dur-reveal) var(--ease-out);
+}
+.onboard[data-ready] .onboard-page:not([data-active]) .onboard-visual {
+  opacity: 0;
+  transform: scale(0.96);
+}
+.onboard [data-bar] {
+  transform-origin: left center;
+  transition: transform var(--dur-reveal) var(--ease-out) var(--dur-base);
+}
+[dir="rtl"] .onboard [data-bar] {
+  transform-origin: right center;
+}
+.onboard[data-ready] .onboard-page:not([data-active]) [data-bar] {
+  transform: scaleX(0);
+}
+.onboard [data-check] {
+  transition: transform var(--dur-base) var(--ease-out) var(--dur-base), opacity var(--dur-base) var(--ease-out) var(--dur-base);
+}
+.onboard[data-ready] .onboard-page:not([data-active]) [data-check] {
+  opacity: 0;
+  transform: scale(0.6);
+}
+/* The landscape drifts on its own clock (transform only, off the main thread); the climb moves the outer layers. */
+.ether-drift {
+  animation: ether-drift-0 var(--dur-drift) var(--ease-sine) infinite alternate;
+}
+.ether-drift-1 {
+  animation-name: ether-drift-1;
+  animation-duration: calc(var(--dur-drift) * 0.8);
+}
+.ether-drift-2 {
+  animation-name: ether-drift-2;
+  animation-duration: calc(var(--dur-drift) * 0.65);
+}
+@keyframes ether-drift-0 {
+  to { transform: translate3d(36px, 6px, 0); }
+}
+@keyframes ether-drift-1 {
+  to { transform: translate3d(-48px, 9px, 0); }
+}
+@keyframes ether-drift-2 {
+  to { transform: translate3d(60px, 12px, 0); }
+}
+/* The layers the climb moves get their own compositor layer: moving them then costs no repaint. */
+.onboard :is([data-climb-layer], [data-climb-summit], .ether-drift) {
+  will-change: transform;
+}
+.onboard[data-paused] .ether-drift {
+  animation-play-state: paused;
+}
+.ether-dot {
+  position: relative;
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-summit) 16%, transparent), 0 0 48px 16px color-mix(in srgb, var(--color-summit) 26%, transparent);
+}
+/* Arrival at the peak: one ring opens from the point and fades. Once, not a loop. */
+.onboard[data-peak] .ether-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid var(--color-summit);
+  animation: ether-arrive calc(var(--dur-reveal) * 2) var(--ease-out) 1 forwards;
+}
+@keyframes ether-arrive {
+  from { transform: scale(1); opacity: 0.9; }
+  to { transform: scale(6); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ether-drift,
+  .onboard[data-peak] .ether-dot::after {
+    animation: none;
+  }
+}
+/* Short phones (iPhone SE): less air so the story and both buttons fit without scrolling. */
+@media (max-height: 44rem) {
+  .onboard-page {
+    gap: 1rem;
+  }
+  .onboard-page :is(h1, h2) {
+    font-size: var(--text-h2);
+  }
+  .onboard-visual {
+    width: min(100%, 19rem);
+    /* The sample screen shrinks as a whole, so it keeps its proportions. */
+    zoom: 0.85;
+  }
+  .onboard-page p {
+    font-size: var(--text-small);
+  }
+  .onboard-visual .card {
+    padding: 0.875rem;
+  }
+  /* The sample lesson list keeps two rows here; the third adds nothing the first two do not show. */
+  .onboard-visual li:nth-child(3) {
+    display: none;
+  }
+  .onboard [data-intro-target] svg {
+    width: 4rem;
+    height: auto;
+  }
+  .onboard-stats .text-h2 {
+    font-size: var(--text-h3);
+  }
+}
+/* Open folds, tablets and iPads: the words and the picture side by side, the same story and scene. */
+@media (min-width: 40rem) {
+  .onboard-page {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    column-gap: 3rem;
+    padding-inline: max(2.5rem, 6vw);
+    text-align: start;
+  }
+  .onboard-copy {
+    order: -1;
+    justify-items: start;
+  }
+  .onboard-stats {
+    justify-content: flex-start;
+  }
+  .onboard-visual {
+    justify-self: center;
+  }
+  .onboard-foot {
+    max-width: 34rem;
+  }
+}
 /* The bottom sheet slides up from the edge rather than popping in the middle. */
 .app-sheet[open] {
   animation: app-sheet-up var(--dur-base) var(--ease-out);

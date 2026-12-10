@@ -49,7 +49,8 @@ export function Intro({ skipLabel, rtl }: { skipLabel: string; rtl: boolean }) {
 
     // The landing: measured when it starts, so a header that moved or a resize still lands true.
     const land = () => {
-      const header = document.querySelector("[data-header-mark]");
+      // The apps' welcome names its own landing spot (its hero mark); everywhere else the header's logo is the target.
+      const header = document.querySelector("[data-intro-target]") ?? document.querySelector("[data-header-mark]");
       const to = header?.getBoundingClientRect();
       const from = svg.getBoundingClientRect();
       const ground = svg.parentElement!;

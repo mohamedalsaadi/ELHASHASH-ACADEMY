@@ -1,3 +1,4 @@
+import { CircleAlert, LockKeyhole, UserRound } from "lucide-react";
 import { pageMetadata } from "@/lib/seo";
 import { field } from "@/components/ui/form";
 import { AuthError } from "next-auth";
@@ -54,6 +55,7 @@ export default async function SignInPage({
     return (
       <AuthShell>
         <h1 className="font-display text-h1 font-semibold">{t("title")}</h1>
+        <p className="auth-lede text-ink-muted">{t("lede")}</p>
         <SocialButtons locale={locale} next={next} />
         <OtpFlow groups={await gradeGroups(locale)} locale={locale} next={next ?? ""} parent={type === "PARENT"} />
         <p className="text-small text-ink-muted">
@@ -68,36 +70,48 @@ export default async function SignInPage({
   return (
     <AuthShell>
       <h1 className="font-display text-h1 font-semibold">{t("title")}</h1>
+      <p className="auth-lede text-ink-muted">{t("lede")}</p>
       <SocialButtons locale={locale} next={next} />
       <form action={action} className="grid gap-4">
         <label className="grid gap-2 text-label text-ink-muted">
           {t("phone")}
-          <input
-            name="login"
-            type="text"
-            autoComplete="username"
-            dir="ltr"
-            required
-            defaultValue={login ?? ""}
-            aria-invalid={Boolean(error)}
-            aria-describedby={error ? "signin-error" : undefined}
-            className={field}
-          />
+          {/* The value is typed left to right (digits, an address), so the icon sits on the left with it. */}
+          <span dir="ltr" className="relative flex items-center">
+            <UserRound aria-hidden="true" className="pointer-events-none absolute start-3.5 size-5 text-ink-muted" strokeWidth={1.75} />
+            <input
+              name="login"
+              type="text"
+              autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              required
+              defaultValue={login ?? ""}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? "signin-error" : undefined}
+              className={`${field} w-full ps-11`}
+            />
+          </span>
         </label>
         <label className="grid gap-2 text-label text-ink-muted">
           {t("password")}
-          <PasswordField
-            name="password"
-            autoComplete="current-password"
-            required
-            aria-invalid={Boolean(error)}
-            aria-describedby={error ? "signin-error" : undefined}
-            className={field}
-          />
+          {/* Typed left to right like the first field, so both icons and both text starts line up. */}
+          <span dir="ltr" className="block">
+            <PasswordField
+              name="password"
+              autoComplete="current-password"
+              required
+              leading={<LockKeyhole className="size-5" strokeWidth={1.75} />}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? "signin-error" : undefined}
+              className={field}
+            />
+          </span>
         </label>
         {error && (
-          <p id="signin-error" role="alert" className="text-small text-down">
-            {error === "AccessDenied" ? t("googleFailed") : error === "child_age" ? t("childAge") : t("error")}
+          <p id="signin-error" role="alert" className="flex items-start gap-2 rounded-md bg-down/10 px-3 py-2.5 text-small text-down">
+            <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={2} />
+            <span>{error === "AccessDenied" ? t("googleFailed") : error === "child_age" ? t("childAge") : t("error")}</span>
           </p>
         )}
         {verified && (
@@ -117,8 +131,8 @@ export default async function SignInPage({
           {t("submit")}
         </SubmitButton>
       </form>
-      <p className="text-small text-ink-muted">
-        <Link href="/forgot" className="text-ink underline underline-offset-4">
+      <p className="text-center text-small">
+        <Link href="/forgot" className="link-tap inline-flex min-h-11 items-center px-2 text-ink underline underline-offset-4">
           {t("forgot")}
         </Link>
       </p>
@@ -129,12 +143,12 @@ export default async function SignInPage({
           </Link>
         </p>
       )}
-      <p className="text-small text-ink-muted">
-        {t("noAccount")}{" "}
-        <Link href={{ pathname: "/signup", query: next ? { next } : {} }} className="text-ink underline underline-offset-4">
+      <div className="grid gap-3 border-t border-hairline pt-5 text-center">
+        <p className="text-small text-ink-muted">{t("noAccount")}</p>
+        <Link href={{ pathname: "/signup", query: next ? { next } : {} }} className="btn btn-outline">
           {t("signUp")}
         </Link>
-      </p>
+      </div>
     </AuthShell>
   );
 }

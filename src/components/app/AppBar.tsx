@@ -93,9 +93,15 @@ export function AppBar({ roots, backLabel }: { roots: string[]; backLabel: strin
             <button type="button" onClick={back} aria-label={backLabel} className="grid size-11 place-items-center rounded-full text-ink transition-colors duration-(--dur-fast) ease-(--ease-out) active:bg-raised">
               <ChevronLeft aria-hidden="true" className="size-6 rtl:-scale-x-100" strokeWidth={1.75} />
             </button>
-            <p aria-hidden="true" className={`truncate text-center font-display text-body font-semibold transition-opacity duration-(--dur-fast) ease-(--ease-out) ${showTitle ? "opacity-100" : "opacity-0"}`}>
-              {title}
-            </p>
+            {/* The brand sits in the bar until the screen's own title scrolls under it; then the title takes its place. */}
+            <div aria-hidden="true" className="relative grid min-w-0 place-items-center">
+              <span className={`col-start-1 row-start-1 transition-opacity duration-(--dur-fast) ease-(--ease-out) ${showTitle ? "opacity-0" : "opacity-100"}`}>
+                <Wordmark locale={locale} className="text-[1.15rem]" />
+              </span>
+              <p className={`col-start-1 row-start-1 max-w-full truncate text-center font-display text-body font-semibold transition-opacity duration-(--dur-fast) ease-(--ease-out) ${showTitle ? "opacity-100" : "opacity-0"}`}>
+                {title}
+              </p>
+            </div>
           </>
         )}
       </div>

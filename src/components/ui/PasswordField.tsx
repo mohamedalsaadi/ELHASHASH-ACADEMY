@@ -2,18 +2,19 @@
 
 import { Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useState, type InputHTMLAttributes } from "react";
+import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
 
-type Props = Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "id"> & { className: string };
+type Props = Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "id"> & { className: string; /** An icon at the start edge, inside the field. */ leading?: ReactNode };
 
 /** Password input with an accessible show/hide control. */
-export function PasswordField({ name = "password", className, ...rest }: Props) {
+export function PasswordField({ name = "password", className, leading, ...rest }: Props) {
   const t = useTranslations("common");
   const id = useId();
   const [show, setShow] = useState(false);
   return (
     <span className="relative flex items-center">
-      <input id={id} name={name} type={show ? "text" : "password"} className={`${className} w-full pe-11`} {...rest} />
+      {leading && <span aria-hidden="true" className="pointer-events-none absolute start-3.5 grid place-items-center text-ink-muted">{leading}</span>}
+      <input id={id} name={name} type={show ? "text" : "password"} className={`${className} w-full pe-11 ${leading ? "ps-11" : ""}`} {...rest} />
       <button
         type="button"
         aria-label={show ? t("hidePassword") : t("showPassword")}

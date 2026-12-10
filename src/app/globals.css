@@ -399,6 +399,33 @@ html[data-app] :is(input, select, textarea) {
 html[data-app] [data-page-back] {
   display: none;
 }
+/* Sign-in, sign-up and token pages (AuthShell): a welcoming, native-feeling form. The mark, heading and lede centre; fields
+   and buttons are taller, so a thumb hits them first time and iOS shows its normal 16px text. */
+@media (min-width: 48rem) {
+  .auth-card {
+    padding: 2rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-paper);
+  }
+}
+.auth-card > h1 {
+  text-align: center;
+}
+.auth-card > .auth-lede {
+  margin-top: -0.75rem;
+  text-align: center;
+  text-wrap: balance;
+}
+.auth-card :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
+  min-height: 3.25rem;
+  border-radius: var(--radius-md);
+  font-size: max(1rem, 1em);
+}
+.auth-card .btn {
+  min-height: 3.25rem;
+}
 /* The app's bars are near-solid: text scrolling under a thin glass read as overlapping labels on phones. */
 html[data-app] :is(.app-tabs, .app-bar) {
   background-color: color-mix(in oklab, var(--color-surface) 94%, transparent);

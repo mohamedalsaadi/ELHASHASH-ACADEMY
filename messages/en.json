@@ -189,6 +189,7 @@
   },
   "signin": {
     "title": "Sign in",
+    "lede": "Pick up your lessons where you left off.",
     "phone": "Phone number or email",
     "password": "Password",
     "submit": "Sign in",

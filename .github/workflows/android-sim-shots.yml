@@ -38,8 +38,11 @@ jobs:
         run: |
           node -e 'const fs=require("fs"),f="capacitor.config.json",c=JSON.parse(fs.readFileSync(f));c.server.url=process.env.PREVIEW_URL+"/ar";fs.writeFileSync(f,JSON.stringify(c,null,2))'
           npx cap sync android
-      - name: Debug APK
+      - name: Debug APK (signed with the fixed test key, so it installs over the previous test APK)
         working-directory: mobile/android
+        env:
+          # Each CI APK has a higher version than the last, so Android always treats it as an update.
+          APP_BUILD: ${{ github.run_number }}
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug 2>&1 | tail -30

@@ -20,6 +20,18 @@ android {
     // Release signing uses the upload key from GitHub secrets (decoded to ANDROID_KEYSTORE_PATH by the workflow);
     // without it the release build stays unsigned, which still proves the build compiles.
     signingConfigs {
+        // Test APKs (debug builds) are signed with one fixed, public test key, shared by the owner's PC and every CI run,
+        // so a newer test APK installs over the older one and keeps the login. A fresh random key per build would make
+        // Android refuse the update ("App not installed"). It is not a secret and never signs a store build.
+        debug {
+            def shared = file("../test-signing.keystore")
+            if (shared.exists()) {
+                storeFile shared
+                storePassword "android"
+                keyAlias "androiddebugkey"
+                keyPassword "android"
+            }
+        }
         release {
             if (System.getenv("ANDROID_KEYSTORE_PATH")) {
                 storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))

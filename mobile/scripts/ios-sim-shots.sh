@@ -93,6 +93,15 @@ for i in 0 1 2 3; do
       sleep 13
       shot "$u" "$OUT/$l-$name.jpg"
     fi
+    # If the app died, say why (system log), instead of silently shipping home-screen shots.
+    if ! xcrun simctl spawn "$u" launchctl list 2> /dev/null | grep -q "ae.dhirwa.app"; then
+      echo "app not running on $l ($name)"
+      {
+        echo "== $l $name: the app was not running after its screenshots"
+        xcrun simctl spawn "$u" log show --last 2m --style compact --predicate 'process == "App"' 2> /dev/null | tail -60
+        ls -t "$HOME/Library/Logs/DiagnosticReports" 2> /dev/null | head -3
+      } >> "$OUT/launch-problems.txt" 2>&1
+    fi
     xcrun simctl terminate "$u" ae.dhirwa.app 2> /dev/null || true
   done
   xcrun simctl shutdown "$u"

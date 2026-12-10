@@ -24,6 +24,42 @@ Git history has the rest (`git log --oneline`).
   - The old plan ideas (monthly plan, "ways to learn") are hidden, not deleted.
   - Migrations stay additive. Keep the `2027-full-release` tag (`f0bf453`).
 
+## 2026-12-10: app UI redesign for every device, one menu model, Android service-worker bug, free device testing
+
+Owner: Android Play Console approved; "optimise the UI for iOS and Android on all devices"; iPhone and iPad users matter most.
+
+- **Redesign (preview on `app-test`, not on `main`):**
+  - More menu is a native bottom sheet with drag-to-close (`useSheetDrag`), icon chips, chevrons, and a title.
+  - The app bar hides on scroll down, returns on scroll up.
+  - Popups are page sheets on phones; confirm dialogs are action sheets.
+  - The brand intro plays once per install, on the signed-out welcome screen.
+  - Loading sheen, 16px fields, short-phone welcome, solid bars, large-title sizes, no double back link. See `docs/plans/app-audit.md`.
+- **One nav model.** The phone tab bar, the More sheet and the tablet / open-fold rail are built from the same `tabs` and
+  `groups` in `SiteHeader.tsx`, so destinations, order, grouping and icons match (test in `e2e/app-native.spec.ts`). The rail
+  gained Help & legal and Delete account (it had neither). Help pages got their own icons.
+- **Side menu scroll leak fixed.** `.app-rail` is its own scroll container (`overscroll-behavior: contain`, `touch-action`), so
+  scrolling the menu never scrolls the page. The test fails without the fix (page moved 1028 px).
+- **Fold and unfold.** `useMedia` follows the window: the More sheet closes when the window becomes a rail layout (a hidden
+  open modal had left the whole page inert), the app bar always returns, popups switch between sheet and centred live.
+- **Android service-worker bug (found with the free emulators).** `public/sw.js` served every full navigation in the Android
+  app, and the WebView does not send the app's User-Agent on service-worker requests, so after the first load the server
+  returned the website (web header, web prices, Ziina checkout). `PwaRegister` now unregisters the worker inside the apps and
+  reloads once. Needs the preview or live deploy to take effect; installed apps pick it up on their next page load.
+- **iPad.** The iOS target is now universal (`TARGETED_DEVICE_FAMILY = "1,2"`): iPads get the tablet layout instead of a scaled
+  iPhone. The App Store then needs 13-inch iPad screenshots (docs/store-submission.md). Needs a store build (tag `app-v*`).
+- **Payments, checked 2026-12-10.** Code and tests are sound: the apps refuse web checkout (403 `not_in_app`), `/api/app-purchase`
+  refuses non-app and signed-out callers, Ziina's webhook answers. **In-app purchase is not live:** the RevenueCat webhook on
+  dhirwa.ae answers 503 `not_configured`, so `REVENUECAT_WEBHOOK_AUTH`, `NEXT_PUBLIC_REVENUECAT_APPLE_KEY` and
+  `NEXT_PUBLIC_REVENUECAT_GOOGLE_KEY` are not set in Vercel, and the 54 `dhirwa_tier_*` store products must exist (owner steps in
+  docs/store-submission.md §6). Until then the in-app Buy button reports a failure.
+- **Free device testing.** Playwright 8-device screenshot matrix (`e2e/app-shots.spec.ts`); GitHub Actions Android emulators and
+  iOS simulators on the branches `sim-shots-android` and `sim-shots` (results on `*-output` branches); Firebase Test Lab used
+  3 of today's 5 physical runs (owner wants no waste: only confirmed builds). See memory `app-ui-test-pipeline`.
+- **Open:** re-run the emulator and simulator shots on the fixed preview; iOS simulator launch crash (dummy Firebase plist added);
+  Google's scan flagged small touch targets and 13 low-contrast spots (Android wants 48dp, DESIGN.md says 44px); replace the
+  native date picker on sign-up (its cells fail the scan); two-pane layouts on tablets; deploy to `main` and tag `app-v1.1.0`
+  after the owner approves the preview.
+
 ## 2026-12-06: test accounting deleted (owner-confirmed), events tagged by platform
 
 - **Deleted on the live DB, one transaction, owner confirmed the list:** 7 test orders (4 "Test Student" Egypt maths/physics orders,

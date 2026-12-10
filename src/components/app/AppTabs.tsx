@@ -1,13 +1,14 @@
 "use client";
 
 import { ChevronRight, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { ICONS, isCurrent, type RailItem } from "@/components/AppRail";
 import { LocaleSwitch } from "@/components/LocaleSwitch";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Link, usePathname } from "@/i18n/navigation";
 import { haptic } from "./native";
+import { RAIL_QUERY, useMedia } from "./useMedia";
 import { useSheetDrag } from "./useSheetDrag";
 
 export type SheetGroup = { label: string; items: RailItem[] };
@@ -35,6 +36,11 @@ export function AppTabs({ tabs, groups, signOut, labels }: Props) {
   const inSheet = groups.some((g) => g.items.some((i) => isCurrent(pathname, i.href))) && !tabs.some((t) => isCurrent(pathname, t.href));
   const close = useCallback(() => sheet.current?.close(), []);
   useSheetDrag(panel, close);
+  // A modal dialog that CSS hides (the rail layout hides the sheet) would keep the whole page inert: close it first.
+  const railLayout = useMedia(RAIL_QUERY);
+  useEffect(() => {
+    if (railLayout) sheet.current?.close();
+  }, [railLayout]);
 
   return (
     <>

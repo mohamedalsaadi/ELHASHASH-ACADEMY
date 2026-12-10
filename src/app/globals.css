@@ -212,6 +212,13 @@ textarea:focus-visible {
       padding-inline-start: var(--safe-x);
       border-inline-end: 1px solid var(--color-hairline);
       background: var(--color-surface);
+      /* The rail scrolls itself and never the page behind it: only its menu list pans, and it stops at its ends. */
+      overflow: hidden;
+      overscroll-behavior: contain;
+      touch-action: none;
+    }
+    .app-rail > nav {
+      touch-action: pan-y;
     }
     body:has(.app-rail) {
       padding-inline-start: calc(var(--rail-w) + var(--safe-x));
@@ -248,6 +255,7 @@ textarea:focus-visible {
   @media (min-width: 48rem) and (max-height: 35rem) {
     .app-rail {
       overflow-y: auto;
+      touch-action: pan-y;
     }
     .app-rail > nav {
       flex: none;
@@ -293,6 +301,12 @@ textarea:focus-visible {
     padding-inline-start: var(--safe-x);
     border-inline-end: 1px solid var(--color-hairline);
     background: var(--color-surface);
+    overflow: hidden;
+    overscroll-behavior: contain;
+    touch-action: none;
+  }
+  :root[data-app] .app-rail > nav {
+    touch-action: pan-y;
   }
   :root[data-app] body:has(.app-rail) {
     padding-inline-start: calc(var(--rail-w) + var(--safe-x));

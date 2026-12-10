@@ -303,9 +303,10 @@ hides those buttons, so it is not needed. If they ever come back inside the app,
 
 ## Screenshots and images
 
-- **App Store**, iPhone only (the app is set to iPhone; it still runs on iPads in iPhone size, so no iPad
-  screenshots are needed): 3 to 10 screenshots for the **6.9-inch** display, portrait **1320 x 2868** or
-  **1290 x 2796** pixels. Apple scales them down for smaller iPhones.
+- **App Store**, iPhone and iPad (the app is universal since 2026-12-10, so iPad users get the tablet layout, not a
+  scaled iPhone). Screenshots: 3 to 10 for the **6.9-inch** iPhone display, portrait **1320 x 2868** or **1290 x 2796**
+  pixels (Apple scales them down for smaller iPhones), and 3 to 10 for the **13-inch** iPad display, **2064 x 2752**
+  pixels. The iOS simulator run (`.github/workflows/ios-sim-shots.yml`, iPad Pro 13-inch) produces exact iPad sizes.
 - **Google Play**: 2 to 8 phone screenshots, PNG or JPEG, portrait 9:16 (for example **1080 x 1920**), each side
   between 320 and 3840 pixels. A **feature graphic 1024 x 500**. An **icon 512 x 512** PNG:
   `mobile/assets/play-icon-512.png`.

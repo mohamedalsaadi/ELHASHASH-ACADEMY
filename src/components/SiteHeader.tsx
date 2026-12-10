@@ -104,9 +104,21 @@ export async function SiteHeader() {
         ],
       },
     ];
+    // One menu model for every screen size: the tabs and the More groups above feed the phone's tab bar and sheet, and the
+    // tablet / open-fold rail, so the destinations, their order, grouping and icons are the same on all of them.
+    const appRail = session?.user ? (
+      <AppRail
+        main={tabs}
+        groups={groups}
+        sectionName={role === "ADMIN" ? "admin" : role === "INSTRUCTOR" ? "teacher" : role === "PARENT" ? "parent" : undefined}
+        warm
+        signOut={signOutAction}
+        labels={{ nav: t("mainNav"), signOut: t("signOut"), signingOut: t("signingOut"), collapse: t("collapseNav"), expand: t("expandNav") }}
+      />
+    ) : null;
     return (
       <>
-        {rail}
+        {appRail}
         <AppBar roots={tabs.length ? tabs.map((x) => x.href) : ["/"]} backLabel={ta("back")} />
         {session?.user && (
           <AppTabs

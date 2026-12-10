@@ -3,7 +3,8 @@
 import { X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
+import { useMedia } from "@/components/app/useMedia";
 import { useSheetDrag } from "@/components/app/useSheetDrag";
 
 /**
@@ -17,8 +18,7 @@ export function RouteModal({ children }: { children: React.ReactNode }) {
   const changed = useRef(false);
   const panel = useRef<HTMLDivElement>(null);
   // Drag to close only where it is a sheet (phones); from md it is a centred dialog.
-  const [phone, setPhone] = useState(false);
-  useEffect(() => setPhone(matchMedia("(max-width: 47.99rem)").matches), []);
+  const phone = useMedia("(max-width: 47.99rem)");
   const close = useCallback(() => ref.current?.close(), []);
   useSheetDrag(panel, close, phone);
 

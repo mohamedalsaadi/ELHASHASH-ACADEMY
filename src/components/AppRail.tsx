@@ -2,7 +2,7 @@
 
 import {
   Baby, Banknote, Bell, BookOpen, BookText, ChartColumn, ChartLine, CircleUser, Clapperboard, ClipboardList, Database,
-  FileCheck, Funnel, Gauge, GraduationCap, House, Inbox, LayoutDashboard, Library, LifeBuoy, Lightbulb, LogOut, Megaphone,
+  FileCheck, Funnel, Gauge, Mail, ShieldCheck, Trash2, GraduationCap, House, Inbox, LayoutDashboard, Library, LifeBuoy, Lightbulb, LogOut, Megaphone,
   MessageCircleQuestionMark, MessagesSquare, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Radio,
   Receipt, RotateCcw, ScrollText, Settings, Shapes, Sparkles, Star, TicketPercent, UserPen, Users, Wallet, type LucideIcon,
 } from "lucide-react";
@@ -29,6 +29,7 @@ export const ICONS: Record<string, LucideIcon> = {
   "/teacher/live": Radio, "/teacher/premieres": Clapperboard, "/teacher/questions": MessageCircleQuestionMark,
   "/teacher/requests": Inbox, "/teacher/coupons": TicketPercent, "/teacher/profile": UserPen,
   "/parent": Baby, "/parent/requests": MessagesSquare,
+  "/faq": MessageCircleQuestionMark, "/contact": Mail, "/terms": ScrollText, "/privacy": ShieldCheck, "/delete-account": Trash2,
 };
 
 // Section roots match exactly, so "/admin" is not current on every admin page.
@@ -38,10 +39,16 @@ export function isCurrent(pathname: string, href: string) {
   return pathname === href || (!EXACT.has(href) && pathname.startsWith(`${href}/`));
 }
 
+export type RailGroup = { label: string; items: RailItem[] };
+
 type Props = {
   main: RailItem[];
   section?: { name: string; label: string; items: RailItem[] };
-  tools: RailItem[];
+  /** The store apps: the same labelled groups the phone's More sheet shows, so the rail and the sheet never drift apart. */
+  groups?: RailGroup[];
+  /** With `groups`, the section name still marks the rail (the section's own sub-menu hides while the rail shows). */
+  sectionName?: string;
+  tools?: RailItem[];
   signOut: () => Promise<void>;
   labels: { nav: string; signOut: string; signingOut: string; collapse: string; expand: string };
   /** Prefetch the main and tool pages in full so a tap is instant. Apps only: each prefetch is a server render. */
@@ -49,7 +56,7 @@ type Props = {
 };
 
 /** Desktop app shell: one persistent rail, so moving between sections swaps only the main panel. Phones keep the TabBar. */
-export function AppRail({ main, section, tools, signOut, labels, warm = false }: Props) {
+export function AppRail({ main, section, groups = [], sectionName, tools = [], signOut, labels, warm = false }: Props) {
   const pathname = usePathname();
   const locale = useLocale();
 
@@ -94,14 +101,14 @@ export function AppRail({ main, section, tools, signOut, labels, warm = false }:
   };
 
   return (
-    <aside id="app-rail" className="app-rail print:hidden" data-section={section?.name}>
+    <aside id="app-rail" className="app-rail print:hidden" data-section={section?.name ?? sectionName}>
       <div className="rail-wide flex min-h-14 items-center px-3">
         <Link href="/" className="flex min-h-11 items-center rounded-sm text-ink">
           <Wordmark locale={locale} headerMark className="text-[1.35rem]" />
         </Link>
       </div>
 
-      <nav aria-label={labels.nav} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-2 pb-3">
+      <nav aria-label={labels.nav} className="rail-scroll flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-2 pb-3">
         <ul className="grid gap-0.5">{main.map(link)}</ul>
         {section && (
           <div className="grid gap-1">
@@ -109,10 +116,18 @@ export function AppRail({ main, section, tools, signOut, labels, warm = false }:
             <ul className="grid gap-0.5">{section.items.map(link)}</ul>
           </div>
         )}
+        {groups
+          .filter((g) => g.items.length)
+          .map((g) => (
+            <div key={g.label} className="grid gap-1">
+              <p className="rail-label px-3 text-label font-medium text-ink-muted">{g.label}</p>
+              <ul className="grid gap-0.5">{g.items.map(link)}</ul>
+            </div>
+          ))}
       </nav>
 
       <div className="grid gap-0.5 border-t border-hairline px-2 py-3">
-        <ul className="grid gap-0.5">{tools.map(link)}</ul>
+        {tools.length > 0 && <ul className="grid gap-0.5">{tools.map(link)}</ul>}
         <div className="rail-wide flex items-center justify-between gap-2 px-1 pt-2">
           <ThemeToggle />
           <LocaleSwitch />

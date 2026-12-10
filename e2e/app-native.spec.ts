@@ -47,6 +47,63 @@ test.describe("store app native touches", () => {
     await expect(bar).not.toHaveAttribute("data-hidden");
   });
 
+  test("the rail, the tab bar and the More sheet list the same destinations in the same order", async ({ page, loc, signIn }) => {
+    for (const who of ["admin", "studentAe", "teacherAe"] as const) {
+      await signIn(who);
+      await page.goto(`/${loc}${who === "admin" ? "/admin" : who === "teacherAe" ? "/teacher" : "/"}`);
+      const hrefs = (sel: string) => page.locator(sel).evaluateAll((els) => els.map((e) => e.getAttribute("href")));
+      const phone = [...(await hrefs(".app-tabs ul a[href]")), ...(await hrefs("dialog.app-sheet section a[href]"))];
+      const rail = await hrefs(".app-rail nav a[href]");
+      expect(rail, who).toEqual(phone);
+      expect(rail.length).toBeGreaterThan(6);
+    }
+  });
+
+  test("opening the fold with the More sheet open closes it and leaves the page usable", async ({ page, loc, signIn }) => {
+    await signIn("studentAe");
+    await page.goto(`/${loc}`);
+    await page.locator('.app-tabs button[aria-haspopup="dialog"]').dispatchEvent("click");
+    await expect(page.locator("dialog.app-sheet[open]")).toBeVisible();
+    await page.setViewportSize({ width: 724, height: 784 });
+    await expect(page.locator("dialog.app-sheet[open]")).toHaveCount(0);
+    // The page is not inert: a rail link can be clicked and navigates.
+    await page.locator('.app-rail a[href$="/courses"]').click();
+    await expect(page).toHaveURL(/\/courses/);
+    // And back to the single screen: the tabs are there again.
+    await page.setViewportSize({ width: 360, height: 740 });
+    await expect(page.locator(".app-tabs")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  });
+
+  test("the app bar comes back when the window turns into a rail layout", async ({ page, loc, signIn }) => {
+    await signIn("admin");
+    await page.goto(`/${loc}/admin`);
+    const bar = page.locator(".app-bar");
+    await page.mouse.wheel(0, 700);
+    await expect(bar).toHaveAttribute("data-hidden", "true");
+    await page.setViewportSize({ width: 724, height: 784 });
+    await expect(bar).not.toHaveAttribute("data-hidden");
+    expect(await bar.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
+  });
+
+  test("scrolling inside the side menu never scrolls the page behind it", async ({ page, loc, signIn }) => {
+    await signIn("admin");
+    await page.setViewportSize({ width: 724, height: 520 });
+    await page.goto(`/${loc}/admin`);
+    const rail = page.locator(".app-rail");
+    await expect(rail).toBeVisible();
+    const box = (await rail.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 600);
+    // The menu list scrolled itself to its end; the page stayed where it was.
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    // Over the footer buttons (not a scroll area) the page must stay put as well.
+    const foot = (await rail.locator("form").last().boundingBox())!;
+    await page.mouse.move(foot.x + foot.width / 2, foot.y + foot.height / 2);
+    for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 600);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+
   test("the intro plays on the first launch only", async ({ browser, loc }) => {
     // A fresh context with motion allowed: the guard never plays under reduced motion.
     const ctx = await browser.newContext({ userAgent: APP_UA, reducedMotion: "no-preference", viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true });

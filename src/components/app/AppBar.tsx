@@ -5,6 +5,7 @@ import { useLocale } from "next-intl";
 import { useEffect, useState } from "react";
 import { Wordmark } from "@/components/brand/Mark";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { RAIL_QUERY, useMedia } from "./useMedia";
 
 /**
  * The store apps' top bar: the mark on a tab's root screen, a back button on every screen below it.
@@ -18,6 +19,7 @@ export function AppBar({ roots, backLabel }: { roots: string[]; backLabel: strin
   const [title, setTitle] = useState("");
   const [showTitle, setShowTitle] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const railLayout = useMedia(RAIL_QUERY);
 
   useEffect(() => {
     const main = document.getElementById("main-content");
@@ -70,7 +72,8 @@ export function AppBar({ roots, backLabel }: { roots: string[]; backLabel: strin
       cancelAnimationFrame(frame);
     };
   }, []);
-  useEffect(() => setHidden(false), [pathname]);
+  // A new screen, or folding / unfolding / rotating into another layout, always starts with the bar showing.
+  useEffect(() => setHidden(false), [pathname, railLayout]);
 
   function back() {
     // Opened straight on an inner screen (a notification, a shared link): there is no history to go back to.

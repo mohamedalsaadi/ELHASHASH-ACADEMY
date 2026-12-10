@@ -55,6 +55,15 @@ Owner: Android Play Console approved; "optimise the UI for iOS and Android on al
 - **Free device testing.** Playwright 8-device screenshot matrix (`e2e/app-shots.spec.ts`); GitHub Actions Android emulators and
   iOS simulators on the branches `sim-shots-android` and `sim-shots` (results on `*-output` branches); Firebase Test Lab used
   3 of today's 5 physical runs (owner wants no waste: only confirmed builds). See memory `app-ui-test-pipeline`.
+- **Sign-in page redesigned** (same day, owner: "not nice"). `AuthShell` is the shared frame for sign-in, sign-up, reset and
+  token pages: brand mark, centred heading and lede, flat on phones and a card from 48rem; fields 3.25rem tall with icons,
+  a red alert box for errors, "Create account" as its own button. Checked in real Android emulators and the auth e2e specs.
+- **Test APKs update in place.** Debug builds use one fixed public test key (`mobile/android/test-signing.keystore`, the owner's
+  PC debug key, SHA-256 5cf29243...) and CI sets `APP_BUILD` to the run number, so a new APK installs over the old one and keeps
+  the login. Before, every CI APK had a random key and Android refused the update. Not a secret, never signs a store build.
+- **Video "تعذّر تشغيل الفيديو الآن" on the test app.** Site log: `VDOCIPHER_API_SECRET is not set` on the preview deployment (the
+  test APK loads the `app-test` preview). Owner step: add the Preview scope to that variable in Vercel (not to
+  `VDOCIPHER_WHITELIST_HREF`). Production is unaffected.
 - **Open:** re-run the emulator and simulator shots on the fixed preview; iOS simulator launch crash (dummy Firebase plist added);
   Google's scan flagged small touch targets and 13 low-contrast spots (Android wants 48dp, DESIGN.md says 44px); replace the
   native date picker on sign-up (its cells fail the scan); two-pane layouts on tablets; deploy to `main` and tag `app-v1.1.0`

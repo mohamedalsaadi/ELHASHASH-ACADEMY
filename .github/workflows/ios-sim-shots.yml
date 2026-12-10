@@ -33,7 +33,7 @@ jobs:
           xcodebuild -version
       - run: npm ci
         working-directory: mobile
-      - name: Firebase placeholder (well-formed dummy values: an empty file makes Firebase crash the app at launch; never uploaded anywhere)
+      - name: "Firebase placeholder (well-formed dummy values, because an empty file makes Firebase crash the app at launch; never uploaded anywhere)"
         run: |
           cat > mobile/ios/App/App/GoogleService-Info.plist <<'PLIST'
           <?xml version="1.0" encoding="UTF-8"?>

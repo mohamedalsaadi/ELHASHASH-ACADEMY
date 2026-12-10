@@ -30,19 +30,19 @@ const call = (method, params = {}) =>
     ws.addEventListener("message", on);
     ws.send(JSON.stringify({ id, method, params }));
   });
-if (cmd === "navigate") await call("Page.navigate", { url: arg });
+if (cmd === "navigate") await call("Runtime.evaluate", { expression: "location.assign(" + JSON.stringify(arg) + ")" });
 else if (cmd === "eval") console.log(JSON.stringify((await call("Runtime.evaluate", { expression: arg, returnByValue: true })).result.value));
 ws.close();
 JS
 
 # PNG -> a smaller JPEG when ImageMagick is there; otherwise keep the PNG.
 shot() { # <name>
-  adb exec-out screencap -p > "$OUT/$LABEL-$1.png"
+  adb exec-out screencap -p 2> /dev/null | python3 -c "import sys;d=sys.stdin.buffer.read();i=d.find(b'\x89PNG');sys.stdout.buffer.write(d[i:] if i>=0 else d)" > "$OUT/$LABEL-$1.png"
   if command -v convert > /dev/null 2>&1; then
     convert "$OUT/$LABEL-$1.png" -resize 'x1500>' -quality 72 "$OUT/$LABEL-$1.jpg" && rm -f "$OUT/$LABEL-$1.png"
   fi
 }
-METRICS='JSON.stringify({iw:innerWidth,ih:innerHeight,dpr:devicePixelRatio,sw:screen.width,sh:screen.height,app:document.documentElement.dataset.app||null,rail:(function(){var e=document.querySelector(".app-rail");return !!e&&getComputedStyle(e).display!=="none"})(),tabs:(function(){var e=document.querySelector(".app-tabs");return !!e&&getComputedStyle(e).display!=="none"})(),path:location.pathname})'
+METRICS='JSON.stringify({iw:innerWidth,ih:innerHeight,dpr:devicePixelRatio,sw:screen.width,sh:screen.height,app:document.documentElement.dataset.app||null,ua:navigator.userAgent.slice(-24),rail:(function(){var e=document.querySelector(".app-rail");return !!e&&getComputedStyle(e).display!=="none"})(),tabs:(function(){var e=document.querySelector(".app-tabs");return !!e&&getComputedStyle(e).display!=="none"})(),path:location.pathname})'
 dims() { # <name>
   node "$OUT/cdp.mjs" 9333 eval "$METRICS" 2> /dev/null | sed "s/^/$1 /" >> "$OUT/$LABEL-dims.txt" || true
 }
@@ -60,6 +60,10 @@ adb install -r "$APK" > /dev/null
   echo "density: $(adb shell wm density | tr -d '\r' | tail -1)"
 } > "$OUT/$LABEL-device.txt"
 
+for i in $(seq 1 45); do
+  adb shell ping -c 1 -W 2 "${PREVIEW_URL#https://}" > /dev/null 2>&1 && break
+  sleep 2
+done
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
 # First launch of a fresh install: the brand intro plays after the splash.
 sleep 3
@@ -74,21 +78,21 @@ shot "welcome-final"
 PID=$(adb shell pidof "$PKG" | tr -d '\r' | awk '{print $1}')
 adb forward tcp:9333 "localabstract:webview_devtools_remote_$PID" > /dev/null 2>&1 || true
 dims welcome
-for s in courses:/ar/courses signin:/ar/signin course:/ar/courses/ae-12-adv-math; do
+for s in courses:/ar/courses country:/ar/courses/c/ae signin:/ar/signin faq:/ar/faq; do
   name=${s%%:*}
   route=${s#*:}
   node "$OUT/cdp.mjs" 9333 navigate "$BASE$route" 2> /dev/null || true
-  sleep 7
+  sleep 9
   shot "$name"
   dims "$name"
 done
 
 # Landscape: the catalogue page again, rotated.
-adb shell settings put system user_rotation 1 || true
-sleep 4
+adb shell wm user-rotation lock 1 > /dev/null 2>&1 || adb shell settings put system user_rotation 1 || true
+sleep 5
 shot "courses-landscape"
 dims courses-landscape
-adb shell settings put system user_rotation 0 || true
+adb shell wm user-rotation lock 0 > /dev/null 2>&1 || adb shell settings put system user_rotation 0 || true
 
 adb logcat -d -t 400 > "$OUT/$LABEL-logcat.txt" 2> /dev/null || true
 rm -f "$OUT/cdp.mjs"

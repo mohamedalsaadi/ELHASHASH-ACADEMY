@@ -10,7 +10,8 @@
     "appendUserAgent": "DhirwaApp/android"
   },
   "ios": {
-    "appendUserAgent": "DhirwaApp/ios"
+    "appendUserAgent": "DhirwaApp/ios",
+    "allowsLinkPreview": false
   },
   "plugins": {
     "FirebaseMessaging": {

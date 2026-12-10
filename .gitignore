@@ -59,3 +59,6 @@ graphify-out/
 
 # Private business documents. Keep them out of this public repository.
 /Alsaadi Academy Development Plan.docx
+
+# app screenshot matrix (e2e/app-shots.spec.ts)
+/app-shots/

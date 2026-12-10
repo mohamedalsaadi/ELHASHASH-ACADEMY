@@ -69,14 +69,21 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const { locale } = await params;
   setRequestLocale(locale);
   // Signed-in visitors are rewritten to /me, so in the store apps this route is only the signed-out start screen.
-  if (await appPlatform()) return <AppWelcome locale={locale} />;
+  if (await appPlatform()) {
+    // The brand intro plays once per install in the apps (intro-guard.js), then lands in the app bar's mark over the welcome screen.
+    const t = await getTranslations("home");
+    return (
+      <>
+        <Intro skipLabel={t("skipIntro")} rtl={locale === "ar"} />
+        <AppWelcome locale={locale} />
+      </>
+    );
+  }
   const [t, [countries, cachedLatest, cards, [courseCount, lessonCount, subjectCount, teacherCount]]] = await Promise.all([
     getTranslations("home"),
     getHome(),
   ]);
   const latest = cachedLatest.map(reviveSkuDates);
-  // The store apps are learn-only: no invite reward popup and no owner offers.
-  const inApp = Boolean(await appPlatform());
   const ar = locale === "ar";
   const Arrow = ar ? ArrowLeft : ArrowRight;
 
@@ -103,7 +110,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     <main className="overflow-x-clip">
       <JsonLd data={jsonLd} />
       <Intro skipLabel={t("skipIntro")} rtl={ar} />
-      {!inApp && <ReferralPopup />}
+      <ReferralPopup />
       <Motion />
 
       <section className="mx-auto grid max-w-(--container-page) justify-items-center px-4 pt-20 pb-16 text-center md:pt-32">
@@ -187,7 +194,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             ))}
           </ul>
         )}
-        <PromoBand promos={inApp ? [] : cards} locale={locale} variant="CARD" label={t("promotions")} />
+        <PromoBand promos={cards} locale={locale} variant="CARD" label={t("promotions")} />
       </section>
 
       {/* From lesson to mark: the text scrolls, the panel stays. Phones read each panel under its text. */}

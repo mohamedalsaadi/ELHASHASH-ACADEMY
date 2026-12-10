@@ -36,12 +36,12 @@ export function ConfirmButton({ action, children, confirmText, className = "", t
           setOpen(false);
           if (trigger.current?.isConnected) trigger.current.focus();
         }}
-        className="m-auto w-[min(92vw,24rem)] rounded-lg border border-hairline bg-surface p-6 text-ink shadow-float backdrop:bg-black/50"
+        className="app-sheet-phone m-auto w-[min(92vw,24rem)] rounded-lg border border-hairline bg-surface p-6 text-ink shadow-float backdrop:bg-black/50 max-md:mb-0 max-md:w-full max-md:max-w-none max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0 max-md:pb-[max(1.5rem,env(safe-area-inset-bottom))]"
       >
         <h2 id={`${id}-title`} className="font-display text-h3 font-semibold">
           {confirmText}
         </h2>
-        <div className="mt-5 flex flex-wrap justify-end gap-3">
+        <div className="mt-5 flex flex-wrap justify-end gap-3 max-md:flex-col-reverse max-md:[&>*]:w-full">
           <button
             type="button"
             onClick={() => dialog.current?.close()}

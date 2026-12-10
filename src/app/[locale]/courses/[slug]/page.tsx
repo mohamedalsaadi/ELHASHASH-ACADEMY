@@ -343,7 +343,7 @@ export default async function CoursePage({
           </span>
         )}
         <div className="grid gap-4">
-          <Link href="/courses" className="inline-flex min-h-11 w-fit items-center gap-2 text-small text-ink-muted underline-offset-4 hover:underline">
+          <Link href="/courses" data-page-back="" className="inline-flex min-h-11 w-fit items-center gap-2 text-small text-ink-muted underline-offset-4 hover:underline">
             <Arrow aria-hidden="true" className="size-4 rotate-180" />
             {t("title")}
           </Link>

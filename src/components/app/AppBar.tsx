@@ -17,6 +17,7 @@ export function AppBar({ roots, backLabel }: { roots: string[]; backLabel: strin
   const isRoot = roots.includes(pathname);
   const [title, setTitle] = useState("");
   const [showTitle, setShowTitle] = useState(false);
+  const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
     const main = document.getElementById("main-content");
@@ -44,6 +45,33 @@ export function AppBar({ roots, backLabel }: { roots: string[]; backLabel: strin
     };
   }, [pathname]);
 
+  // Like a native app: the bar slides away while reading down and comes back on the first move up. It stays put next to the
+  // rail (tablets and open folds) and while a sheet or popup is open.
+  useEffect(() => {
+    let last = window.scrollY;
+    let frame = 0;
+    const railShown = () => {
+      const rail = document.querySelector(".app-rail");
+      return !!rail && getComputedStyle(rail).display !== "none";
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const y = window.scrollY;
+        if (y < 56 || railShown() || document.querySelector("dialog[open]")) setHidden(false);
+        else if (y > last + 4) setHidden(true);
+        else if (y < last - 4) setHidden(false);
+        last = y;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  useEffect(() => setHidden(false), [pathname]);
+
   function back() {
     // Opened straight on an inner screen (a notification, a shared link): there is no history to go back to.
     if (window.history.length > 1) router.back();
@@ -51,7 +79,7 @@ export function AppBar({ roots, backLabel }: { roots: string[]; backLabel: strin
   }
 
   return (
-    <header className="app-bar glass sticky top-0 z-30 border-b border-hairline/60 pt-[env(safe-area-inset-top)] print:hidden">
+    <header data-hidden={hidden || undefined} className="app-bar glass sticky top-0 z-30 border-b border-hairline/60 pt-[env(safe-area-inset-top)] print:hidden">
       <div className="grid h-14 grid-cols-[3rem_1fr_3rem] items-center px-1">
         {isRoot ? (
           <Link href={roots[0] ?? "/"} className="col-span-2 flex min-h-11 items-center px-3 text-ink">

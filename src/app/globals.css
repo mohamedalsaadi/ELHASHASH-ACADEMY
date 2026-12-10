@@ -337,6 +337,70 @@ html[data-app] :is(.app-bar, .app-tabs, .app-sheet, .app-rail) {
   user-select: none;
   -webkit-touch-callout: none;
 }
+/* The app bar slides up out of the way while reading down (AppBar sets data-hidden); the safe-area strip stays. */
+.app-bar {
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.app-bar[data-hidden] {
+  transform: translateY(calc(-100% + env(safe-area-inset-top)));
+}
+/* In the apps the loading line runs under the bar, not under the status bar. */
+html[data-app] .as-loader {
+  top: calc(env(safe-area-inset-top) + 3.5rem);
+}
+/* Phones: popups rise from the bottom as sheets (RouteModal, ConfirmButton) instead of popping in the middle. */
+@media (max-width: 47.99rem) {
+  .route-modal[open],
+  .app-sheet-phone[open] {
+    animation: app-sheet-up var(--dur-base) var(--ease-out);
+  }
+}
+/* Skeletons: a faint sheen moves across, slowly. Off under reduced motion. */
+.skeleton :is(.card, .bg-raised) {
+  background-image: linear-gradient(90deg, transparent 0%, color-mix(in oklab, var(--color-ground) 55%, transparent) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: skeleton-sheen 1.6s linear infinite;
+}
+@keyframes skeleton-sheen {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton :is(.card, .bg-raised) { animation: none; }
+}
+/* Native details in the apps: no double-tap zoom delay on controls, and fields at 16px or more so iOS never zooms in. */
+html[data-app] :is(a, button, label, summary, [role="button"]) {
+  touch-action: manipulation;
+}
+html[data-app] :is(input, select, textarea) {
+  font-size: max(1rem, 1em);
+}
+/* Phones in the apps: page titles set in the marketing sizes (display, hero) shrink to a native large title. */
+@media (max-width: 47.99rem) {
+  html[data-app] main :is(h1, h2):is(.text-display, .text-hero) {
+    font-size: var(--text-h1);
+  }
+}
+/* The app bar carries the back button, so in-page back links would say it twice. */
+html[data-app] [data-page-back] {
+  display: none;
+}
+/* The app's bars are near-solid: text scrolling under a thin glass read as overlapping labels on phones. */
+html[data-app] :is(.app-tabs, .app-bar) {
+  background-color: color-mix(in oklab, var(--color-surface) 94%, transparent);
+}
+/* Phones in the apps: the page starts just under the bar, not a hero distance below it. */
+@media (max-width: 47.99rem) {
+  html[data-app] #main-content > main {
+    padding-top: 1.25rem;
+  }
+}
+/* Open folds in the apps show the rail, not the tabs, so no room is kept for a tab bar. */
+@media (min-width: 40rem) and (max-width: 47.99rem) {
+  :root[data-app] body:has(.tab-bar) {
+    padding-bottom: 0;
+  }
+}
 /* The bottom sheet slides up from the edge rather than popping in the middle. */
 .app-sheet[open] {
   animation: app-sheet-up var(--dur-base) var(--ease-out);

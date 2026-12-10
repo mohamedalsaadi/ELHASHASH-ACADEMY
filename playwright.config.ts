@@ -15,17 +15,18 @@ export default defineConfig<Fixtures>({
   reporter: [["list"], ["html", { open: "never", outputFolder: "playwright-report" }]],
   use: {
     baseURL: `http://localhost:${PORT}`,
-    // The installed Chrome: no browser download.
-    channel: "chrome",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     reducedMotion: "reduce",
   },
+  // Each project names its browser. The screenshot matrix (e2e/app-shots.spec.ts) has its own project: it launches WebKit
+  // and Chrome itself, and a channel set here would be forced onto WebKit too.
   projects: [
-    { name: "ar-desktop", use: { ...devices["Desktop Chrome"], channel: "chrome", loc: "ar" } },
-    { name: "en-desktop", use: { ...devices["Desktop Chrome"], channel: "chrome", loc: "en" } },
-    { name: "ar-phone", use: { ...devices["Pixel 7"], channel: "chrome", loc: "ar" } },
-    { name: "en-phone", use: { ...devices["Pixel 7"], channel: "chrome", loc: "en" } },
+    { name: "ar-desktop", testIgnore: /app-shots/, use: { ...devices["Desktop Chrome"], channel: "chrome", loc: "ar" } },
+    { name: "en-desktop", testIgnore: /app-shots/, use: { ...devices["Desktop Chrome"], channel: "chrome", loc: "en" } },
+    { name: "ar-phone", testIgnore: /app-shots/, use: { ...devices["Pixel 7"], channel: "chrome", loc: "ar" } },
+    { name: "en-phone", testIgnore: /app-shots/, use: { ...devices["Pixel 7"], channel: "chrome", loc: "en" } },
+    { name: "shots", testMatch: /app-shots.spec.ts/, use: { loc: "ar" } },
   ],
   webServer: {
     command: `npx next dev -p ${PORT}`,

@@ -8,12 +8,14 @@
 // `script-src 'self'` with no 'unsafe-inline'.
 try {
   var d = document.documentElement;
+  // In the store apps every launch is a new session, so there it is once per install instead.
+  var store = d.dataset.app ? localStorage : sessionStorage;
   if (
     !location.search.includes("intro=off") &&
-    (/[?&]intro=/.test(location.search) || !sessionStorage.getItem("as-intro")) &&
+    (/[?&]intro=/.test(location.search) || !store.getItem("as-intro")) &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches
   ) {
-    sessionStorage.setItem("as-intro", "1");
+    store.setItem("as-intro", "1");
     d.dataset.intro = "play";
     var c = function () {
       delete d.dataset.intro;

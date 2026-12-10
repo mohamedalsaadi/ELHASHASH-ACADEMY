@@ -28,7 +28,14 @@ Git history has the rest (`git log --oneline`).
 
 Owner: Android Play Console approved; "optimise the UI for iOS and Android on all devices"; iPhone and iPad users matter most.
 
-- **Redesign (preview on `app-test`, not on `main`):**
+- **Shipped to `main` and tagged `app-v1.1.0` (owner approved, 2026-12-10), including the welcome "the climb":**
+  - Signed-out app start screen: three swipeable pages (what Dhirwa is with real counts, how you learn, reach your peak)
+    over the ridge map drifting on CSS; the swipe lifts the gold point to the peak. No autoplay, Create account and
+    Sign in on every page, two columns from 40rem, still under reduced motion. Code: `Onboarding.tsx`, `Ether.tsx`,
+    `climb.ts` (tested), shared `ridges.ts`, `ProductPanels.tsx`, `home-stats.ts`; the intro lands on `[data-intro-target]`.
+  - Tests: `e2e/app-onboarding.spec.ts`. The iOS simulator run had crashed at launch: the dummy Firebase API key must be 39 chars.
+  - Open: simulator/emulator runs on the final code were still in flight at push time; real-device check on the Honor and an iPhone.
+- **Redesign (earlier, same release):**
   - More menu is a native bottom sheet with drag-to-close (`useSheetDrag`), icon chips, chevrons, and a title.
   - The app bar hides on scroll down, returns on scroll up.
   - Popups are page sheets on phones; confirm dialogs are action sheets.

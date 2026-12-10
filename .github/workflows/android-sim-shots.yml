@@ -1,0 +1,130 @@
+# Screenshots and measured screen sizes of the Android app in real emulators (small phone, large phone, tablet, foldable), on
+# GitHub's free Linux machines. Runs on a push to the `sim-shots-android` branch or by hand. The result is force-pushed to the
+# throwaway branch `sim-shots-android-output` and kept as artifacts. Signed-out screens only: no logins here.
+name: Android emulator shots
+on:
+  push:
+    branches: [sim-shots-android]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android-sim-shots
+  cancel-in-progress: true
+
+env:
+  # The branch preview the test apps load; its address is public.
+  PREVIEW_URL: https://elhashash-academy-git-app-test-elhashash-academy.vercel.app
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+        working-directory: mobile
+      - name: Point the app at the preview
+        working-directory: mobile
+        run: |
+          node -e 'const fs=require("fs"),f="capacitor.config.json",c=JSON.parse(fs.readFileSync(f));c.server.url=process.env.PREVIEW_URL+"/ar";fs.writeFileSync(f,JSON.stringify(c,null,2))'
+          npx cap sync android
+      - name: Debug APK
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug 2>&1 | tail -30
+          test "${PIPESTATUS[0]}" -eq 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sim-apk
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+
+  shots:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: small-phone, profile: "Nexus 5" }
+          - { name: large-phone, profile: pixel_9_pro_xl }
+          - { name: tablet, profile: pixel_tablet }
+          - { name: fold, profile: pixel_fold }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: sim-apk
+          path: apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash mobile/scripts/android-sim-shots.sh ${{ matrix.name }} apk/app-debug.apk out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-${{ matrix.name }}
+          path: out
+          if-no-files-found: ignore
+
+  publish:
+    needs: shots
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shots-*
+          path: out
+          merge-multiple: true
+      - name: Contact sheet and publish to the sim-shots-android-output branch
+        working-directory: out
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo '<!doctype html><meta charset="utf-8"><title>Dhirwa Android emulator shots</title>'
+            echo '<style>body{margin:16px;font:14px system-ui;background:#eee}.row{display:flex;gap:10px;align-items:flex-start;margin-bottom:24px;overflow-x:auto}img{height:480px;border:1px solid #bbb;border-radius:8px;background:#fff}figure{margin:0}pre{background:#fff;padding:8px;overflow:auto}</style>'
+            echo "<h1>Dhirwa Android emulator shots</h1><p>${PREVIEW_URL}</p>"
+            for l in small-phone large-phone tablet fold; do
+              echo "<h2>$l</h2>"
+              [ -f "$l-device.txt" ] && echo "<pre>$(cat "$l-device.txt")</pre>"
+              [ -f "$l-dims.txt" ] && echo "<pre>$(cat "$l-dims.txt")</pre>"
+              echo '<div class="row">'
+              for f in "$l"-*.jpg "$l"-*.png; do
+                [ -f "$f" ] && echo "<figure><img src=\"$f\"><figcaption>$f</figcaption></figure>"
+              done
+              echo '</div>'
+            done
+          } > index.html
+          git init -q
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.example"
+          git checkout -q -b sim-shots-android-output
+          git add -A
+          git commit -qm "Android emulator shots for ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" sim-shots-android-output

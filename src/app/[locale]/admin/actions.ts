@@ -19,6 +19,7 @@ import { CODE_RE } from "@/lib/coupons";
 import { db } from "@/lib/db";
 import { FX_CURRENCIES, aedFromRate } from "@/lib/fx";
 import { toMinor } from "@/lib/format";
+import { isLadderPrice } from "@/lib/app-price";
 import { issueInvite } from "@/lib/invites";
 import { appUrl, emailLayout, sendMail } from "@/lib/mail";
 import { applyPaymentOutcome, revokeOrder } from "@/lib/payments";
@@ -268,7 +269,7 @@ export async function updateSku(form: FormData) {
       month: z.coerce.number().int().min(1).max(12).optional(),
     })
     .parse(Object.fromEntries(form));
-  const sku = await db.sku.findUniqueOrThrow({ where: { id: d.id }, select: { currency: true, courseId: true, aedPrice: true } });
+  const sku = await db.sku.findUniqueOrThrow({ where: { id: d.id }, select: { currency: true, courseId: true, aedPrice: true, price: true } });
   // A teacher sets the price of their own course; the owner sets any.
   await assertCourse(me, sku.courseId);
   const { currency } = sku;
@@ -289,6 +290,12 @@ export async function updateSku(form: FormData) {
     aedPrice = rate ? aedFromRate(localPrice, currency, Number(rate.aedPerUnit)) : sku.aedPrice;
   } else {
     aedPrice = d.aedPrice === undefined ? undefined : null;
+  }
+  // A teacher prices from the ladder (src/lib/app-price.ts) so the app price is exact; keeping the price a package already has is allowed.
+  if (me.role !== "ADMIN") {
+    const charge = currency === "AED" ? localPrice : aedPrice;
+    const before = currency === "AED" ? sku.price : sku.aedPrice;
+    if (charge && charge !== before && !isLadderPrice(charge)) throw new Error("Price is not on the price list");
   }
   await db.sku.update({
     where: { id: d.id },

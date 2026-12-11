@@ -17,6 +17,7 @@ import { assertCourse, requireStaff } from "@/lib/staff";
 import { addLesson, addRental, addSku, addUnit, copyUnit, deleteCourse, deleteLesson, setTeacher, updateCourse, updateLesson, updateSku, updateUnit } from "../../actions";
 import { addRecording, scheduleLive } from "../../../teacher/live/actions";
 import { field, label } from "../../styles";
+import { PriceLadder } from "@/components/ui/PriceLadder";
 import { DeleteButton, PlanPrice, SaveButton } from "../../ui";
 
 export const dynamic = "force-dynamic";
@@ -453,6 +454,7 @@ export default async function AdminCoursePage({ params, searchParams }: { params
       <section className="grid gap-4">
         <h2 className="font-display text-h2 font-semibold">{t("packages")}</h2>
         <p className="max-w-[65ch] text-small text-ink-muted">{t("packagesHint")}</p>
+        <p className="max-w-[65ch] text-small text-ink-muted">{t("ladderHint")}</p>
           {packages.map((s) => (
             <form key={s.id} action={updateSku} className={card}>
               <input type="hidden" name="id" value={s.id} />
@@ -465,25 +467,20 @@ export default async function AdminCoursePage({ params, searchParams }: { params
                   locale={locale}
                   lectures={lecturesIn(course.units, s)}
                   single={single}
+                  ladder={{ allowCustom: isAdmin }}
                 />
-                <label className={label}>
-                  {t("aedPrice")}
-                  <input
-                    name="aedPrice"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    defaultValue={s.aedPrice != null ? s.aedPrice / minorPerUnit("AED") : ""}
-                    dir="ltr"
-                    className={`${field} num`}
-                  />
-                  {s.currency !== "AED" && (
-                    <span className="flex items-center gap-2 text-label font-normal">
-                      <input type="checkbox" name="useRate" className="size-4" />
-                      {t("useRate")}
-                    </span>
-                  )}
-                </label>
+                {/* An AED package is priced by the field above; a teacher prices the other markets' AED charge from the same ladder. */}
+                {(isAdmin || s.currency !== "AED") && (
+                  <div className="grid gap-1 sm:col-span-2">
+                    <PriceLadder name="aedPrice" text={t("aedPrice")} defaultValue={s.aedPrice != null ? s.aedPrice / minorPerUnit("AED") : null} allowCustom={isAdmin} />
+                    {isAdmin && s.currency !== "AED" && (
+                      <span className="flex items-center gap-2 text-label font-normal text-ink-muted">
+                        <input type="checkbox" name="useRate" className="size-4" />
+                        {t("useRate")}
+                      </span>
+                    )}
+                  </div>
+                )}
                 {s.accessType === "SEMESTER" && (
                   <label className={label}>
                     {t("term")}
@@ -585,28 +582,25 @@ export default async function AdminCoursePage({ params, searchParams }: { params
                       <input type="hidden" name="saleFrom" value="" />
                       <input type="hidden" name="saleTo" value="" />
                       {title}
-                      <label className={label}>
-                        {t("price", { currency: s.currency })}
-                        <input name="price" type="number" min="0" step="0.01" defaultValue={s.price / minorPerUnit(s.currency)} required dir="ltr" className={`${field} num w-28`} />
-                      </label>
-                      <label className={label}>
-                        {t("aedPrice")}
-                        <input
-                          name="aedPrice"
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          defaultValue={s.aedPrice != null ? s.aedPrice / minorPerUnit("AED") : ""}
-                          dir="ltr"
-                          className={`${field} num w-28`}
-                        />
-                        {s.currency !== "AED" && (
-                          <span className="flex items-center gap-2 text-label font-normal">
-                            <input type="checkbox" name="useRate" className="size-4" />
-                            {t("useRate")}
-                          </span>
-                        )}
-                      </label>
+                      {s.currency === "AED" ? (
+                        <PriceLadder name="price" text={t("price", { currency: s.currency })} defaultValue={s.price / minorPerUnit("AED")} allowCustom={isAdmin} noneValue="0" />
+                      ) : (
+                        <>
+                          <label className={label}>
+                            {t("price", { currency: s.currency })}
+                            <input name="price" type="number" min="0" step="0.01" defaultValue={s.price / minorPerUnit(s.currency)} required dir="ltr" className={`${field} num w-28`} />
+                          </label>
+                          <div className="grid gap-1">
+                            <PriceLadder name="aedPrice" text={t("aedPrice")} defaultValue={s.aedPrice != null ? s.aedPrice / minorPerUnit("AED") : null} allowCustom={isAdmin} />
+                            {isAdmin && (
+                              <span className="flex items-center gap-2 text-label font-normal text-ink-muted">
+                                <input type="checkbox" name="useRate" className="size-4" />
+                                {t("useRate")}
+                              </span>
+                            )}
+                          </div>
+                        </>
+                      )}
                       <label className={label}>
                         {t("accessDays")}
                         <input name="accessDays" type="number" min="1" max="365" step="1" defaultValue={s.accessDays ?? 7} required dir="ltr" className={`${field} num w-20`} />

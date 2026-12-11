@@ -24,6 +24,13 @@ Git history has the rest (`git log --oneline`).
   - The old plan ideas (monthly plan, "ways to learn") are hidden, not deleted.
   - Migrations stay additive. Keep the `2027-full-release` tag (`f0bf453`).
 
+## 2026-12-11: price ladder for teachers (owner decision), Play app created
+
+- **Why:** a typed website price became the app price x1.24 rounded up to a store step, so a teacher typing AED 25 got AED 39.99 in the apps (29% over). Owner chose a ladder: teachers pick from a list, the app price is exact, iPhone and Android are identical.
+- **What:** `WEB_LADDER` and `isLadderPrice` in `src/lib/app-price.ts` (one whole-AED web price per store tier: 16, 24, 32 ... 1612, 54 steps; test proves each lands exactly on its tier). `src/components/ui/PriceLadder.tsx` replaces the free price boxes for a teacher on the package and rental forms and the AED live seat; each option shows the app price. Non-AED packages pick the AED charge from the same list. The server refuses an off-list price from a teacher in `updateSku` and `setSeatPrice` (keeping a price a course already has is allowed). The owner (ADMIN) can still type any amount; "use today's rate" is owner only.
+- **Not changed:** the owner's live-seat form (`admin/live`), website checkout, the x1.24 factor, webhook. A course priced above the top step (AED 1,612) needs the owner to set it.
+- **Open:** Play app "ذروة Dhirwa" (`ae.dhirwa.app`, free) exists on a **Personal** account: closed test with 12 testers for 14 days before production. Apple Paid Apps Agreement is unsigned, so no in-app products yet. RevenueCat has the project and no store app.
+
 ## 2026-12-11: integration steward, one registry, no more key chasing
 
 Owner: "most if not all API was done during the website build; I am done with API stuff; make an agent that checks the APIs are

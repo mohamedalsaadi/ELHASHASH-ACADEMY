@@ -9,6 +9,7 @@ import { courseZone, formatWhen, minorPerUnit } from "@/lib/format";
 import { canPublishLive } from "@/lib/live";
 import { requireStaff } from "@/lib/staff";
 import { field, label } from "@/components/ui/form";
+import { PriceLadder } from "@/components/ui/PriceLadder";
 import { DeleteButton, SaveButton } from "../../admin/ui";
 import { TeacherNav } from "../TeacherNav";
 import { cancelLive, scheduleLive, setSeatPrice, updateLive } from "./actions";
@@ -193,10 +194,14 @@ export default async function TeacherLivePage({
                   <form action={setSeatPrice} className="flex flex-wrap items-end gap-3 border-t border-hairline pt-4">
                     <input type="hidden" name="id" value={s.sku.id} />
                     <input type="hidden" name="locale" value={locale} />
-                    <label className={label}>
-                      {t("seatPrice", { currency: s.sku.currency })}
-                      <input name="price" type="number" min="0" step="0.01" defaultValue={s.sku.price / minorPerUnit(s.sku.currency)} required dir="ltr" className={`${field} num w-28`} />
-                    </label>
+                    {s.sku.currency === "AED" ? (
+                      <PriceLadder name="price" text={t("seatPrice", { currency: s.sku.currency })} defaultValue={s.sku.price / minorPerUnit("AED")} allowCustom={me.role === "ADMIN"} noneValue="0" />
+                    ) : (
+                      <label className={label}>
+                        {t("seatPrice", { currency: s.sku.currency })}
+                        <input name="price" type="number" min="0" step="0.01" defaultValue={s.sku.price / minorPerUnit(s.sku.currency)} required dir="ltr" className={`${field} num w-28`} />
+                      </label>
+                    )}
                     <label className="flex min-h-11 items-center gap-2 text-label text-ink-muted">
                       <input type="checkbox" name="active" defaultChecked={s.sku.active} className="size-4" />
                       {t("seatOn")}

@@ -30,6 +30,19 @@ export function appTierFor(webAedMinor: number | null): AppTier | null {
   return step === undefined ? null : { productId: `dhirwa_tier_${step}`, price: tierPrice(step) };
 }
 
+/**
+ * The prices a teacher picks from on the website, in whole AED: for each store tier, the highest whole-dirham web price
+ * whose x1.24 still lands on that tier. So the app price is exact (never the 8-29% overshoot a typed price can get) and
+ * the same on iPhone and Android. 54 steps from AED 16 to AED 1612; `app` is what the store charges.
+ */
+export const WEB_LADDER: readonly { web: number; app: number }[] = APP_TIERS_AED.map((step) => ({
+  web: Math.floor(tierPrice(step) / Math.round(APP_PRICE_FACTOR_BP / 100)),
+  app: tierPrice(step) / 100,
+}));
+
+/** Whether a website AED price (minor units) is one of the ladder steps. */
+export const isLadderPrice = (webAedMinor: number) => WEB_LADDER.some((r) => r.web * 100 === webAedMinor);
+
 /** The tier a store product id names, for checking a webhook against the order it pays. */
 export function appTierById(productId: string): AppTier | null {
   const m = /^dhirwa_tier_(\d+)$/.exec(productId);

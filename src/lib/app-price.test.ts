@@ -1,5 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { APP_TIERS_AED, appTierById, appTierFor, storeProceeds } from "./app-price";
+import { APP_TIERS_AED, appTierById, appTierFor, isLadderPrice, storeProceeds, WEB_LADDER } from "./app-price";
+
+describe("WEB_LADDER", () => {
+  it("has one rising step per store tier, and each step sells exactly on its own tier", () => {
+    expect(WEB_LADDER).toHaveLength(APP_TIERS_AED.length);
+    WEB_LADDER.forEach((r, i) => {
+      if (i > 0) expect(r.web).toBeGreaterThan(WEB_LADDER[i - 1].web);
+      expect(appTierFor(r.web * 100)?.price).toBe(Math.round(r.app * 100));
+    });
+  });
+
+  it("keeps the app price within 8% of web x1.24 on every step above AED 100", () => {
+    for (const r of WEB_LADDER.filter((x) => x.web >= 100)) expect(r.app / (r.web * 1.24)).toBeLessThan(1.04);
+  });
+
+  it("knows its own steps and nothing else", () => {
+    expect(isLadderPrice(10_400)).toBe(true); // AED 104 -> app 129.99
+    expect(isLadderPrice(2_500)).toBe(false); // AED 25 is the 29% overshoot case
+    expect(isLadderPrice(0)).toBe(false);
+  });
+});
 
 describe("appTierFor", () => {
   it("rounds web price x1.24 up to the next store tier", () => {

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
 import { wallTime } from "@/lib/admin-input";
+import { isLadderPrice } from "@/lib/app-price";
 import { db } from "@/lib/db";
 import { courseZone, toMinor } from "@/lib/format";
 import { canPublishLive } from "@/lib/live";
@@ -132,12 +133,15 @@ export async function setSeatPrice(form: FormData) {
   const d = z
     .object({ id: z.string(), price: z.coerce.number().min(0).max(1_000_000), active: z.literal("on").optional().transform(Boolean) })
     .parse(Object.fromEntries(form));
-  const sku = await db.sku.findFirstOrThrow({ where: { id: d.id, accessType: "LIVE" }, select: { currency: true, courseId: true } });
+  const sku = await db.sku.findFirstOrThrow({ where: { id: d.id, accessType: "LIVE" }, select: { currency: true, courseId: true, price: true } });
   await assertCourse(me, sku.courseId);
   await assertCanPublish(me, readLocale(form));
+  const price = toMinor(d.price, sku.currency);
+  // A teacher prices an AED seat from the price ladder (src/lib/app-price.ts); keeping the current price is allowed.
+  if (me.role !== "ADMIN" && sku.currency === "AED" && price && price !== sku.price && !isLadderPrice(price)) throw new Error("Price is not on the price list");
   await db.sku.updateMany({
     where: { id: d.id, accessType: "LIVE", liveSession: { cancelledAt: null } },
-    data: { price: toMinor(d.price, sku.currency), active: d.active },
+    data: { price, active: d.active },
   });
   done();
 }

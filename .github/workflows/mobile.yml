@@ -79,9 +79,28 @@ jobs:
             ALIAS=$(echo "$LISTED" | head -1)
             echo "::notice title=Android key alias::ANDROID_KEY_ALIAS is empty or not in the keystore; using the keystore's own alias: $ALIAS"
           fi
+          # The key password. A PKCS12 keystore (keytool's default) protects the key with the store password, so a different
+          # ANDROID_KEY_PASSWORD secret is stale and is ignored. A JKS keystore may have its own: the secret is tried, then
+          # the store password, by opening the key with a signing request (so a stale secret cannot fail the build later).
+          KEYPASS=""
+          if keytool -list -keystore "$KS" -storepass "$ANDROID_KEYSTORE_PASSWORD" 2>/dev/null | grep -qi "type: PKCS12"; then
+            KEYPASS="$ANDROID_KEYSTORE_PASSWORD"
+          else
+            for CAND in "${ANDROID_KEY_PASSWORD:-}" "$ANDROID_KEYSTORE_PASSWORD"; do
+              [ -z "$CAND" ] && continue
+              if keytool -certreq -alias "$ALIAS" -keystore "$KS" -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$CAND" >/dev/null 2>&1; then KEYPASS="$CAND"; break; fi
+            done
+          fi
+          if [ -z "$KEYPASS" ]; then
+            echo "::error title=Android keystore::the key '$ALIAS' cannot be opened with ANDROID_KEY_PASSWORD or ANDROID_KEYSTORE_PASSWORD"
+            exit 1
+          fi
+          if [ "$KEYPASS" != "${ANDROID_KEY_PASSWORD:-}" ]; then
+            echo "::notice title=Android key password::ANDROID_KEY_PASSWORD is empty or does not open the key; using the keystore password"
+          fi
           echo "ANDROID_KEYSTORE_PATH=$KS" >> "$GITHUB_ENV"
           echo "ANDROID_KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
-          echo "ANDROID_KEY_PASSWORD=${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_PASSWORD=$KEYPASS" >> "$GITHUB_ENV"
       - name: Build AAB and debug APK
         working-directory: mobile/android
         env:

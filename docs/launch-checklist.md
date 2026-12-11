@@ -104,8 +104,8 @@ Complete set the app reads, for Vercel **Production and Preview**:
 | `BLOB_READ_WRITE_TOKEN` | yes | homework and exam file uploads |
 | `VDOCIPHER_API_SECRET` | yes | paid video playback |
 | `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_HMAC_SECRET`, `PAYMOB_INTEGRATION_{CARD,WALLET,KIOSK,VALU}` | for Egypt | without them EGP checkout falls back to Stripe |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | yes | test keys |
-| `ZIINA_API_KEY` | beta | AED card payments; `ZIINA_ENABLED=0` switches them off |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | no | hidden behind `STRIPE_ENABLED`; test keys only, never live without the owner |
+| `ZIINA_API_KEY` | yes | the only live gateway (AED cards); `ZIINA_ENABLED=0` switches it off |
 | `STRIPE_CURRENCIES` | if Stripe is on | comma-separated currencies Stripe may take; empty takes none |
 | `STRICT_CURRENCY` | after audit | `1` refuses a SKU whose currency differs from its course country |
 | `SUPPORT_EMAIL`, `SUPPORT_PHONE`, `SUPPORT_WHATSAPP`, `OFFICIAL_CONTACTS` | recommended | support identity and masking allow-list |
@@ -167,8 +167,8 @@ Complete set the app reads, for Vercel **Production and Preview**:
 | **YouTube (nocookie)** | Free lesson embeds | `www.youtube-nocookie.com` | none | lesson player, CSP `frame-src` |
 | **GitHub** | Source and Vercel integration | `<owner>/<repo>` | none | owner rename pending |
 | **npm registry** | Dependencies | `registry.npmjs.org` | none | `package.json`, `package-lock.json` |
-| **Vercel Cron** | none | — | — | `vercel.json` has no crons |
-| **Analytics / Sentry** | Not installed | — | — | deferred |
+| **Vercel Cron** | Seven scheduled jobs (retention, statements, progress, live-day, promote, briefing, teacher-digest) | `/api/cron/*` | none | `vercel.json`; they need `CRON_SECRET` |
+| **Sentry** | Server error reports (a small `fetch` in `src/lib/sentry.ts`, no SDK) | the `SENTRY_DSN` host | error text, route, no bodies | set `SENTRY_DSN` to turn on; `/admin/integrations` shows it |
 
 ### Build notes
 

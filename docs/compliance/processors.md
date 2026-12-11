@@ -17,7 +17,6 @@ and synthetic data are fine before that.
 | Paymob | EGP payments (coded, switched off) | Buyer name, phone, amount | Egypt | Merchant agreement plus DPA | File before `PAYMOB_ENABLED=1` |
 | Stripe | Card payments (coded, test keys only) | Buyer email, amount | Ireland / United States | DPA available | File before any live key |
 | VdoCipher | Paid video playback | Account and video identifiers, playback logs | India / global | DPA available | Accept and file |
-| Daily | Live lecture rooms | Name, room token, join and leave times | United States | DPA available | Accept and file before live classes |
 | Google Gemini | AI-assisted grading, bank-alert reading, and the log coworker (scrubbed site-log lines and public source code, no personal data) | The student answer sent for grading; never the whole account | United States | Google Cloud terms / DPA | Confirm the paid tier. On a free tier, submitted content may be used to improve the model, which is not acceptable for a minor’s work |
 | Google Firebase (Cloud Messaging) | Push notifications to the store apps | The phone's push token, the account it belongs to, and each notice's title and text (may name a course or a student for a parent) | Global (Google) | Firebase Data Processing and Security Terms, accepted in the Firebase console | Accept and file before `FIREBASE_SERVICE_ACCOUNT` is set |
 | RevenueCat | In-app purchase receipts for the store apps (Apple and Google take the payment) | Dhirwa account id, store transaction ids, product, price, country, purchase dates; no card data | United States | DPA available in the RevenueCat dashboard | Accept and file before the first in-app sale |
@@ -34,4 +33,4 @@ and synthetic data are fine before that.
 
 - Is the Gemini key on the paid tier? The answer decides whether submitted homework may be used for training.
 - Does the Ziina merchant agreement include a data-processing annex, or only payment terms?
-- Will live lectures use Daily, or another provider? The DPA follows the choice.
+- Live lectures use a teacher-pasted Zoom, Teams or Meet link (no room API), so the teacher's own account holds that data. Daily was removed.

@@ -55,19 +55,37 @@ jobs:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: if [ -n "$GOOGLE_SERVICES_JSON" ]; then echo "$GOOGLE_SERVICES_JSON" | base64 -d > android/app/google-services.json; fi
       - run: npx cap sync android
+      # The alias is read from the keystore, so a wrong or missing ANDROID_KEY_ALIAS secret can no longer fail the build; the
+      # key password defaults to the store password (the usual case for a PKCS12 keystore).
       - name: Upload key
         if: env.HAS_KEY == 'true'
         env:
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
-          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          KS="$RUNNER_TEMP/upload.jks"
+          echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$KS"
+          LISTED=$(keytool -list -keystore "$KS" -storepass "$ANDROID_KEYSTORE_PASSWORD" 2>/dev/null | grep "PrivateKeyEntry" | cut -d, -f1 || true)
+          if [ -z "$LISTED" ]; then
+            echo "::error title=Android keystore::no private key could be read; ANDROID_KEYSTORE_PASSWORD is wrong or the keystore has no key"
+            exit 1
+          fi
+          ALIAS="$ANDROID_KEY_ALIAS"
+          FOUND=""
+          while IFS= read -r L; do [ "${L,,}" = "${ALIAS,,}" ] && FOUND=1; done <<<"$LISTED"
+          if [ -z "$ALIAS" ] || [ -z "$FOUND" ]; then
+            ALIAS=$(echo "$LISTED" | head -1)
+            echo "::notice title=Android key alias::ANDROID_KEY_ALIAS is empty or not in the keystore; using the keystore's own alias: $ALIAS"
+          fi
+          echo "ANDROID_KEYSTORE_PATH=$KS" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_PASSWORD=${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}" >> "$GITHUB_ENV"
       - name: Build AAB and debug APK
         working-directory: mobile/android
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           # A failed build prints Gradle's own explanation as one public annotation (no secrets in it).

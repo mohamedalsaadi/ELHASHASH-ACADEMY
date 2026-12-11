@@ -24,6 +24,25 @@ Git history has the rest (`git log --oneline`).
   - The old plan ideas (monthly plan, "ways to learn") are hidden, not deleted.
   - Migrations stay additive. Keep the `2027-full-release` tag (`f0bf453`).
 
+## 2026-12-11: integration steward, one registry, no more key chasing
+
+Owner: "most if not all API was done during the website build; I am done with API stuff; make an agent that checks the APIs are
+enough and uses new ones if not."
+
+- **Finding:** the apps are the same server as the website, so every website key (Neon, Auth, Resend, Blob, VdoCipher, Ziina, Gemini,
+  WhatsApp, Turnstile, Sentry, crons) already covers them. The only app-only needs are the store accounts, the Android upload keystore,
+  and in-app purchase (RevenueCat keys, webhook secret, 54 store products). No API replaces those; Apple and Google require them.
+  Production probe on 2026-12-11: health ok, Ziina and Resend-inbound configured, **RevenueCat webhook not configured (503)**, so in-app
+  purchase is off until the owner sets it up (only matters if the apps sell courses).
+- **Built:** `src/lib/integrations.ts` (the registry) with a test that fails if code reads an unregistered setting and a test that
+  both languages describe every service; `/admin/integrations` (owner only, set or not set, never values); `scripts/integrations-probe.mjs`
+  (no-secret check of production); `.claude/agents/integration-steward.md` (the agent; registers at the next session start);
+  `docs/integrations.md` (living summary); AGENTS.md role row.
+- **Android build fix:** `mobile.yml` reads the key alias from the keystore, so a wrong `ANDROID_KEY_ALIAS` secret no longer fails the
+  release build; the key password defaults to the store password. Tested against a throwaway keystore (wrong alias, empty alias,
+  other case, wrong password). Needs to reach `main` and a new tag to take effect.
+- **Cleaned:** dead `DAILY_API_KEY`, missing `.env.example` variables, stale launch-checklist rows (Ziina only, Sentry present, seven crons).
+
 ## 2026-12-10: app UI redesign for every device, one menu model, Android service-worker bug, free device testing
 
 Owner: Android Play Console approved; "optimise the UI for iOS and Android on all devices"; iPhone and iPad users matter most.

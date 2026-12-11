@@ -34,3 +34,4 @@ rewritten first. Do not add a native app or a REST layer before the owner decide
 | Backend & Payments | Prisma schema and queries, auth, Stripe/Paymob, webhooks. |
 | QA | Browser checks in `ar` and `en`, mobile and desktop, vitest, regressions. Reviews every change before the Manager reports it done. |
 | Content/SEO | Copy in `messages/*.json`, metadata, OG images, legal pages. |
+| Integration steward | `.claude/agents/integration-steward.md`. Keeps every outside service and key in line with what the site and the store apps use (`src/lib/integrations.ts`, `/admin/integrations`, `scripts/integrations-probe.mjs`). Never touches secrets, accounts or money; works on a branch. |

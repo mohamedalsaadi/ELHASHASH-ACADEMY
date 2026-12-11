@@ -20,6 +20,7 @@ const TABS = [
   ["suggestions", "/admin/suggestions"],
   ["ai", "/admin/ai"],
   ["logs", "/admin/logs"],
+  ["integrations", "/admin/integrations"],
   ["marketing", "/admin/marketing"],
   ["analytics", "/admin/analytics"],
   ["funnel", "/admin/funnel"],

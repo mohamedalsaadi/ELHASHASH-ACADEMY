@@ -4,7 +4,7 @@ Kept current by the `integration-steward` agent (`.claude/agents/integration-ste
 `src/lib/integrations.ts`; a test fails if code reads a setting that is not in it. The owner sees live set or not set at
 `/admin/integrations`. A no-secret check of production: `node scripts/integrations-probe.mjs https://dhirwa.ae`.
 
-Last full check: 2026-12-11 (from the code; production state not yet probed by the agent).
+Last full check: 2026-12-11, from the code and a production probe (`scripts/integrations-probe.mjs`): health ok, Ziina and Resend inbound configured, **RevenueCat webhook not configured (503)**. The probe covers webhook-backed services only; the rest show at `/admin/integrations`.
 
 ## The website and the apps are one server
 The store apps (Capacitor shells) load the same Next.js server as the website. Neon, Auth, Resend, Blob, VdoCipher, Gemini,

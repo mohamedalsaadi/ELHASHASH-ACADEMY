@@ -1376,6 +1376,7 @@
       "engagement": "Engagement"
     },
     "applications": "Teacher applications",
+    "applicationSrc": "Came from link: {src}",
     "countryRequests": "Country requests",
     "approve": "Approve",
     "reject": "Reject",
@@ -2415,12 +2416,77 @@
   },
   "teach": {
     "title": "Teach on Dhirwa",
+    "metaDescription": "Online tutoring for secondary students. Record your lessons, bring your students, and we launch your course with you: a free stream and a promo video.",
+    "eyebrow": "For secondary school teachers",
+    "eyebrowTerm": "Term 2 in the UAE starts on 4 January",
+    "headline": "You teach. We run the technology.",
+    "lede": "Record your lesson once and bring your students. Lessons, questions, exams, payment and follow-up are in one place.",
+    "ctaApply": "Apply to teach",
+    "ctaHow": "How it works",
+    "video": {
+      "t": "The student's name and number, on the video itself.",
+      "b": "They appear on every protected video you upload, and they move. Anyone who films the screen films the account holder's name with it.",
+      "lesson": "Rules of differentiation",
+      "student": "Noura Khaled"
+    },
+    "features": {
+      "title": "What you can leave to us.",
+      "once": {
+        "t": "Explain the lesson once.",
+        "b": "Your students watch it, replay it during their subscription, then answer its questions.",
+        "lesson": "The lesson",
+        "replay": "Watch again",
+        "quiz": "Questions after the lesson"
+      },
+      "inbox": {
+        "t": "Every message in its place.",
+        "b": "Instead of late-night messages, each question, homework and payment has one place.",
+        "m1": "How do I pay?",
+        "p1": "Payment",
+        "m2": "Where is the homework?",
+        "p2": "Homework",
+        "m3": "I did not get example two",
+        "p3": "Student questions"
+      },
+      "absent": {
+        "t": "See who has been away.",
+        "b": "A list of students who opened no lesson for seven days, plus timed exams.",
+        "head": "Last active",
+        "s1": "Salem Ahmed",
+        "s2": "Mariam Ali",
+        "s3": "Yousef Hassan"
+      }
+    },
+    "how": {
+      "title": "We launch your course with you.",
+      "s1": {
+        "t": "Apply",
+        "b": "We review your application and reply by email."
+      },
+      "s2": {
+        "t": "Build your course",
+        "b": "Add your lessons, questions and exams."
+      },
+      "s3": {
+        "t": "We launch it together",
+        "b": "A free stream that introduces your teaching, and a promo video for your course."
+      },
+      "s4": {
+        "t": "Bring your students",
+        "b": "Share your course link, and each student follows from their own account."
+      }
+    },
+    "applyTitle": "Apply to teach.",
+    "permit": {
+      "t": "For teachers in the UAE",
+      "b": "Private tutoring requires a private teacher work permit from the Ministry of Human Resources and Emiratisation. It is free. If you work at a school, you need its approval and may not privately tutor its students."
+    },
     "intro": "Register, tell us the countries you will teach in, and we review your application. Your account is created once you are approved.",
     "name": "Full name",
     "email": "Email",
     "phone": "Phone number",
-    "countries": "Countries of your subjects",
-    "countriesHint": "Tick every country whose students you want to teach.",
+    "countries": "Countries whose students you want to teach",
+    "countriesHint": "Tick at least one country.",
     "subjects": "Subjects and grades you will teach",
     "bio": "About you (optional)",
     "password": "Password",

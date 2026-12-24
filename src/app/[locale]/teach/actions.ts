@@ -3,6 +3,7 @@
 import bcrypt from "bcryptjs";
 import { BCRYPT_COST } from "@/lib/schemas/auth";
 import { headers } from "next/headers";
+import { currentSrc } from "@/lib/analytics";
 import { maskContacts } from "@/lib/contact-guard";
 import { db } from "@/lib/db";
 import { clientIp } from "@/lib/client-ip";
@@ -47,6 +48,7 @@ export async function applyToTeach(_: TeachState, form: FormData): Promise<Teach
       locale: a.locale,
       bio: a.bio ? maskContacts(a.bio).text : null,
       subjectsNote: a.subjectsNote,
+      src: await currentSrc(),
       countries: { create: countries.map((c) => ({ countryId: c.id })) },
     },
   });

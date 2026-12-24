@@ -91,7 +91,9 @@ export default function middleware(req: NextRequest) {
   // The policy goes on the document; /api and static files are outside the matcher.
   res.headers.set("Content-Security-Policy", csp);
   // The latest ad or share tag, so sign-up and checkout events can say which link brought the person (lib/src-tag.ts).
-  const tag = srcTag(req.nextUrl.searchParams);
+  // Page loads only: a form posts to the same tagged address, and a cookie on that answer makes Next treat it as a
+  // page change. In production the second send from one page then never finished on screen.
+  const tag = req.method === "GET" ? srcTag(req.nextUrl.searchParams) : null;
   if (tag) {
     res.cookies.set(SRC_COOKIE, tag, {
       httpOnly: true,

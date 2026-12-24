@@ -1,8 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
+import { startTransition, useActionState } from "react";
 import { PasswordField } from "@/components/ui/PasswordField";
 import { PhoneField } from "@/components/ui/PhoneField";
 import { Req } from "@/components/ui/Req";
@@ -13,24 +12,15 @@ import { applyToTeach } from "./actions";
 const field = "min-h-11 rounded-sm border border-field bg-surface px-3 text-body text-ink";
 const label = "grid gap-2 text-label text-ink-muted";
 
-function Submit() {
-  const t = useTranslations("teach");
-  const { pending } = useFormStatus();
-  return (
-    <button disabled={pending} className="btn btn-primary">
-      {pending ? t("submitting") : t("submit")}
-    </button>
-  );
-}
-
 export function TeachForm({ countries, locale }: { countries: { id: string; name: string }[]; locale: string }) {
   const t = useTranslations("teach");
   const tc = useTranslations("common");
-  const [state, action] = useActionState(applyToTeach, null);
+  const [state, action, pending] = useActionState(applyToTeach, null);
 
   if (state?.status === "sent") {
     return (
-      <div role="status" className="grid gap-3 rounded-lg border border-hairline bg-surface p-4 shadow-paper">
+      // The long form collapses to this line, so bring it into view and to screen readers.
+      <div role="status" tabIndex={-1} ref={(el) => el?.focus()} className="grid gap-3 outline-none">
         <p>{t("sent")}</p>
         <Link href="/" className="btn btn-outline w-fit">
           {t("goHome")}
@@ -40,7 +30,16 @@ export function TeachForm({ countries, locale }: { countries: { id: string; name
   }
 
   return (
-    <form action={action} className="grid gap-4">
+    <form
+      action={action}
+      // React empties a form after its action runs, even on an error. Sending it by hand keeps what the teacher typed.
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => action(data));
+      }}
+      className="grid gap-4"
+    >
       <Turnstile />
       <input type="hidden" name="locale" value={locale} />
       <p className="text-label text-ink-muted">{tc("requiredNote")}</p>
@@ -57,7 +56,9 @@ export function TeachForm({ countries, locale }: { countries: { id: string; name
         <PhoneField />
       </div>
       <fieldset className="grid gap-2">
-        <legend className="text-label text-ink-muted">{t("countries")}</legend>
+        <legend className="text-label text-ink-muted">
+          <Req>{t("countries")}</Req>
+        </legend>
         <div className="flex flex-wrap gap-x-4 gap-y-1">
           {countries.map((c) => (
             <label key={c.id} className="flex min-h-11 items-center gap-2 text-small text-ink">
@@ -86,7 +87,9 @@ export function TeachForm({ countries, locale }: { countries: { id: string; name
           {t(`errors.${state.status}`)}
         </p>
       )}
-      <Submit />
+      <button disabled={pending} className="btn btn-primary">
+        {pending ? t("submitting") : t("submit")}
+      </button>
     </form>
   );
 }

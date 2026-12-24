@@ -7,13 +7,20 @@ test("teacher application → admin approval → teacher sign-in", async ({ page
   const phone = loc === "ar" ? "0500000101" : "0500000102";
   const name = `E2E Applicant ${loc}`;
 
-  await page.goto(`/${loc}/teach`);
+  await page.goto(`/${loc}/teach?src=ig-tutor-1`);
   await page.locator('input[name="name"]').fill(name);
   await page.locator('input[name="email"]').fill(`applicant-${loc}@example.test`);
   await page.locator('input[type="tel"]').fill(phone);
-  await page.locator('input[name="countryId"]').first().check();
+  // No country ticked: an error, and nothing typed is lost. The answer must not set the tag cookie again: in a
+  // production build that leaves the next send stuck on "sending" (src/middleware.ts).
+  const answer = page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/teach"));
   await page.locator('input[name="subjectsNote"]').fill("Mathematics");
   await page.locator('input[name="password"]').fill("applicant-pass-1");
+  await page.locator("form button").last().click();
+  await expect(page.locator("form [role=alert]")).toBeVisible();
+  expect((await (await answer).headersArray()).filter((h) => h.name.toLowerCase() === "set-cookie" && h.value.startsWith("dh_src="))).toEqual([]);
+  await expect(page.locator('input[name="name"]')).toHaveValue(name);
+  await page.locator('input[name="countryId"]').first().check();
   await page.locator("form button").last().click();
   await expect(page.locator('input[name="subjectsNote"]')).toHaveCount(0);
 
@@ -28,6 +35,7 @@ test("teacher application → admin approval → teacher sign-in", async ({ page
   await page.goto(`/${loc}/admin/teachers`);
   const row = page.locator("li", { hasText: name });
   await expect(row).toBeVisible();
+  await expect(row).toContainText("ig-tutor-1");
   await row.locator("form").first().locator("button").click();
   await expect(page.locator("li", { hasText: name })).toHaveCount(0);
 

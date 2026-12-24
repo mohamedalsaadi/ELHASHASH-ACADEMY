@@ -83,6 +83,17 @@ html[data-intro="skip"] .as-hero-copy > * { animation: as-rise var(--dur-base) v
   .roller-item[aria-hidden="true"] { display: none; }
 }
 
+/* The name on the sample video on /teach hops from place to place, as it does in the real player. */
+@keyframes as-watermark {
+  0%, 22% { transform: translate(-12%, -32%); }
+  26%, 47% { transform: translate(12%, 28%); }
+  51%, 72% { transform: translate(11%, -30%); }
+  76%, 97% { transform: translate(-11%, 30%); }
+  100% { transform: translate(-12%, -32%); }
+}
+.watermark { transform: translate(-12%, -32%); animation: as-watermark 12s var(--ease-out) infinite; }
+@media (prefers-reduced-motion: reduce) { .watermark { animation: none; } }
+
 /* The pulsing dot of a LIVE badge. */
 @keyframes as-live-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 60%, transparent); } 70%, 100% { box-shadow: 0 0 0 0.5rem transparent; } }
 .live-dot { animation: as-live-pulse 1.6s ease-out infinite; }

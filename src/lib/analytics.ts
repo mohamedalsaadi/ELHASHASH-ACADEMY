@@ -8,7 +8,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { platformOf } from "@/lib/app-platform";
 import { db } from "@/lib/db";
 import { DEVICE_COOKIE } from "@/lib/device";
-import { SRC_COOKIE, withSrc } from "@/lib/src-tag";
+import { SRC_COOKIE, srcTag, withSrc } from "@/lib/src-tag";
 
 export type EventName =
   | "signup_viewed"
@@ -94,7 +94,8 @@ export async function logEventLater(input: EventInput) {
  */
 export async function currentSrc(): Promise<string | null> {
   try {
-    return (await cookies()).get(SRC_COOKIE)?.value ?? null;
+    // Cleaned again here: a cookie can be edited by hand, and callers store the tag.
+    return srcTag(new URLSearchParams({ src: (await cookies()).get(SRC_COOKIE)?.value ?? "" }));
   } catch {
     return null;
   }

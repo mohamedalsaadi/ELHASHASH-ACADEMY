@@ -6,7 +6,7 @@ import type { getTranslations } from "next-intl/server";
 
 export type HomeT = Awaited<ReturnType<typeof getTranslations<"home">>>;
 
-function Example({ t }: { t: HomeT }) {
+export function Example({ t }: { t: HomeT }) {
   return <span className="justify-self-start rounded-full bg-raised px-2.5 py-0.5 text-label font-medium text-ink-muted">{t("sample.label")}</span>;
 }
 

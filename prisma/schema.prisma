@@ -1577,6 +1577,8 @@ model TeacherApplication {
   locale       String         @default("ar")
   bio          String?
   subjectsNote String?
+  /// The ad or share tag that brought them (lib/src-tag.ts), e.g. ig-tutor-2.
+  src          String?
   status       ApprovalStatus @default(PENDING)
   rejectReason String?
   reviewedById String?

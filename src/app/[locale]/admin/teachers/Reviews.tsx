@@ -31,6 +31,7 @@ export async function Reviews({ locale }: { locale: string }) {
                   </span>
                   <span className="text-small">{a.countries.map((c) => name(c.country)).join("، ")}</span>
                   <span className="text-small text-ink-muted">{a.subjectsNote}</span>
+                  {a.src && <span className="text-small text-ink-muted">{t("applicationSrc", { src: a.src })}</span>}
                   {a.bio && <span className="max-w-[65ch] text-small text-ink-muted">{a.bio}</span>}
                 </div>
                 <div className="flex flex-wrap items-end gap-3">

@@ -24,6 +24,16 @@ Git history has the rest (`git log --oneline`).
   - The old plan ideas (monthly plan, "ways to learn") are hidden, not deleted.
   - Migrations stay additive. Keep the `2027-full-release` tag (`f0bf453`).
 
+## 2026-12-24: `/teach` sells the platform, and applications keep their ad tag
+
+- **Why:** the owner's tutor reels (T1 to T3) send UAE teachers to `/teach?src=ig-tutor-1|2|3` before Term 2 (4 January). The page was a bare form: none of the promised benefits, and no record of the reel.
+- **Page:** `teach/page.tsx` is now a marketing page: the headline from reel 2, the moving student name on a sample video, three cards (record once, every message in its place, who has been away for seven days), four launch steps, then the same form with the UAE permit note. Sample screens are in `teach/TeachPanels.tsx`, each marked as an example. No prices or share percentage (owner rule for tutor marketing). The Term 2 line turns itself off on 4 January 2027.
+- **Source:** `TeacherApplication.src` (migration `20261224120000_teacher_application_src`, one nullable column) is filled from the `dh_src` cookie and shown on the application card in `/admin/teachers`. `currentSrc` now cleans the cookie value before anyone stores it.
+- **Form:** a failed send used to empty every field, because React resets a form after its action. It now keeps what was typed. Countries are marked as required.
+- **Stuck "sending" fixed (was live, `/signup` too):** the middleware set the `dh_src` cookie on every request with `?src=`, form posts included. A cookie on a server action's answer makes Next refresh the page, and in a production build the second send then never finished on screen. Measured on `/teach` after one corrected mistake: 5 of 5 stuck with a tag, 0 of 15 in the other cases; on `/signup` 1 of 4 with a tag, 0 of 4 without. The cookie is now set on page loads (GET) only. Lead for the open "stale page after a server action" bug: that action sets a cookie too (`ride_country`).
+- **Link preview:** `/teach` has its own title and description when shared.
+- **Open:** the permit note comes from press reports, not the ministry's own text. Visits to `/teach` are not counted per reel, only applications.
+
 ## 2026-12-11: price ladder for teachers (owner decision), Play app created
 
 - **Why:** a typed website price became the app price x1.24 rounded up to a store step, so a teacher typing AED 25 got AED 39.99 in the apps (29% over). Owner chose a ladder: teachers pick from a list, the app price is exact, iPhone and Android are identical.

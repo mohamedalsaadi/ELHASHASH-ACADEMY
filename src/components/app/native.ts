@@ -33,6 +33,20 @@ export function canStoreBuy(): boolean {
   return Boolean(plugin("Purchases") && revenueCatKey());
 }
 
+/** For the error log: whether this phone allows in-app payments (Screen Time, managed phones) and whose store it is on. */
+export async function storeState(): Promise<string> {
+  const rc = plugin("Purchases");
+  const ask = async (name: string) => {
+    try {
+      return ((await rc?.[name]?.()) ?? {}) as { canMakePayments?: boolean; countryCode?: string };
+    } catch {
+      return {};
+    }
+  };
+  const [pay, front] = [await ask("canMakePayments"), await ask("getStorefront")];
+  return `can=${pay.canMakePayments} store=${front.countryCode}`;
+}
+
 export type StoreBuyResult = "bought" | "cancelled";
 
 /**

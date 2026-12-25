@@ -38,6 +38,43 @@ test.describe("in the store app", () => {
     await expect(page.locator("[data-app-buy] button").first()).toBeVisible();
   });
 
+  test("a purchase that fails says why, and is logged with the phone's payment state", async ({ page, loc, signIn }) => {
+    await page.addInitScript(() => {
+      navigator.sendBeacon = () => false; // the log then goes through fetch, which the test can read
+      const Purchases = {
+        isConfigured: async () => ({ isConfigured: false }),
+        configure: async () => {},
+        setAttributes: async () => {},
+        getProducts: async () => ({ products: [{ identifier: "p" }] }),
+        purchaseStoreProduct: async () => {
+          throw Object.assign(new Error("Purchase was cancelled."), { data: { underlyingErrorMessage: "sandbox said no" } });
+        },
+        canMakePayments: async () => ({ canMakePayments: true }),
+        getStorefront: async () => ({ countryCode: "ARE" }),
+      };
+      Object.assign(window, { Capacitor: { isNativePlatform: () => true, getPlatform: () => "android", Plugins: { Purchases } } });
+    });
+    const logged: string[] = [];
+    page.on("request", (r) => {
+      if (r.url().endsWith("/api/log")) logged.push((r.postDataJSON() as { message: string }).message);
+    });
+    let answer: { status: number; json: object } = { status: 429, json: { error: "rate_limited" } };
+    await page.route("**/api/app-purchase", (route) => route.fulfill(answer));
+
+    await signIn("studentAe2");
+    await page.goto(`/${loc}/courses/${COURSE}`);
+    const buy = page.locator("#packages [data-app-buy] button").first();
+    const status = page.locator("#packages p[role=status]").first();
+    await buy.click();
+    await expect(status).toContainText(loc === "ar" ? "محاولات كثيرة" : "Too many tries");
+    await expect.poll(() => logged.join("\n")).toContain("refused 429 rate_limited");
+
+    answer = { status: 200, json: { orderId: "o", productId: "p", appUserId: "u" } };
+    await buy.click();
+    await expect(status).toContainText(loc === "ar" ? "لم يكتمل الشراء" : "did not go through");
+    await expect.poll(() => logged.join("\n")).toContain("can=true store=ARE | sandbox said no");
+  });
+
   test("checkout sends you back to the course, and the checkout API answers 403", async ({ page, loc }) => {
     await page.goto(`/${loc}/courses/${COURSE}`);
     await page.goto(`/${loc}/checkout?sku=does-not-exist`);

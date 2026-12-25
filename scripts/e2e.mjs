@@ -32,6 +32,8 @@ const env = {
   AUTH_GOOGLE_ID: "e2e-google", AUTH_GOOGLE_SECRET: "e2e-google",
   // The RevenueCat webhook secret, so e2e/store-app.spec.ts can post store events like RevenueCat does.
   REVENUECAT_WEBHOOK_AUTH: "e2e-revenuecat",
+  // A dummy public store key: with a stand-in store plugin, the buy button can be pressed in a browser.
+  NEXT_PUBLIC_REVENUECAT_GOOGLE_KEY: "e2e-revenuecat-public",
 };
 const run = (cmd) => execSync(cmd, { stdio: "inherit", env });
 

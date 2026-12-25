@@ -2,12 +2,23 @@
 // readable text. The public pages are covered by tap-targets.spec.ts and public.spec.ts.
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import type { Persona } from "./personas";
+import { sql } from "./db";
+import { PERSONAS, type Persona } from "./personas";
 
 const STUDENT = ["/dashboard", "/me", "/account", "/notifications", "/courses/ae-12-math-e2e", "/suggest"];
 const TEACHER = ["/teacher", "/teacher/questions", "/teacher/earnings", "/teacher/profile", "/teacher/bank", "/teacher/live", "/teacher/coupons"];
 const ADMIN = ["/admin", "/admin/courses", "/admin/catalog", "/admin/orders", "/admin/payouts", "/admin/teachers", "/admin/reviews", "/admin/support", "/admin/settings", "/admin/ai"];
 const PARENT = ["/parent", "/parent/requests"];
+
+// The rest of the signed-in pages, in tests of their own so no single test compiles the whole back office.
+const childId = async () => (await sql<{ id: string }>(`SELECT id FROM "User" WHERE phone = $1`, [PERSONAS.studentAe.phone]))[0].id;
+const MORE: [Persona, () => Promise<string[]>, string][] = [
+  ["studentAe", async () => ["/review", "/checkout", "/contact"], "student"],
+  ["parent", async () => [`/parent/children/${await childId()}`], "parent"],
+  ["teacherAe", async () => ["/teacher/analytics", "/teacher/assignments", "/teacher/assignments/new", "/teacher/exams", "/teacher/requests", "/teacher/subjects"], "teacher"],
+  ["admin", async () => ["/admin/analytics", "/admin/books", "/admin/finance/tax", "/admin/funnel", "/admin/integrations", "/admin/live"], "admin, money and live"],
+  ["admin", async () => ["/admin/marketing", "/admin/questions", "/admin/requests", "/admin/subscribers", `/admin/subscribers/${await childId()}`, "/admin/suggestions"], "admin, people and content"],
+];
 
 async function inspect(page: Page) {
   return page.evaluate(() => {
@@ -112,5 +123,13 @@ for (const [who, paths, label] of personas) {
     test.setTimeout(240_000);
     await signIn(who);
     await walk(page, loc, paths, label);
+  });
+}
+
+for (const [who, paths, label] of MORE) {
+  test(`more signed-in pages of the ${label} are accessible and fit the screen`, async ({ page, loc, signIn }) => {
+    test.setTimeout(240_000);
+    await signIn(who);
+    await walk(page, loc, await paths(), label);
   });
 }

@@ -33,6 +33,8 @@ export default defineConfig<Fixtures>({
     url: `http://localhost:${PORT}/api/health`,
     timeout: 240_000,
     reuseExistingServer: false,
+    // A stand-in answers for Ziina, so checkout can be simulated; no real key and no call leaves the machine.
+    env: { ZIINA_API_KEY: "e2e", NODE_OPTIONS: "--require ./e2e/ziina-stub.cjs" },
     stdout: "ignore",
     stderr: "pipe",
   },

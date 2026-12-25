@@ -25,8 +25,10 @@ type CheckRun = { name: string; status: string; conclusion: string | null };
 
 /** Reduces check runs and commit statuses to one answer. Success needs at least one check and every one passing. */
 export function summariseChecks(allRuns: CheckRun[], statuses: { state: string }[]): { checks: Checks; hasChecks: boolean } {
-  // A cancelled run was replaced by a newer push (the e2e job cancels itself that way); it says nothing about this commit.
-  const runs = allRuns.filter((r) => r.conclusion !== "cancelled");
+  // A cancelled run is dropped only when another run of the same check replaced it. On its own it was stopped, usually by the
+  // time limit, so the check never gave an answer and must not read as green.
+  const answered = new Set(allRuns.filter((r) => r.conclusion !== "cancelled").map((r) => r.name));
+  const runs = allRuns.filter((r) => r.conclusion !== "cancelled" || !answered.has(r.name));
   const bad = new Set(["failure", "timed_out", "action_required", "startup_failure"]);
   const ok = new Set(["success", "neutral", "skipped"]);
   const all = runs.length + statuses.length;

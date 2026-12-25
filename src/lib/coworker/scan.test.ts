@@ -50,9 +50,12 @@ describe("summariseChecks", () => {
     expect(summariseChecks([run("success"), run("skipped")], [{ state: "success" }]).checks).toBe("success");
     expect(summariseChecks([], []).checks).toBe("pending");
   });
-  it("ignores a cancelled run (replaced by a newer push) instead of calling it a failure", () => {
+  it("ignores a cancelled run only when another run of the same check replaced it", () => {
     expect(summariseChecks([run("success"), run("cancelled")], []).checks).toBe("success");
     expect(summariseChecks([run("cancelled")], []).checks).toBe("pending");
+  });
+  it("is not success when a check was stopped at its time limit", () => {
+    expect(summariseChecks([run("success"), { ...run("cancelled"), name: "e2e" }], []).checks).toBe("pending");
   });
   it("is failure when any check failed, pending while one is running", () => {
     expect(summariseChecks([run("success"), run("failure")], []).checks).toBe("failure");

@@ -36,7 +36,7 @@ test("an allowed teacher makes a code for their own course, within their limit",
       `SELECT c."percentOff", c.funding, u.phone AS instructor, co.slug AS course FROM "Coupon" c JOIN "User" u ON u.id = c."instructorId" JOIN "Course" co ON co.id = c."courseId" WHERE c.code = $1`,
       [`OK${tag}`],
     ))[0];
-    expect(row).toEqual({ percentOff: 5, funding: "STANDARD", instructor: PERSONAS.teacherAe.phone, course: "ae-12-math-e2e" });
+    expect(row).toEqual({ percentOff: 5, funding: "TEACHER", instructor: PERSONAS.teacherAe.phone, course: "ae-12-math-e2e" });
   } finally {
     await setFlag(false);
   }

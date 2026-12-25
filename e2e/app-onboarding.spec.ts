@@ -48,7 +48,8 @@ test.describe("the apps' welcome", () => {
       await page.goto(`/${loc}?intro=off`);
       await expect(page.locator(".onboard")).toBeVisible();
       const m = await page.evaluate(() => ({
-        doc: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        // The page box, not clientWidth: on desktop `scrollbar-gutter: stable` keeps 15px that clientWidth still counts.
+        doc: document.documentElement.scrollWidth - document.documentElement.getBoundingClientRect().width,
         clipped: [...document.querySelectorAll<HTMLElement>(".onboard-ctas .btn")].filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent),
       }));
       expect(m.doc).toBe(0);

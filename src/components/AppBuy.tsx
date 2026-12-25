@@ -72,7 +72,9 @@ function BuyButton({ skuId, label, price, t }: { skuId: string; label: string | 
       }
       setState({ kind: "late" });
     } catch (e) {
-      reportClient("client.app", `purchase ${skuId}: ${errorText(e)}`);
+      // The store plugin keeps Apple's or Google's own reason in `data`; its message alone only says "cancelled".
+      const data = (e as { data?: { underlyingErrorMessage?: string } } | null)?.data;
+      reportClient("client.app", `purchase ${skuId}: ${errorText(e)} | ${data?.underlyingErrorMessage || JSON.stringify(data ?? null)}`);
       setState({ kind: "error", message: t("buyFailed") });
     }
   }

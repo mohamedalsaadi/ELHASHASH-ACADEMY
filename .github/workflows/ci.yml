@@ -24,8 +24,15 @@ jobs:
       - run: npm run build
   e2e:
     # Browser tests on a throwaway local Postgres (scripts/e2e.mjs); uses the Chrome already on the runner.
+    # Each job runs half of one Playwright project on its own database and server: all four in a row outgrew the time limit.
+    # The fifth project, `shots`, is on demand only (APP_SHOTS=1) and always skips here.
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [ar-desktop, en-desktop, ar-phone, en-phone]
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,11 +41,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx prisma generate
-      - run: npm run e2e
+      - run: npm run e2e -- --project=${{ matrix.project }} --shard=${{ matrix.shard }}/2
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.project }}-${{ matrix.shard }}
           path: |
             playwright-report
             test-results

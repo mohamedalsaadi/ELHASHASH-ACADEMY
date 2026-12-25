@@ -24,6 +24,18 @@ Git history has the rest (`git log --oneline`).
   - The old plan ideas (monthly plan, "ways to learn") are hidden, not deleted.
   - Migrations stay additive. Keep the `2027-full-release` tag (`f0bf453`).
 
+## 2026-12-25: the CI browser tests finish again (split into eight jobs)
+
+- **Why:** the `e2e` job has given no pass or fail since 13 November. GitHub cancelled it at its 45-minute limit on every push, and a cancelled job skips the report upload.
+- **Cause:** too much serial work, not a hang. The suite grew from 100 tests (14.8 and 18.3 min, green, early November) to 629, all in one job with one worker. The last run that finished (12 November) took 36.4 min. At the green runs' 9 to 11 s per test, 629 tests need about 93 to 115 min. First compiles in `next dev` add to it (37 s for the first test on a cold start) but are not the main cost.
+- **What:** `.github/workflows/ci.yml` runs one job per Playwright project and half (`--project=X --shard=N/2`). Each job has its own machine, database and server; still one worker. No spec is skipped and the 45-minute limit is unchanged. The one `shots` test is on demand (`APP_SHOTS=1`) and always skipped in CI, so it has no job. To run one job by hand: `npm run e2e -- --project=ar-phone --shard=1/2`.
+- **Checks:** all eight halves run locally on fresh databases, two at a time: 12 to 18 min each. The halves of each project hold its 157 tests exactly once. `tsc`, lint, 792 unit tests and the build pass. Expected in CI: about 13 to 20 min per job, from the CI rate plus setup. The real proof is a CI run after the owner approves a push.
+- **Open, the next CI run will finish red:** two specs fail for reasons unrelated to time.
+  - `teacher-coupons.spec.ts:14` (all four projects): expects a teacher's code to be funded `STANDARD`; since ec057ef (19 November) the app sets `TEACHER` on purpose. The spec is out of date.
+  - `app-onboarding.spec.ts:46` (both desktop projects, four sizes): page width measures -15 instead of 0. Likely the `scrollbar-gutter: stable` rule in `globals.css`; not confirmed, and only seen on Windows so far.
+  - `live.spec.ts:49` failed once and passed on retry (ar-phone).
+- **Open, Sentinel:** `summariseChecks` in `src/lib/coworker/github.ts` ignores cancelled checks, so a timed-out `e2e` counted as green for its auto-merge.
+
 ## 2026-12-24: `/teach` sells the platform, and applications keep their ad tag
 
 - **Why:** the owner's tutor reels (T1 to T3) send UAE teachers to `/teach?src=ig-tutor-1|2|3` before Term 2 (4 January). The page was a bare form: none of the promised benefits, and no record of the reel.

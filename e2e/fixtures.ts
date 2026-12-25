@@ -5,6 +5,18 @@ export type Fixtures = { loc: "ar" | "en" };
 
 export const test = base.extend<Fixtures & { signIn: (who: Persona) => Promise<void> }>({
   loc: ["ar", { option: true }],
+  page: async ({ page }, use) => {
+    // While `next dev` compiles a route for the first time it can read its own half-written manifest and answer 500 once.
+    // Only that error is retried: any other 500 is the app's and must fail the test.
+    const goto = page.goto.bind(page);
+    page.goto = async (url, options) => {
+      const res = await goto(url, options);
+      if (res?.status() === 500 && (await res.text().catch(() => "")).includes("Unexpected end of JSON input")) return goto(url, options);
+      return res;
+    };
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    await use(page);
+  },
   signIn: async ({ page, loc }, use) => {
     // `use` here is Playwright's fixture callback, not a React hook.
     // eslint-disable-next-line react-hooks/rules-of-hooks

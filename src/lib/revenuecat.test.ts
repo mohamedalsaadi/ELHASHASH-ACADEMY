@@ -83,6 +83,16 @@ describe("handleRevenueCatEvent: purchase", () => {
     expect(h.applyPaymentOutcome).not.toHaveBeenCalled();
   });
 
+  it("leaves a refunded order as it is: its own purchase is a replay, another one needs the owner", async () => {
+    const refunded = { ...pending, status: "REFUNDED", gatewayOrderId: "rc:tx-1" };
+    h.db.order.findFirst.mockResolvedValue(refunded);
+    expect(await handleRevenueCatEvent(buy())).toBe("replay");
+    expect(await handleRevenueCatEvent(buy({ id: "evt-2", transaction_id: "tx-2" }))).toBe("unmatched");
+    h.db.order.findFirst.mockReset();
+    expect(h.db.order.update).not.toHaveBeenCalled();
+    expect(h.applyPaymentOutcome).not.toHaveBeenCalled();
+  });
+
   it("never pays a second order with the same store transaction", async () => {
     h.db.order.findFirst.mockResolvedValueOnce(pending);
     h.db.order.update.mockRejectedValueOnce(new Prisma.PrismaClientKnownRequestError("Unique", { code: "P2002", clientVersion: "test" }));

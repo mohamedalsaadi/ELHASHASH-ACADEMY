@@ -79,9 +79,9 @@ function fakeDatabase(seed: Partial<typeof order> = {}, opts: { throwOnEntitleme
     },
     order: {
       findUniqueOrThrow: async () => ({ ...state, items: [line] }),
-      updateMany: async ({ where, data }: { where: { status?: { not?: string } | string }; data: Row }) => {
-        const not = (where.status as { not?: string } | undefined)?.not;
-        if (not && state.status === not) return { count: 0 };
+      updateMany: async ({ where, data }: { where: { status?: { notIn?: string[] } | string }; data: Row }) => {
+        const notIn = (where.status as { notIn?: string[] } | undefined)?.notIn;
+        if (notIn?.includes(state.status)) return { count: 0 };
         const is = typeof where.status === "string" ? where.status : null;
         if (is && state.status !== is) return { count: 0 };
         state.status = data.status as string;

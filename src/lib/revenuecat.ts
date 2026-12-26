@@ -66,6 +66,12 @@ async function purchase(event: RcEvent): Promise<RcResult> {
     return "unmatched";
   }
   if (order.status === "PAID") return "replay";
+  if (order.status === "REFUNDED") {
+    // The purchase that was refunded, told again, is nothing new. Another purchase on a refunded order needs the owner.
+    if (order.gatewayOrderId === `rc:${event.transaction_id}`) return "replay";
+    await logWarn("payment.orphan", "a store purchase names an order that is already refunded", { level: "ERROR", userId: event.app_user_id, meta: { eventId: event.id, orderId: order.id } });
+    return "unmatched";
+  }
 
   // What the store kept, when it says (fractions); otherwise the order keeps the 5% VAT + 15% estimate.
   const fee =

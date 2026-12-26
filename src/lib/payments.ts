@@ -1,7 +1,7 @@
 import { Prisma } from "@/generated/prisma/client";
 import { accessEnd, learnerOf } from "@/lib/access";
 import { logEvent } from "@/lib/analytics";
-import { logError } from "@/lib/log-error";
+import { logError, logWarn } from "@/lib/log-error";
 import { db } from "@/lib/db";
 import { allocate, issueCreditNote, issueDocument } from "@/lib/documents";
 import { DEFAULT_FINANCE, splitLine, type FinanceConfig } from "@/lib/finance";
@@ -16,7 +16,8 @@ export type PaymentOutcome =
 /**
  * Applies one gateway event to an order. Safe to call any number of times, from webhooks
  * or from the result page: the unique eventId drops replays, and the PAID transition is a
- * conditional update, so access is granted exactly once even when two callers race.
+ * conditional update, so access is granted exactly once even when two callers race. A refunded order never
+ * goes back to PAID: a payment message after that changes nothing and is logged for the owner.
  * Returns false when the event was already recorded.
  */
 export async function applyPaymentOutcome(
@@ -27,6 +28,7 @@ export async function applyPaymentOutcome(
   opts: { ledger?: boolean } = {},
 ): Promise<boolean> {
   let replay = false;
+  let afterRefund = false;
   // Null unless this call is the one that flipped the order to PAID.
   const paid = await db.$transaction(async (trx) => {
     // The event id is the only unique key in this transaction, so a P2002 from this insert is a replay.
@@ -60,9 +62,10 @@ export async function applyPaymentOutcome(
         }
         const paidAt = new Date();
         const { count } = await trx.order.updateMany({
-          where: { id: order.id, status: { not: "PAID" } },
+          where: { id: order.id, status: { notIn: ["PAID", "REFUNDED"] } },
           data: { status: "PAID", paidAt },
         });
+        afterRefund = count === 0 && order.status === "REFUNDED";
         if (count === 1) {
           await trx.entitlement.createMany({
             data: order.items.map((i) => ({
@@ -222,6 +225,9 @@ export async function applyPaymentOutcome(
       console.error("[documents] invoice issue failed", orderId, e);
       await logError("payment.invoice", e, { message: "payment settled but the invoice was not issued", meta: { orderId } });
     }
+  }
+  if (afterRefund) {
+    await logWarn("payment.after_refund", "a payment message arrived for an order that is already refunded; nothing was changed", { level: "ERROR", meta: { orderId, eventId } });
   }
   if (replay) return false;
   return true;

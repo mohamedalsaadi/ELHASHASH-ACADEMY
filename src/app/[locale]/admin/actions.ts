@@ -461,7 +461,8 @@ export async function markOrderPaid(form: FormData) {
   const me = await requireAdmin();
   const { id } = z.object({ id: z.string() }).parse(Object.fromEntries(form));
   const order = await db.order.findUniqueOrThrow({ where: { id }, select: { id: true, status: true, total: true, vat: true, currency: true } });
-  if (order.status === "PAID") return;
+  // The page offers this on an unpaid order only; one opened earlier may show an order that has moved on.
+  if (order.status !== "PENDING") return;
   // The gateway charges the net total plus VAT, so a manual settlement must match it.
   await applyPaymentOutcome(order.id, `manual:${randomUUID()}`, { kind: "paid", amount: order.total + order.vat, currency: order.currency }, { admin: me.id });
   done();

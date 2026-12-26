@@ -39,6 +39,17 @@ export const KNOWN_PROBLEMS: KnownProblem[] = [
     files: ["src/app/api/checkout/route.ts"],
   },
   {
+    code: "PAY_AFTER_REFUND",
+    match: /payment\.after_refund/i,
+    severity: "high",
+    who: "owner",
+    titleEn: "A payment message arrived for an order that is already refunded",
+    titleAr: "وصل إشعار دفع لطلب أُعيد مبلغه بالفعل",
+    fixEn: "The order stayed refunded and the course stayed closed. Look in the Ziina app: if the customer paid a second time, refund that payment there.",
+    fixAr: "بقي الطلب مُعادًا والدورة مغلقة. راجع تطبيق Ziina: إن دفع العميل مرة ثانية فأعد المبلغ من هناك.",
+    files: ["src/lib/payments.ts"],
+  },
+  {
     code: "PAY_MISMATCH",
     match: /payment\.mismatch/i,
     severity: "high",

@@ -28,5 +28,5 @@ test("the suggestion box refuses a note that is too short", async ({ page, loc }
   await page.locator('textarea[name="message"]').evaluate((el: HTMLTextAreaElement) => el.removeAttribute("minlength"));
   await page.fill('textarea[name="message"]', "short");
   await page.locator("form button").last().click();
-  await expect(page.locator('[role="alert"]')).toBeVisible();
+  await expect(page.locator('main [role="alert"]')).toBeVisible();
 });

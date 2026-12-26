@@ -4,6 +4,8 @@ import { defineConfig, devices } from "@playwright/test";
 import type { Fixtures } from "./e2e/fixtures";
 
 const PORT = 3200;
+// CI tests what visitors get. `next dev` compiles while the tests run, and there its own files were left broken for good.
+const PROD = !!process.env.CI;
 
 export default defineConfig<Fixtures>({
   testDir: "e2e",
@@ -29,12 +31,12 @@ export default defineConfig<Fixtures>({
     { name: "shots", testMatch: /app-shots.spec.ts/, use: { loc: "ar" } },
   ],
   webServer: {
-    command: `npx next dev -p ${PORT}`,
+    command: PROD ? `npx next build && npx next start -p ${PORT}` : `npx next dev -p ${PORT}`,
     url: `http://localhost:${PORT}/api/health`,
-    timeout: 240_000,
+    timeout: PROD ? 600_000 : 240_000,
     reuseExistingServer: false,
     // A stand-in answers for Ziina, so checkout can be simulated; no real key and no call leaves the machine.
-    env: { ZIINA_API_KEY: "e2e", NODE_OPTIONS: "--require ./e2e/ziina-stub.cjs" },
+    env: { NODE_ENV: PROD ? "production" : "development", ZIINA_API_KEY: "e2e", NODE_OPTIONS: "--require ./e2e/ziina-stub.cjs" },
     stdout: "ignore",
     stderr: "pipe",
   },

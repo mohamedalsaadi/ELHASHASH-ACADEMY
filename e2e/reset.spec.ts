@@ -11,7 +11,8 @@ test("a reset link sets a new password, and works only once", async ({ page, loc
 
   await signInAs(page, loc, phone, "brand-new-pass-1");
 
-  // The same link is spent.
+  // The same link is spent. The page after sign-in loads first: its answers set the session cookie again.
+  await page.waitForLoadState("networkidle");
   await page.context().clearCookies();
   await page.goto(`/${loc}/reset/${raw}`);
   await page.locator('input[name="password"]').fill("another-pass-123");

@@ -1,5 +1,6 @@
 // End-to-end run on a throwaway database: starts a local Postgres in a temp folder, applies the migrations, seeds
-// the catalog and the test personas (e2e/seed.ts), runs Playwright against `next dev` on port 3200, then deletes it.
+// the catalog and the test personas (e2e/seed.ts), runs Playwright on port 3200, then deletes it. Against `next dev`, or a
+// production build when CI=1, which is what the CI jobs do.
 // It never reads DATABASE_URL from .env.local: the production database is never touched.
 // Usage: node scripts/e2e.mjs [playwright args]
 import EmbeddedPostgres from "embedded-postgres";

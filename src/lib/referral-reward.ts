@@ -1,4 +1,5 @@
 import type { Coupon } from "@/generated/prisma/client";
+import { openOrdersWith, sameSkus } from "./coupon-resolve";
 import { couponState } from "./coupons";
 import { db } from "./db";
 import { applyPlatformDiscount, effectivePrice, type PricedCart, type Priceable } from "./pricing-engine";
@@ -14,8 +15,11 @@ export type RewardOutcome =
   /** Another discount is already on the cart, so the reward waits for a cart without one. */
   | { kind: "saved"; coupon: Coupon };
 
-/** The person's oldest reward that is still usable: not expired and never redeemed on a paid order. */
-export async function findReward(userId: string, now = new Date()): Promise<Coupon | null> {
+/**
+ * The person's oldest reward that is still usable: not expired and never redeemed on a paid order. For a cart, a reward
+ * on their unfinished order for other packages is skipped, so the page never shows a price that checkout refuses.
+ */
+export async function findReward(userId: string, now = new Date(), cart?: string[]): Promise<Coupon | null> {
   const rewards = await db.coupon.findMany({
     where: { ownerId: userId, funding: "PLATFORM", active: true, code: { startsWith: REWARD_PREFIX } },
     orderBy: { createdAt: "asc" },
@@ -23,7 +27,9 @@ export async function findReward(userId: string, now = new Date()): Promise<Coup
   });
   for (const c of rewards) {
     const paid = await db.order.count({ where: { couponId: c.id, status: "PAID" } });
-    if (couponState(c, paid, paid, now) === "ok") return c;
+    if (couponState(c, paid, paid, now) !== "ok") continue;
+    if (cart && (await openOrdersWith(c.id, userId, now)).some((o) => !sameSkus(o.items.map((i) => i.skuId), cart))) continue;
+    return c;
   }
   return null;
 }
@@ -59,6 +65,6 @@ export function planReward(coupon: Coupon, priced: PricedCart, skus: ReadonlyMap
 
 /** The checkout page and the checkout API both call this, so they always agree on the amount. */
 export async function autoReward(userId: string, priced: PricedCart, skus: ReadonlyMap<string, RewardSku>, platformShareBp: number, now = new Date()) {
-  const coupon = await findReward(userId, now);
+  const coupon = await findReward(userId, now, priced.lines.map((l) => l.skuId));
   return coupon ? planReward(coupon, priced, skus, platformShareBp, now) : null;
 }

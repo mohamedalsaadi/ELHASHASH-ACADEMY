@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { platformOf } from "@/lib/app-platform";
 import { currentSrc, logEvent } from "@/lib/analytics";
 import { priceSkus } from "@/lib/checkout";
+import { claimCoupon, CODE_HOLD_MS, CODE_LINK_MS, openOrdersWith, sameSkus } from "@/lib/coupon-resolve";
 import { checkBuyer } from "@/lib/checkout-buyer";
 import { cookies } from "next/headers";
 import { REFERRAL_COOKIE, resolveDiscount, resolveReferral } from "@/lib/referral";
@@ -18,7 +19,7 @@ import { TERMS_VERSION } from "@/lib/legal";
 import { isLimited, recordAttempt } from "@/lib/rate-limit";
 import { checkoutSchema } from "@/lib/schemas/checkout";
 import { stripe } from "@/lib/stripe";
-import { createIntent, ziinaCapReached } from "@/lib/ziina";
+import { createIntent, syncPaymentIntent, ziinaCapReached } from "@/lib/ziina";
 import { logError, logWarn } from "@/lib/log-error";
 
 // Kiosk orders wait for cash; after this window the reference is treated as expired.
@@ -135,10 +136,36 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "cap_reached" }, { status: 409 });
   }
 
+  const origin = process.env.APP_URL || new URL(req.url).origin;
+  const resultUrl = (orderId: string) => `${origin}/${locale}/checkout/result?order=${orderId}`;
+
+  // Back with the same cart and code: lead to the payment that is already open instead of using the code a second time.
+  if (couponId) {
+    const cart = priced.lines.map((l) => l.skuId);
+    const mine = (await openOrdersWith(couponId, session.user.id)).find(
+      (o) => o.gateway === "ZIINA" && o.gatewayOrderId && o.beneficiaryId === beneficiaryId && o.total + o.vat === payable && sameSkus(o.items.map((i) => i.skuId), cart),
+    );
+    if (mine) {
+      let intent;
+      try {
+        intent = (await syncPaymentIntent(mine))!.intent;
+      } catch (e) {
+        await logError("payment.gateway", e, { message: "ZIINA lookup of an open payment failed", userId: session.user.id, meta: { orderId: mine.id } });
+        return NextResponse.json({ error: "gateway_unavailable" }, { status: 502 });
+      }
+      if (intent.status === "completed" || intent.status === "pending") return NextResponse.json({ orderId: mine.id, checkoutUrl: resultUrl(mine.id) });
+      if (intent.status.startsWith("requires_") && intent.redirect_url) return NextResponse.json({ orderId: mine.id, checkoutUrl: intent.redirect_url });
+    }
+  }
+
   const user = await db.user.findUniqueOrThrow({ where: { id: session.user.id } });
   // What the gateway charges for a line: the pre-platform-discount net minus the funded part.
   const net = (l: (typeof priced.lines)[number]) => l.price - l.discount - l.couponDiscount - l.platformDiscount;
   const order = await db.$transaction(async (trx) => {
+    if (couponId) {
+      const state = await claimCoupon(trx, couponId, user.id);
+      if (state !== "ok") return state;
+    }
     const created = await trx.order.create({
       data: {
         userId: user.id,
@@ -158,7 +185,7 @@ export async function POST(req: Request) {
         vatRateBp: vat > 0 ? tax.vatRateBp : 0,
         taxCountryCode: tax.taxCountryCode,
         couponId,
-        expiresAt: free ? null : new Date(Date.now() + (gateway === "STRIPE" ? STRIPE_TTL_S * 1000 : PENDING_TTL_MS)),
+        expiresAt: couponId && gateway !== "PAYMOB" ? new Date(now.getTime() + CODE_HOLD_MS) : new Date(Date.now() + (gateway === "STRIPE" ? STRIPE_TTL_S * 1000 : PENDING_TTL_MS)),
         // price stays pre-referral so teacher pay is calculated the same way as any other sale.
         items: {
           create: priced.lines.map((l) => ({
@@ -194,6 +221,11 @@ export async function POST(req: Request) {
     }
     return created;
   });
+  if (typeof order === "string") {
+    // Their own unfinished order holds the code: say so, rather than "already used".
+    const mine = (await openOrdersWith(couponId!, user.id)).length > 0;
+    return NextResponse.json({ error: mine ? "coupon_pending" : `coupon_${order}` }, { status: mine ? 409 : 400 });
+  }
 
   await logEvent({
     name: "checkout_started",
@@ -202,13 +234,10 @@ export async function POST(req: Request) {
     props: { gateway, currency: priced.currency, lines: priced.lines.length, amount: payable, src: await currentSrc() },
   });
 
-  const origin = process.env.APP_URL || new URL(req.url).origin;
-  const resultUrl = `${origin}/${locale}/checkout/result?order=${order.id}`;
-
   if (free) {
     // Record the zero payment through the same path as a webhook, so entitlements are granted exactly once.
     await applyPaymentOutcome(order.id, `free:${order.id}`, { kind: "paid", amount: 0, currency: priced.currency }, { free: true, couponId });
-    return NextResponse.json({ orderId: order.id, checkoutUrl: resultUrl });
+    return NextResponse.json({ orderId: order.id, checkoutUrl: resultUrl(order.id) });
   }
 
   // Zero-value lines are dropped: Stripe rejects a zero unit amount, and the sum is still the order total.
@@ -237,8 +266,8 @@ export async function POST(req: Request) {
           quantity: 1,
           price_data: { currency: priced.currency.toLowerCase(), unit_amount: stripeUnitAmount(i.amountCents, priced.currency), product_data: { name: i.name } },
         })),
-        success_url: resultUrl,
-        cancel_url: resultUrl,
+        success_url: resultUrl(order.id),
+        cancel_url: resultUrl(order.id),
       });
       checkoutUrl = cs.url!;
       gatewayOrderId = cs.id;
@@ -247,8 +276,10 @@ export async function POST(req: Request) {
         amount: payable,
         // Human fallback for support; never parsed as authority.
         message: `Order ${order.id}`,
-        successUrl: resultUrl,
-        cancelUrl: resultUrl,
+        successUrl: resultUrl(order.id),
+        cancelUrl: resultUrl(order.id),
+        // An order with a code holds that code, so its link closes before the hold ends.
+        expiresAt: couponId ? new Date(now.getTime() + CODE_LINK_MS) : undefined,
       });
       checkoutUrl = intent.redirectUrl;
       gatewayOrderId = intent.id;
@@ -261,7 +292,7 @@ export async function POST(req: Request) {
         customer: { name: user.name, phone: user.phone ?? "", email: user.email },
         items,
         notificationUrl: `${origin}/api/webhooks/paymob`,
-        redirectionUrl: resultUrl,
+        redirectionUrl: resultUrl(order.id),
       });
       checkoutUrl = intention.checkoutUrl;
       gatewayOrderId = intention.intentionId;

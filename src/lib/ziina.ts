@@ -53,21 +53,32 @@ export async function createIntent(input: {
   message?: string;
   successUrl: string;
   cancelUrl: string;
+  /** After this moment Ziina no longer takes a payment on the link. */
+  expiresAt?: Date;
 }): Promise<{ id: string; redirectUrl: string }> {
   // A test intent completes without money; never let one be created on production.
   if (process.env.ZIINA_TEST === "1" && !ziinaTestMode()) throw new Error("ziina_test_in_production");
 
-  const intent = await call<Intent>("/payment_intent", {
-    method: "POST",
-    body: JSON.stringify({
-      amount: input.amount,
-      currency_code: "AED",
-      message: input.message?.slice(0, 100),
-      success_url: input.successUrl,
-      cancel_url: input.cancelUrl,
-      failure_url: input.successUrl,
-      test: ziinaTestMode() || undefined,
-    }),
+  const create = (expiry?: string) =>
+    call<Intent>("/payment_intent", {
+      method: "POST",
+      body: JSON.stringify({
+        amount: input.amount,
+        currency_code: "AED",
+        message: input.message?.slice(0, 100),
+        success_url: input.successUrl,
+        cancel_url: input.cancelUrl,
+        failure_url: input.successUrl,
+        test: ziinaTestMode() || undefined,
+        expiry,
+      }),
+    });
+  // Ziina takes the time as text, in milliseconds. A sale is worth more than the closing time, so if Ziina ever refuses
+  // it the link is made without one and the owner is told.
+  const intent = await create(input.expiresAt && String(input.expiresAt.getTime())).catch(async (e) => {
+    if (!input.expiresAt || !/payment_intent 4\d\d/.test(String(e))) throw e;
+    await logWarn("payment.link_expiry", "Ziina refused the closing time on a payment link; the link was made without one", { level: "ERROR", meta: { error: String(e).slice(0, 200) } });
+    return create();
   });
   if (!intent.id || !intent.redirect_url) throw new Error("ziina_intent_incomplete");
   return { id: intent.id, redirectUrl: intent.redirect_url };

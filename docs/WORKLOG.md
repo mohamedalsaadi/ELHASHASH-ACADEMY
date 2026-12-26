@@ -24,6 +24,17 @@ Git history has the rest (`git log --oneline`).
   - The old plan ideas (monthly plan, "ways to learn") are hidden, not deleted.
   - Migrations stay additive. Keep the `2027-full-release` tag (`f0bf453`).
 
+## 2026-12-26: five problems from the report fixed
+
+- **Why:** the owner approved fixing the first five problems found by the simulation. One commit each, on `claude/brave-haibt-32e5b6`, with `main` (`ed87278`) merged in first.
+- **Marking homework:** both buttons were refused every time. A hidden field named `id` hid the form's own id, so React lost which button was pressed. It is now `submissionId`. A refused mark keeps the typed comment, and an empty mark is refused instead of being saved as 0. Do not name a field `id` in a form with more than one submit button.
+- **Parent sign-up with a password:** the form sends an empty birth date for a parent and the check refused it. Empty now counts as missing, in the phone sign-up too. The age rules and the optional email are unchanged.
+- **Redoing returned homework:** the page asked for "Allow resubmission", the action did not. Both now use `canHandIn` in `src/lib/assignments.ts`.
+- **`robots.txt`:** the rule for the private teacher area also matched `/teachers/<id>`. Rules now start at the language, and `robots.test.ts` lists every page folder as open or closed, so a new folder must be put on one side. No other public page was blocked.
+- **Page kept the old state after a saved form (open since 7 November):** a React bug, not ours. When data arrives while React is rendering, the wake-up is lost (facebook/react #35821, fixed in #36134). Next 15.5 bundles the old React, 15.5.31 included; 16.3.0 has the fix. `scripts/react-ping-fix.cjs` applies that one line at build time through `next.config.ts`, and stops the build if React changes. Delete both on the upgrade to Next 16.3 or later. It works in webpack builds only.
+- **Measured** on production builds, parent consent and country picker, `ar` and `en`, 400 tries each: 31 stuck without the fix, each with a lost wake-up counted in React; 0 with it, although the same moment came up 90 times.
+- **Checks:** `tsc`, lint, 798 unit tests and `npm run build` pass, and the built React chunk holds the fix. The affected browser tests pass in all four projects. The whole suite on a production build failed 13 tests in `ar-desktop` and 12 in `en-phone` before, 3 and 4 after. Of those, the kept comment (React does not call `onReset` for its own reset, so the form uses a native listener) and the upload test (it chose the file before the page had loaded) were corrected and pass again. The rest are not from these fixes: the reset and suggestion-box tests are too loose for a production build, and the link of a deleted account on `/admin/subscribers` is under 44px. CI runs `next dev`, where these three pass.
+
 ## 2026-12-26: browser tests green, whole flows simulated, the 144 old findings checked
 
 - **Why:** the split CI run would have finished red, and the owner asked for every open issue to be found by simulation, reported first and fixed after he picks.
@@ -32,7 +43,7 @@ Git history has the rest (`git log --oneline`).
 - **New tests:** `e2e/flows.spec.ts` (payment to refund, failed and wrong amounts, written and timed exams, a second child, private downloads) with a stand-in for Ziina that runs only inside the test server (`e2e/ziina-stub.cjs`), and 22 more pages in `signed-in-ui.spec.ts`.
 - **Old findings:** all 144 unverified findings from 14 November now have a verdict: 137 real (108 of them small), 6 already fixed, 1 not a bug. The details are not in this public repository; the owner has the report.
 - **Checks:** `tsc`, lint, 793 unit tests and the build pass. All eight browser halves pass here, 20 to 26 minutes each. In the first full run one half failed and four needed a retry: `next dev`'s own 500 also hits reloads and second windows, and the payouts test ran out of time. After that fix (`03640f6`) those five passed first time; the other three were not run again.
-- **Open:** the owner picks what to fix from the report. The weekly restore drill stops at its missing-settings exit; the owner needs to add `NEON_API_KEY` and `NEON_PROJECT_ID` in GitHub. The proof for CI is a real run after an approved push.
+- **Open:** the first five problems are fixed, see the entry above; the rest of the report waits for the owner. The weekly restore drill stops at its missing-settings exit; the owner needs to add `NEON_API_KEY` and `NEON_PROJECT_ID` in GitHub. The proof for CI is a real run after an approved push.
 
 ## 2026-12-25: the CI browser tests finish again (split into eight jobs)
 

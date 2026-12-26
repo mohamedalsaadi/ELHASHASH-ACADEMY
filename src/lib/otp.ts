@@ -43,11 +43,10 @@ export async function issueOtp(phone: string) {
 /** True once, for the right code inside its window and its five tries. */
 export async function checkOtp(phone: string, code: string) {
   const row = await db.otpCode.findFirst({ where: { phone, consumedAt: null, expiresAt: { gt: new Date() } }, orderBy: { createdAt: "desc" } });
-  if (!row || row.attempts >= OTP_MAX_TRIES) return false;
-  if (!same(row.codeHash, hashCode(phone, code))) {
-    await db.otpCode.update({ where: { id: row.id }, data: { attempts: { increment: 1 } } });
-    return false;
-  }
+  if (!row) return false;
+  // The try is taken before the code is compared, so tries that arrive together cannot share one.
+  const taken = await db.otpCode.updateMany({ where: { id: row.id, consumedAt: null, attempts: { lt: OTP_MAX_TRIES } }, data: { attempts: { increment: 1 } } });
+  if (taken.count !== 1 || !same(row.codeHash, hashCode(phone, code))) return false;
   // The conditional update makes the code single-use even when two requests arrive together.
   return (await db.otpCode.updateMany({ where: { id: row.id, consumedAt: null }, data: { consumedAt: new Date() } })).count === 1;
 }

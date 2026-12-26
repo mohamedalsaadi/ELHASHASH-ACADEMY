@@ -13,7 +13,9 @@ vi.mock("next/navigation", () => ({
 vi.mock("next-intl/server", () => ({ getLocale: async () => "en" }));
 vi.mock("@/lib/mail", async (original) => ({ ...(await original<object>()), sendMail: async (m: { to: string; html: string }) => { h.mail.push(m); return !h.mailFails; } }));
 
+import { linkChild } from "@/app/[locale]/parent/actions";
 import { checkOtp, issueOtp, OTP_MAX_TRIES } from "@/lib/otp";
+import { hashToken } from "@/lib/token-utils";
 
 const form = (o: Record<string, string>) => {
   const f = new FormData();
@@ -50,5 +52,48 @@ describe("a sign-in code", () => {
     const phone = `+97150${String(Date.now() + 2).slice(-7)}`;
     const code = await issueOtp(phone);
     expect((await together(4, () => checkOtp(phone, code))).filter(Boolean)).toHaveLength(1);
+  });
+});
+
+describe("linking a child by code", () => {
+  const withCode = async (code: string) => {
+    const student = await person();
+    await db.parentCode.create({ data: { studentId: student.id, codeHash: hashToken(code), expiresAt: new Date(Date.now() + 600_000) } });
+    return student;
+  };
+  const asParent = async () => {
+    const parent = await person({ role: "PARENT" });
+    h.user = { id: parent.id, role: "PARENT" };
+    return parent;
+  };
+
+  it("looks at ten tries and no more, sent one by one or all together", async () => {
+    const student = await withCode("654321");
+    await asParent();
+    const answers = await together(40, (i) => linkChild(null, form({ phone: student.phone!, code: wrong(i) })));
+    expect(answers.filter((a) => a === "bad_code")).toHaveLength(10);
+    expect(await linkChild(null, form({ phone: student.phone!, code: "654321" }))).toBe("not_found");
+  });
+
+  it("accepts the right code the first time, and a double press does no harm", async () => {
+    const student = await withCode("654321");
+    const parent = await asParent();
+    const answers = await together(3, () => linkChild(null, form({ phone: student.phone!, code: "654321" })));
+    expect(answers.filter((a) => a === "ok")).toHaveLength(1);
+    expect(answers.filter((a) => a === "already")).toHaveLength(2);
+    expect(await db.parentLink.count({ where: { parentId: parent.id, studentId: student.id } })).toBe(1);
+  });
+
+  it("uses a code for one parent only", async () => {
+    const student = await withCode("654321");
+    for (let i = 0; i < 5; i++) {
+      await db.parentCode.upsert({ where: { studentId: student.id }, create: { studentId: student.id, codeHash: hashToken("654321"), expiresAt: new Date(Date.now() + 600_000) }, update: {} });
+      await db.parentLink.deleteMany({ where: { studentId: student.id } });
+      const parents = [await person({ role: "PARENT" }), await person({ role: "PARENT" })];
+      // The session is read first thing, so each call keeps its own parent.
+      const calls = parents.map((p) => { h.user = { id: p.id, role: "PARENT" }; return linkChild(null, form({ phone: student.phone!, code: "654321" })); });
+      await Promise.all(calls);
+      expect(await db.parentLink.count({ where: { studentId: student.id } })).toBe(1);
+    }
   });
 });

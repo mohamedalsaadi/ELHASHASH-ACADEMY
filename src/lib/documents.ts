@@ -1,4 +1,5 @@
 import { Prisma, type DocumentKind } from "@/generated/prisma/client";
+import { logError } from "@/lib/log-error";
 import { db } from "@/lib/db";
 import { getFinanceConfig } from "@/lib/platform-settings";
 
@@ -215,4 +216,22 @@ export async function issueCreditNote(orderId: string) {
     }
     throw e;
   }
+}
+
+/** Issues the credit note of every refunded order that has an invoice and no credit note yet. Returns how many. */
+export async function issueMissingCreditNotes(): Promise<number> {
+  const orders = await db.order.findMany({
+    where: { status: "REFUNDED", AND: [{ documents: { some: { kind: "INVOICE" } } }, { documents: { none: { kind: "CREDIT_NOTE" } } }] },
+    select: { id: true },
+    take: 100,
+  });
+  let issued = 0;
+  for (const { id } of orders) {
+    try {
+      if (await issueCreditNote(id)) issued++;
+    } catch (e) {
+      await logError("payment.credit_note", e, { message: "the nightly job could not issue a credit note", meta: { orderId: id } });
+    }
+  }
+  return issued;
 }

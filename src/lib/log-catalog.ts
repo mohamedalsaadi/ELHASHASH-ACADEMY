@@ -61,6 +61,17 @@ export const KNOWN_PROBLEMS: KnownProblem[] = [
     files: ["src/lib/payments.ts", "src/lib/erasure.ts"],
   },
   {
+    code: "PAY_CREDIT_NOTE",
+    match: /payment\.credit_note/i,
+    severity: "medium",
+    who: "coworker",
+    titleEn: "A refund has no credit note yet",
+    titleAr: "استرداد بلا إشعار دائن بعد",
+    fixEn: "The nightly job tries again. If this line comes back every night, the cause needs a look.",
+    fixAr: "تعيد المهمة الليلية المحاولة. إن تكرر السطر كل ليلة فالسبب يحتاج فحصًا.",
+    files: ["src/lib/documents.ts"],
+  },
+  {
     code: "PAY_RECOVERED",
     match: /payment\.recovered/i,
     severity: "low",

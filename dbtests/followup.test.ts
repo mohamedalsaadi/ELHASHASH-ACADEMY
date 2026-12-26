@@ -21,6 +21,7 @@ vi.mock("@/lib/ai", async (original) => ({
   askJson: async (a: { parts: { text: string }[] }) => { h.drafted.push(a.parts[0].text); return { model: "m", data: { reply: "Hello", flag: "none", reason: "" } }; },
 }));
 
+import { applyPaymentOutcome, revokeOrder } from "@/lib/payments";
 import { GET as nightly } from "@/app/api/cron/retention/route";
 
 const HOUR = 3_600_000;
@@ -79,5 +80,20 @@ describe("the nightly check of payments", () => {
     await run();
     expect((await db.order.findUniqueOrThrow({ where: { id: b.id } })).status).toBe("PAID");
     expect((await db.order.findUniqueOrThrow({ where: { id: a.id } })).status).toBe("PENDING");
+  });
+});
+
+describe("a credit note", () => {
+  it("that failed at the refund is issued the next night, once", async () => {
+    fakeZiina();
+    const o = await orderFor((await person()).id);
+    await applyPaymentOutcome(o.id, `t:${randomUUID()}`, { kind: "paid", amount: 40_000, currency: "AED" }, {});
+    const invoice = await db.document.findFirstOrThrow({ where: { orderId: o.id, kind: "INVOICE" } });
+    await revokeOrder(o.id, {});
+    await db.document.deleteMany({ where: { orderId: o.id, kind: "CREDIT_NOTE" } }); // as if issuing it had failed
+    await run();
+    await run();
+    const notes = await db.document.findMany({ where: { orderId: o.id, kind: "CREDIT_NOTE" } });
+    expect(notes.map((n) => [n.creditsDocumentId, n.total])).toEqual([[invoice.id, -invoice.total]]);
   });
 });

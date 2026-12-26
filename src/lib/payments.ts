@@ -288,11 +288,12 @@ export async function revokeOrder(orderId: string, source: Record<string, unknow
     return true;
   });
   if (!done) return false;
-  // The refund is recorded; a document failure must not undo it. The credit note can be retried.
+  // The refund is recorded; a document failure must not undo it. The nightly job issues a missing credit note.
   try {
     await issueCreditNote(orderId);
   } catch (e) {
     console.error("[documents] credit note failed", orderId, e);
+    await logError("payment.credit_note", e, { message: "a refund is recorded but its credit note was not issued; the nightly job tries again", meta: { orderId } });
   }
   return true;
 }

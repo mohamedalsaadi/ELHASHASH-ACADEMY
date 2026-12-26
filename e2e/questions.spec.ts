@@ -58,6 +58,14 @@ test("a teacher writes a several-answer question and a student is marked on exac
   expect(answer[0]).toMatchObject({ correct: true, n: 2 });
 });
 
+test("the question form fits a 360px phone", async ({ page, loc }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await signInAs(page, loc, PERSONAS.teacherAe.phone);
+  await page.goto(`/${loc}/teacher/bank/${(await seededLesson()).lessonId}`);
+  await expect(page.locator("input[name=choice]").last()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.getBoundingClientRect().width)).toBeLessThanOrEqual(0);
+});
+
 test("a quiz set on an assignment is marked on the spot and scaled to its score", async ({ page, loc }) => {
   const tag = `${loc}-${test.info().project.name}`;
   const { courseId } = await seededLesson();

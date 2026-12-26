@@ -110,7 +110,8 @@ export function ItemForm({ lessonId, lessons, courseId, labels, item }: { lesson
                 className="size-5 shrink-0"
               />
               <span className="num w-5 shrink-0 text-label font-semibold" dir="ltr">{LETTERS[i]}</span>
-              <input name="choice" value={r.label} maxLength={500} dir="auto" onChange={(e) => set(i, { label: e.target.value })} className={`${field} flex-1`} />
+              {/* w-full: without it a text box keeps its built-in width and pushes the page past a 360px phone. */}
+              <input name="choice" value={r.label} maxLength={500} dir="auto" onChange={(e) => set(i, { label: e.target.value })} className={`${field} w-full min-w-0 flex-1`} />
             </div>
           ))}
           {rows.length < 6 && (

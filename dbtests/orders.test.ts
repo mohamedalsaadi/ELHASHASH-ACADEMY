@@ -9,6 +9,8 @@ vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined })
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 import { applyPaymentOutcome, revokeOrder } from "@/lib/payments";
+import { syncPaymentIntent } from "@/lib/ziina";
+import { eraseAccount } from "@/lib/erasure";
 import { markOrderPaid } from "@/app/[locale]/admin/actions";
 import { POST as checkout } from "@/app/api/checkout/route";
 import { findReward } from "@/lib/referral-reward";
@@ -157,5 +159,55 @@ describe("a discount code with a limit", () => {
     const u = await buyer();
     await pay(u, (await code({})).code);
     expect((await pay(u)).checkoutUrl).toMatch(/^https:\/\/pay\.test/);
+  });
+});
+
+describe("closing an account with a payment open", () => {
+  const start = async (status: string | "down") => {
+    const u = await person();
+    const o = await orderFor(u.id);
+    vi.unstubAllGlobals();
+    fakeZiina({ [o.gatewayOrderId!]: status === "down" ? "down" : { id: o.gatewayOrderId, status, amount: 40_000, currency_code: "AED" } });
+    return { u, o };
+  };
+  const deleted = async (id: string) => !!(await db.user.findUniqueOrThrow({ where: { id } })).deletedAt;
+
+  it.each(["pending", "requires_user_action", "down"])("waits while the payment is %s", async (status) => {
+    const { u } = await start(status);
+    await expect(eraseAccount(u.id)).rejects.toThrow("payment_open");
+    expect(await deleted(u.id)).toBe(false);
+  });
+
+  it("waits when the payment turns out to be done, and the course is open", async () => {
+    const { u, o } = await start("completed");
+    await expect(eraseAccount(u.id)).rejects.toThrow("payment_open");
+    expect(await deleted(u.id)).toBe(false);
+    expect(await statusOf(o.id)).toBe("PAID");
+    expect(await openGrants(o.id)).toBe(1);
+    await eraseAccount(u.id);
+    expect(await deleted(u.id)).toBe(true);
+  });
+
+  it("goes ahead when nothing was paid, and a payment made after that is kept for the owner to refund", async () => {
+    const { u, o } = await start("requires_payment_instrument");
+    await eraseAccount(u.id);
+    expect(await deleted(u.id)).toBe(true);
+    expect(await statusOf(o.id)).toBe("EXPIRED");
+    vi.unstubAllGlobals();
+    fakeZiina({ [o.gatewayOrderId!]: { id: o.gatewayOrderId, status: "completed", amount: 40_000, currency_code: "AED" } });
+    await syncPaymentIntent(o);
+    expect(await statusOf(o.id)).toBe("PAID");
+    expect(await db.entitlement.count({ where: { orderId: o.id } })).toBe(0);
+    expect(await db.siteLog.count({ where: { source: "payment.closed_account", level: "ERROR", meta: { path: ["orderId"], equals: o.id } } })).toBe(1);
+  });
+
+  it("never leaves a paid order without either the course or a note, when both happen together", async () => {
+    for (let i = 0; i < 8; i++) {
+      const { u, o } = await start("requires_payment_instrument");
+      await Promise.allSettled([eraseAccount(u.id), applyPaymentOutcome(o.id, `t:${randomUUID()}`, paid, {})]);
+      expect(await statusOf(o.id)).toBe("PAID");
+      const noted = await db.siteLog.count({ where: { source: "payment.closed_account", meta: { path: ["orderId"], equals: o.id } } });
+      expect([await deleted(u.id), noted, await openGrants(o.id)]).toEqual((await deleted(u.id)) ? [true, 1, 0] : [false, 0, 1]);
+    }
   });
 });

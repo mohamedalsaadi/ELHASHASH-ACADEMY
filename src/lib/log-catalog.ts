@@ -50,6 +50,17 @@ export const KNOWN_PROBLEMS: KnownProblem[] = [
     files: ["src/lib/payments.ts"],
   },
   {
+    code: "PAY_CLOSED_ACCOUNT",
+    match: /payment\.closed_account/i,
+    severity: "high",
+    who: "owner",
+    titleEn: "Someone paid after their account was closed",
+    titleAr: "وصلت دفعة بعد إغلاق الحساب",
+    fixEn: "The order is marked paid but no course was opened. Open it in the admin orders and press Refund.",
+    fixAr: "الطلب مدفوع ولم تُفتح أي دورة. افتحه من طلبات الإدارة واضغط إعادة المبلغ.",
+    files: ["src/lib/payments.ts", "src/lib/erasure.ts"],
+  },
+  {
     code: "PAY_MISMATCH",
     match: /payment\.mismatch/i,
     severity: "high",

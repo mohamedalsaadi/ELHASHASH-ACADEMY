@@ -13,7 +13,7 @@ import { requestReset } from "@/app/[locale]/forgot/actions";
 import { maskContacts } from "@/lib/contact-guard";
 import { clientIp } from "@/lib/client-ip";
 import { db } from "@/lib/db";
-import { eraseAccount } from "@/lib/erasure";
+import { eraseAccount, PaymentOpenError } from "@/lib/erasure";
 import { checkOtp, issueOtp } from "@/lib/otp";
 import { isLimited, recordAttempt } from "@/lib/rate-limit";
 import { openSiteTicket, ticketMessage } from "@/lib/report";
@@ -192,7 +192,7 @@ export async function updateGrade(form: FormData) {
  * point at them with ON DELETE RESTRICT and are licensed under a separate agreement, so their
  * removal goes through support.
  */
-export async function deleteAccount(_: unknown, form: FormData): Promise<"ok" | "wrong" | "limited" | "denied"> {
+export async function deleteAccount(_: unknown, form: FormData): Promise<"ok" | "wrong" | "limited" | "denied" | "payment_open"> {
   const user = await me();
   if (user.role !== "STUDENT" && user.role !== "PARENT") return "denied";
 
@@ -207,7 +207,12 @@ export async function deleteAccount(_: unknown, form: FormData): Promise<"ok" | 
     return "wrong";
   }
 
-  await eraseAccount(user.id);
+  try {
+    await eraseAccount(user.id);
+  } catch (e) {
+    if (e instanceof PaymentOpenError) return "payment_open";
+    throw e;
+  }
   // The session is now invalid, but sign out so the browser stops presenting it.
   await signOut({ redirectTo: `/${await getLocale()}` });
   return "ok";

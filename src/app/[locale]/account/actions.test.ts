@@ -17,7 +17,7 @@ const h = vi.hoisted(() => ({
 vi.mock("@/auth", () => ({ auth: h.auth, signOut: h.signOut }));
 vi.mock("@/generated/prisma/client", () => ({ Prisma: { PrismaClientKnownRequestError: class extends Error {} } }));
 vi.mock("@/lib/db", () => ({ db: h.db }));
-vi.mock("@/lib/erasure", () => ({ eraseAccount: h.erase }));
+vi.mock("@/lib/erasure", () => ({ eraseAccount: h.erase, PaymentOpenError: class extends Error {} }));
 vi.mock("@/lib/report", () => ({ openSiteTicket: h.ticket, ticketMessage: (lines: string[]) => lines.join(" ") }));
 vi.mock("@/lib/rate-limit", () => ({ isLimited: h.limited, recordAttempt: h.record }));
 vi.mock("@/lib/otp", () => ({ checkOtp: h.checkOtp, issueOtp: h.issueOtp }));
@@ -38,6 +38,7 @@ vi.mock("next-intl/server", () => ({ getLocale: async () => "ar" }));
 // A phone or Google account holds the hash of a random string nobody knows; only "hash:<typed>" compares equal.
 vi.mock("bcryptjs", () => ({ default: { hash: async (p: string) => `hash:${p}`, compare: async (p: string, hash: string) => hash === `hash:${p}` } }));
 
+import { PaymentOpenError } from "@/lib/erasure";
 import { changeOwnPassword, deleteAccount, requestAccountDeletion, sendAccountCode, setAiConsent } from "./actions";
 
 const form = (o: Record<string, string>) => {
@@ -61,6 +62,13 @@ describe("deleteAccount", () => {
     expect(await deleteAccount(null, form({ password: "", code: "123456" }))).toBe("ok");
     expect(h.checkOtp).toHaveBeenCalledWith("+971501234567", "123456");
     expect(h.erase).toHaveBeenCalledWith("u1");
+  });
+
+  it("says so when a payment is still open, and keeps the session", async () => {
+    h.checkOtp.mockResolvedValue(true);
+    h.erase.mockRejectedValueOnce(new PaymentOpenError());
+    expect(await deleteAccount(null, form({ password: "", code: "123456" }))).toBe("payment_open");
+    expect(h.signOut).not.toHaveBeenCalled();
   });
 
   it("refuses a wrong code and deletes nothing", async () => {

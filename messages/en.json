@@ -1942,7 +1942,8 @@
     "danger": {
       "wrong": "The password is not correct.",
       "limited": "Too many attempts. Try again in 15 minutes.",
-      "denied": "Staff accounts are removed through support."
+      "denied": "Staff accounts are removed through support.",
+      "payment_open": "A payment on this account is still being processed or has just gone through, so we haven't deleted anything. Look at your courses, then try again in a few minutes."
     },
     "appearanceTitle": "Appearance",
     "emailTitle": "Email",

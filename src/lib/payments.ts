@@ -29,6 +29,7 @@ export async function applyPaymentOutcome(
 ): Promise<boolean> {
   let replay = false;
   let afterRefund = false;
+  let closedAccount = false;
   // Null unless this call is the one that flipped the order to PAID.
   const paid = await db.$transaction(async (trx) => {
     // The event id is the only unique key in this transaction, so a P2002 from this insert is a replay.
@@ -61,13 +62,17 @@ export async function applyPaymentOutcome(
           throw new Error(`Amount mismatch on order ${order.id}: got ${outcome.amount} ${outcome.currency}`);
         }
         const paidAt = new Date();
+        // Held until this commits, so an account cannot be closed between the payment and the course (lib/erasure).
+        const [learner] = await trx.$queryRaw<{ deletedAt: Date | null }[]>`SELECT "deletedAt" FROM "User" WHERE id = ${learnerOf(order)} FOR SHARE`;
         const { count } = await trx.order.updateMany({
           where: { id: order.id, status: { notIn: ["PAID", "REFUNDED"] } },
           data: { status: "PAID", paidAt },
         });
         afterRefund = count === 0 && order.status === "REFUNDED";
         if (count === 1) {
-          await trx.entitlement.createMany({
+          // The money is real, so the order is paid and in the books. A closed account cannot use a course: the owner refunds it.
+          closedAccount = !!learner?.deletedAt;
+          if (!closedAccount) await trx.entitlement.createMany({
             data: order.items.map((i) => ({
               userId: learnerOf(order),
               courseId: i.sku.courseId,
@@ -228,6 +233,9 @@ export async function applyPaymentOutcome(
   }
   if (afterRefund) {
     await logWarn("payment.after_refund", "a payment message arrived for an order that is already refunded; nothing was changed", { level: "ERROR", meta: { orderId, eventId } });
+  }
+  if (closedAccount) {
+    await logWarn("payment.closed_account", "a payment arrived for an account that was closed; the course was not opened and the money must be refunded", { level: "ERROR", meta: { orderId } });
   }
   if (replay) return false;
   return true;

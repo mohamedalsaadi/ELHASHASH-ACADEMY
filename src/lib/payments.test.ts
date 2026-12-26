@@ -68,6 +68,7 @@ function fakeDatabase(seed: Partial<typeof order> = {}, opts: { throwOnEntitleme
   const coupons: Row[] = [];
 
   const trx = {
+    $queryRaw: async () => [{ deletedAt: null }],
     paymentEvent: {
       create: async ({ data }: { data: { gatewayEventId: string } }) => {
         if (seenEvents.has(data.gatewayEventId)) {

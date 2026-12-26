@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasPlan, opensAssignment } from "./assignments";
+import { canHandIn, hasPlan, opensAssignment } from "./assignments";
 import type { Grant } from "./plans";
 
 const now = new Date("2026-11-05T12:00:00Z");
@@ -57,5 +57,16 @@ describe("opensAssignment", () => {
   it("refuses a course-level plan that has not started yet", () => {
     // The same rule hasPlan already applies: a plan bought for next term must not open this term's work.
     expect(opensAssignment(courseLevel, [grant({ startsAt: new Date(now.getTime() + day) })], now)).toBe(false);
+  });
+});
+
+describe("canHandIn", () => {
+  it("reopens returned work whatever the switch says, and marked work only with it", () => {
+    for (const on of [true, false]) {
+      expect(canHandIn(null, on)).toBe(true);
+      expect(canHandIn({ status: "RETURNED" }, on)).toBe(true);
+      expect(canHandIn({ status: "SUBMITTED" }, on)).toBe(false);
+      expect(canHandIn({ status: "GRADED" }, on)).toBe(on);
+    }
   });
 });

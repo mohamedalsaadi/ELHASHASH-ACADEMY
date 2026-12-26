@@ -6,7 +6,7 @@ import { auth } from "@/auth";
 import { AttachmentList, Block } from "@/components/homework/AttachmentList";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatusChip } from "@/components/ui/StatusChip";
-import { opensAssignment } from "@/lib/assignments";
+import { canHandIn, opensAssignment } from "@/lib/assignments";
 import { grantsFor } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { courseZone, formatDate } from "@/lib/format";
@@ -85,7 +85,7 @@ export default async function AssignmentPage({ params }: { params: Promise<{ loc
 
   // A quiz on Google Forms is taken there: nothing to type or upload here, the result arrives when the teacher saves it.
   const isForm = assignment.kind === "QUIZ" && !!assignment.linkUrl;
-  const canSubmit = !isForm && open && (!sub || (assignment.allowResubmit && (sub.status === "GRADED" || sub.status === "RETURNED")));
+  const canSubmit = !isForm && open && canHandIn(sub, assignment.allowResubmit);
   const zone = courseZone(assignment.course);
   const tp = await getTranslations("practice");
   const questions = assignment.items.map((i) => ({ ...i.item, mediaCount: i.item.media.length }));

@@ -213,3 +213,17 @@ test("a teacher returns homework with a comment, then marks it, and a refused ma
     await sql(`DELETE FROM "Assignment" WHERE id = $1`, [id]);
   }
 });
+
+test("a student hands in returned homework again, with resubmission switched off", async ({ page, loc }) => {
+  const student = await freshStudent(`redo-${loc}`);
+  const id = await handedIn(student.id, await courseIdOf(COURSE), "RETURNED");
+  try {
+    await signInAs(page, loc, student.phone);
+    await page.goto(`/${loc}/courses/${COURSE}/assignments/${id}`);
+    await page.locator('textarea[name="text"]').fill("My second answer");
+    await page.locator('form:has(textarea[name="text"]) button').last().click();
+    await expect.poll(async () => (await sql(`SELECT status, text, revision FROM "Submission" WHERE "assignmentId" = $1`, [id]))[0]).toEqual({ status: "SUBMITTED", text: "My second answer", revision: 2 });
+  } finally {
+    await sql(`DELETE FROM "Assignment" WHERE id = $1`, [id]);
+  }
+});

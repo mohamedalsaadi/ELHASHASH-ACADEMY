@@ -1,4 +1,5 @@
 // Who may open an assignment. Kept pure so the pages, the actions and the file routes share one rule.
+import type { SubmissionStatus } from "@/generated/prisma/client";
 import type { Grant } from "./plans";
 import { opensLesson } from "./plans";
 
@@ -19,6 +20,14 @@ export function opensAssignment(a: AssignmentScope, grants: Grant[], now: Date):
     return grants.some((g) => opensLesson(g, scope, now));
   }
   return grants.some((g) => !g.lessonId && !g.liveSessionId && g.startsAt <= now && (!g.endsAt || g.endsAt > now));
+}
+
+/**
+ * Whether the student may hand it in (again). Returned work is the teacher asking for a redo, so it always reopens; the
+ * assignment's switch only covers work that already has a mark. The page and the action both ask here.
+ */
+export function canHandIn(sub: { status: SubmissionStatus } | null | undefined, allowResubmit: boolean): boolean {
+  return !sub || sub.status === "RETURNED" || (allowResubmit && sub.status === "GRADED");
 }
 
 /**

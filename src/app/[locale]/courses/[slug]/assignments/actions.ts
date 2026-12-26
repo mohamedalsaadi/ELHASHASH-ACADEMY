@@ -10,7 +10,7 @@ import { suggestGrade, suggestSubmissionAnswers } from "@/lib/ai-grading";
 import { markExam, scaleScore } from "@/lib/exams";
 import { replyFrom } from "@/lib/practice";
 import { hasGuardianConsent } from "@/lib/live";
-import { opensAssignment } from "@/lib/assignments";
+import { canHandIn, opensAssignment } from "@/lib/assignments";
 import { MAX_FILE_BYTES, MAX_FILES, blobInfo, submissionPrefix } from "@/lib/blob";
 import { grantsFor } from "@/lib/catalog";
 import { maskContacts } from "@/lib/contact-guard";
@@ -87,12 +87,7 @@ export async function submitAssignment(_prev: SubmitError, form: FormData): Prom
     select: { id: true, status: true, revision: true },
   });
 
-  if (existing) {
-    // Returning the work is the instructor asking for a redo, so it always reopens once. The switch only
-    // covers the other case: resubmitting after a grade the teacher did not ask to see again.
-    const canRedo = existing.status === "RETURNED" || (assignment.allowResubmit && existing.status === "GRADED");
-    if (!canRedo) return "already";
-  }
+  if (!canHandIn(existing, assignment.allowResubmit)) return "already";
 
   // Check every file against Blob before writing anything, so a failed head check leaves no half-saved row.
   // React resets the form after the action, so the "filesLost" message asks the student to attach them again.

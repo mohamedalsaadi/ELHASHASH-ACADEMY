@@ -61,6 +61,17 @@ export const KNOWN_PROBLEMS: KnownProblem[] = [
     files: ["src/lib/payments.ts", "src/lib/erasure.ts"],
   },
   {
+    code: "PAY_RECOVERED",
+    match: /payment\.recovered/i,
+    severity: "low",
+    who: "ignore",
+    titleEn: "A paid order was settled late by the nightly check",
+    titleAr: "سوّت المهمة الليلية طلبًا مدفوعًا متأخرًا",
+    fixEn: "The course is open now. If it happens often, check in the Ziina app that its messages reach the site.",
+    fixAr: "الدورة مفتوحة الآن. إن تكرر ذلك فتحقق من وصول إشعارات Ziina إلى الموقع.",
+    files: ["src/lib/reconcile.ts"],
+  },
+  {
     code: "PAY_MISMATCH",
     match: /payment\.mismatch/i,
     severity: "high",

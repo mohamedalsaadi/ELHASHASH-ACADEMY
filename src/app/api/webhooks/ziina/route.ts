@@ -8,7 +8,7 @@ import { logError, logWarn } from "@/lib/log-error";
 
 /**
  * Ziina's webhook body and signature are undocumented, so this handler is a trigger only: it
- * harvests plausible intent ids, finds our own pending order, and asks Ziina what actually
+ * harvests plausible intent ids, finds our own unsettled order, and asks Ziina what actually
  * happened. A forged call can cause at most one lookup and one outbound GET; it can never mark
  * an order paid, because settlement needs a genuinely completed intent bound to that order.
  */
@@ -28,7 +28,8 @@ export async function POST(req: Request) {
   try {
     for (const id of intentCandidates(text)) {
       const order = await db.order.findFirst({
-        where: { gatewayOrderId: id, gateway: "ZIINA", status: "PENDING" },
+        // A failed or expired order can still have been paid on the same link.
+        where: { gatewayOrderId: id, gateway: "ZIINA", status: { in: ["PENDING", "FAILED", "EXPIRED"] } },
         select: { id: true, gatewayOrderId: true, total: true, vat: true, currency: true },
       });
       if (!order) continue;
@@ -39,7 +40,7 @@ export async function POST(req: Request) {
         mismatch: result?.mismatch ?? false,
       });
     }
-    // Only calls that match no pending order count: real Ziina callbacks share a few IPs and are never retried once ignored.
+    // Only calls that match no unsettled order count: real Ziina callbacks share a few IPs and are never retried once ignored.
     await recordAttempt(`ziina-hook:${ip}`);
     return NextResponse.json({ ok: true, ignored: true });
   } catch (e) {

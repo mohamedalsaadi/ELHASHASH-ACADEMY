@@ -86,9 +86,10 @@ export async function updateProfile(_: unknown, form: FormData): Promise<"ok" | 
   const email = d.data.email || null;
   const changed = current.email !== email;
   try {
-    await db.user.update({
-      where: { id: user.id },
-      data: { name, email, ...(changed ? { emailVerifiedAt: null } : {}) },
+    await db.$transaction(async (trx) => {
+      await trx.user.update({ where: { id: user.id }, data: { name, email, ...(changed ? { emailVerifiedAt: null } : {}) } });
+      // Links already sent went to the old address: they say nothing about the new one.
+      if (changed) await trx.token.deleteMany({ where: { userId: user.id, kind: { in: ["VERIFY", "RESET"] } } });
     });
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return "email_taken";

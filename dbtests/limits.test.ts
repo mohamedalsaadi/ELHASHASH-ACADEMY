@@ -1,4 +1,5 @@
 // Limits, codes and links that must hold when requests arrive together, against a real database.
+import { randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db, person, together } from "./helpers";
 
@@ -14,6 +15,8 @@ vi.mock("next-intl/server", () => ({ getLocale: async () => "en" }));
 vi.mock("@/lib/mail", async (original) => ({ ...(await original<object>()), sendMail: async (m: { to: string; html: string }) => { h.mail.push(m); return !h.mailFails; } }));
 
 import { linkChild } from "@/app/[locale]/parent/actions";
+import { updateProfile } from "@/app/[locale]/account/actions";
+import { verifyEmail } from "@/app/[locale]/verify/[token]/actions";
 import { checkOtp, issueOtp, OTP_MAX_TRIES } from "@/lib/otp";
 import { hashToken } from "@/lib/token-utils";
 
@@ -95,5 +98,30 @@ describe("linking a child by code", () => {
       await Promise.all(calls);
       expect(await db.parentLink.count({ where: { studentId: student.id } })).toBe(1);
     }
+  });
+});
+
+describe("a confirmation link", () => {
+  const linkIn = (html: string) => /\/verify\/([^"]+)"/.exec(html)![1];
+  it("confirms only the address it was sent to", async () => {
+    const u = await person();
+    h.user = { id: u.id, role: "STUDENT" };
+    const [first, second] = [`a-${randomUUID()}@example.test`, `b-${randomUUID()}@example.test`];
+    await updateProfile(null, form({ name: "Test Person", email: first }));
+    await updateProfile(null, form({ name: "Test Person", email: second }));
+    const [old, current] = h.mail.map((m) => linkIn(m.html));
+    expect(await verifyEmail(null, form({ token: old }))).toBe("invalid");
+    expect((await db.user.findUniqueOrThrow({ where: { id: u.id } })).emailVerifiedAt).toBeNull();
+    await expect(verifyEmail(null, form({ token: current }))).rejects.toThrow("REDIRECT");
+    expect((await db.user.findUniqueOrThrow({ where: { id: u.id } })).emailVerifiedAt).not.toBeNull();
+  });
+
+  it("keeps working when only the name changes", async () => {
+    const u = await person();
+    h.user = { id: u.id, role: "STUDENT" };
+    const email = `c-${randomUUID()}@example.test`;
+    await updateProfile(null, form({ name: "Test Person", email }));
+    await updateProfile(null, form({ name: "Another Name", email }));
+    await expect(verifyEmail(null, form({ token: linkIn(h.mail[0].html) }))).rejects.toThrow("REDIRECT");
   });
 });

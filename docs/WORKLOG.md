@@ -24,6 +24,19 @@ Git history has the rest (`git log --oneline`).
   - The old plan ideas (monthly plan, "ways to learn") are hidden, not deleted.
   - Migrations stay additive. Keep the `2027-full-release` tag (`f0bf453`).
 
+## 2026-12-26: payments, codes and accounts hold under simultaneous requests
+
+- **Why:** the owner approved the "money and accounts" part of the report. Twelve findings, one commit each, on `claude/money-accounts`. No migration, no new setting, no new scheduled job.
+- **Orders:** a refunded order stays refunded, for every gateway. A discount code is held by an unpaid order, checked under a lock on the code when the order is created (`claimCoupon`). A payment link made with a code closes after an hour, and the same cart leads back to the same link. Closing an account waits while a payment is under way.
+- **Limits:** `takeAttempt` in `src/lib/rate-limit.ts` checks and records in one step. Use it, not `isLimited` with `recordAttempt`, where a limit guards a short code or an outgoing message. It is used for the parent link code, sign-up, the "you have an account" mail and the guardian link.
+- **Accounts:** a guardian's number is compared however it was typed and kept with its country code. Changing the email ends the links sent to the old one.
+- **Nightly job (`/api/cron/retention`):** also asks Ziina about unsettled orders (`src/lib/reconcile.ts`), closes unpaid ones whose time is over, and issues missing credit notes. The first run goes through all older open orders.
+- **Guardian link:** the student can send it again from the account and checkout pages, three times a day. A failed send is logged for the owner.
+- **Support mail:** a message about personal data goes to a person without an AI draft, by its words as well as its topic.
+- **New log lines for the owner:** `payment.after_refund`, `payment.closed_account`, `payment.recovered`, `payment.credit_note`, `payment.link_expiry`, `guardian.send`.
+- **Database tests:** `npm run test:db` runs `dbtests/` with vitest on a throwaway Postgres, also in CI. That is the place for anything about two requests arriving together.
+- **Checks:** `tsc`, lint, 804 unit tests, 51 database tests and the build pass. All eight browser halves pass on production builds with retries off, 8 to 11 minutes each. Ziina, email and WhatsApp were stand-ins, so the closing time on a payment link has not been tried with the real Ziina.
+
 ## 2026-12-26: browser tests wait until a page is ready
 
 - **Why:** run 51899720371 had three red halves from two tests, `pdf-autosave.spec.ts` and `teacher-coupons.spec.ts:45`. Both acted between the page's load and the moment React takes it over. A slow machine makes that gap longer.

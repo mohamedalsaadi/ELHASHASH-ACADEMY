@@ -167,3 +167,16 @@ export async function parentLinkExists(parentId: string, studentId: string) {
   const rows = await sql(`SELECT 1 FROM "ParentLink" WHERE "parentId" = $1 AND "studentId" = $2`, [parentId, studentId]);
   return rows.length > 0;
 }
+
+/** Homework of teacherAe's course with this student's answer in it. The course goes to the student; delete the row afterwards. */
+export async function handedIn(studentId: string, courseId: string, status: "SUBMITTED" | "RETURNED") {
+  await grantCourse(studentId, courseId);
+  const id = randomUUID();
+  await sql(
+    `INSERT INTO "Assignment" (id, "courseId", title, instructions, "maxScore", "dueAt", "createdById", "updatedAt")
+     SELECT $1, id, 'Flow homework', 'Do it', 10, (now() at time zone 'utc') + interval '2 days', "instructorId", now() FROM "Course" WHERE id = $2`,
+    [id, courseId],
+  );
+  await sql(`INSERT INTO "Submission" (id, "assignmentId", "studentId", text, status, "updatedAt") VALUES ($1, $2, $3, 'My first answer', $4::"SubmissionStatus", now())`, [randomUUID(), id, studentId, status]);
+  return id;
+}

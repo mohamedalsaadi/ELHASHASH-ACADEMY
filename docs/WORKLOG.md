@@ -24,6 +24,14 @@ Git history has the rest (`git log --oneline`).
   - The old plan ideas (monthly plan, "ways to learn") are hidden, not deleted.
   - Migrations stay additive. Keep the `2027-full-release` tag (`f0bf453`).
 
+## 2026-12-26: browser tests wait until a page is ready
+
+- **Why:** run 51899720371 had three red halves from two tests, `pdf-autosave.spec.ts` and `teacher-coupons.spec.ts:45`. Both acted between the page's load and the moment React takes it over. A slow machine makes that gap longer.
+- **Proven here by holding React back:** a PDF chosen in the gap is never sent. An option added to the course list in the gap makes React rebuild the form, so the code was made for the teacher's own course and the refusal was never tested.
+- **Fix:** every page a test opens goes through `steady()` in `e2e/fixtures.ts`, which waits for React after `goto`, `reload` and `waitForURL`. `test`'s own page does already; a page from `browser.newContext()` must be wrapped, and lint refuses one that is not. The coupon test also checks that the other teacher's course was really sent.
+- **To reproduce a slow CI machine:** `E2E_SLOW=1 CI=1 npm run e2e -- --project=ar-phone --shard=1/2`.
+- **Checks:** all eight halves pass on production builds with retries off, twice: slowed down (18 to 22 minutes each) and at normal speed (7 to 8 minutes). `tsc`, lint and 798 unit tests pass. No app code changed.
+
 ## 2026-12-26: first full CI run was red, both causes fixed
 
 - **Why:** pull request 1 (run 51890349696) had six green halves. `en-desktop` 2/2 ran into the time limit and `ar-phone` 2/2 failed one test.

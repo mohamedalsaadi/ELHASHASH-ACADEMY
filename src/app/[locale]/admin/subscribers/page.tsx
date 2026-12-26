@@ -134,7 +134,7 @@ export default async function SubscribersPage({ params, searchParams }: { params
                 return (
                   <tr key={u.id}>
                     <td>
-                      <Link href={`/admin/subscribers/${u.id}`} className="grid">
+                      <Link href={`/admin/subscribers/${u.id}`} className="grid min-h-11 content-center">
                         <span className="font-medium text-pen underline-offset-4 hover:underline">{u.name}</span>
                         <span className="num text-label text-ink-muted" dir="ltr">
                           {u.phone ?? u.email}

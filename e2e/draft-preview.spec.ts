@@ -1,6 +1,6 @@
 // An unpublished course opens for the admin and for its own teacher, so they can check it before it goes live.
 // A student, another teacher and a signed-out visitor still get the not-found page.
-import { test, expect, isRefused } from "./fixtures";
+import { test, expect, isRefused, steady } from "./fixtures";
 import { sql } from "./db";
 
 const SLUG = "ae-12-math-e2e";
@@ -34,7 +34,7 @@ test("another teacher, a student and a signed-out visitor cannot", async ({ page
   await page.context().clearCookies();
   await signIn("studentAe");
   expect(await isRefused(page, `/${loc}/courses/${SLUG}`)).toBe(true);
-  const guest = await (await browser.newContext({ baseURL })).newPage();
+  const guest = await steady(await (await browser.newContext({ baseURL })).newPage());
   expect(await isRefused(guest, `/${loc}/courses/${SLUG}`)).toBe(true);
 });
 

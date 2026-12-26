@@ -7,7 +7,7 @@ export const test = base.extend<Fixtures & { signIn: (who: Persona) => Promise<v
   loc: ["ar", { option: true }],
   page: async ({ page }, use) => {
     // eslint-disable-next-line react-hooks/rules-of-hooks
-    await use(retryDevError(page));
+    await use(await steady(page));
   },
   signIn: async ({ page, loc }, use) => {
     // `use` here is Playwright's fixture callback, not a React hook.
@@ -20,17 +20,54 @@ export const test = base.extend<Fixtures & { signIn: (who: Persona) => Promise<v
 export { expect };
 
 /**
- * While `next dev` compiles a route for the first time it can read its own half-written manifest and answer 500 once.
- * Only that error is retried: any other 500 is the app's and must fail the test.
+ * Every page a test opens goes through here; `test`'s own page already does, a page from browser.newContext() must.
+ * - It waits until React has taken over the page. Before that a chosen file or a changed select is lost, because React puts
+ *   its own state back, and a slow machine makes that gap long enough to fail a test, or to pass one for the wrong reason.
+ * - `next dev` can read its own half-written manifest and answer 500 once. Only that error is retried: any other 500 is the
+ *   app's and must fail the test.
+ * E2E_SLOW=1 reproduces a busy CI machine here: a slower processor, later scripts, and React held back for a second after
+ * the page has loaded, which is what a test that does not wait trips over.
  */
-export function retryDevError(page: Page) {
-  const [goto, reload] = [page.goto.bind(page), page.reload.bind(page)];
-  const once = async (load: () => ReturnType<Page["reload"]>) => {
-    const res = await load();
-    return res?.status() === 500 && (await res.text().catch(() => "")).includes("Unexpected end of JSON input") ? load() : res;
+export async function steady(page: Page) {
+  if (process.env.E2E_SLOW) {
+    await (await page.context().newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await page.route(/\/_next\/static\/.*\.js/, async (route) => {
+      await new Promise((r) => setTimeout(r, 150));
+      await route.continue().catch(() => {});
+    });
+    await page.addInitScript(() => {
+      // React does its work in messages it posts to itself; keep them until a second after the load.
+      const post = MessagePort.prototype.postMessage;
+      let held: (() => void)[] | null = [];
+      MessagePort.prototype.postMessage = function (this: MessagePort, ...args: unknown[]) {
+        const send = () => post.apply(this, args as [unknown]);
+        if (held) held.push(send);
+        else send();
+      };
+      addEventListener("load", () => setTimeout(() => { const all = held ?? []; held = null; all.forEach((f) => f()); }, 1000));
+    });
+  }
+  const hydrated = () =>
+    page.waitForFunction(() => {
+      // Hidden inputs are left out: React skips the ones it added to a form itself.
+      const parts = [...document.querySelectorAll("body :is(form, button, input:not([type=hidden]), select, textarea)")];
+      if (document.readyState !== "complete" || !parts.every((el) => Object.keys(el).some((k) => k.startsWith("__reactFiber$")))) return false;
+      // WebKit has no requestIdleCallback.
+      return new Promise<boolean>((r) => ("requestIdleCallback" in window ? requestIdleCallback(() => r(true), { timeout: 2000 }) : setTimeout(() => r(true), 100)));
+    });
+  const [goto, reload, waitForURL] = [page.goto.bind(page), page.reload.bind(page), page.waitForURL.bind(page)];
+  const load = async (go: () => ReturnType<Page["reload"]>) => {
+    let res = await go();
+    if (res?.status() === 500 && (await res.text().catch(() => "")).includes("Unexpected end of JSON input")) res = await go();
+    await hydrated();
+    return res;
   };
-  page.goto = (url, options) => once(() => goto(url, options));
-  page.reload = (options) => once(() => reload(options));
+  page.goto = (url, options) => load(() => goto(url, options));
+  page.reload = (options) => load(() => reload(options));
+  page.waitForURL = async (url, options) => {
+    await waitForURL(url, options);
+    await hydrated();
+  };
   return page;
 }
 

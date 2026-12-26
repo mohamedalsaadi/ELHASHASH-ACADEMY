@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import { courseIdOf, examOf, freshParent, freshStudent, grantCourse, handedIn, parentLinkExists, setParentCode, sql } from "./db";
-import { expect, retryDevError, signInAs, test } from "./fixtures";
+import { expect, signInAs, steady, test } from "./fixtures";
 import { PERSONAS } from "./personas";
 
 const COURSE = "ae-12-math-e2e";
@@ -17,7 +17,7 @@ test.afterEach(async () => {
 async function another(browser: Browser, loc: string, phone: string) {
   const context = await browser.newContext();
   others.push(context);
-  const page = retryDevError(await context.newPage());
+  const page = await steady(await context.newPage());
   await signInAs(page, loc, phone);
   return page;
 }
@@ -193,14 +193,14 @@ test("a teacher returns homework with a comment, then marks it, and a refused ma
   const submission = async () => (await sql<{ status: string; score: number | null; feedback: string | null }>(`SELECT status, score, feedback FROM "Submission" WHERE "assignmentId" = $1`, [id]))[0];
   try {
     await signInAs(page, loc, PERSONAS.teacherAe.phone);
-    await page.goto(`/${loc}/teacher/assignments/${id}`, { waitUntil: "networkidle" });
+    await page.goto(`/${loc}/teacher/assignments/${id}`);
     await openAll(page);
     const [comment, score] = [page.locator('textarea[name="feedback"]').first(), page.locator('input[name="score"]').first()];
     await comment.fill("Please redo part two");
     await page.locator('button[value="return"]').first().click();
     await expect.poll(submission).toEqual({ status: "RETURNED", score: null, feedback: "Please redo part two" });
 
-    await page.reload({ waitUntil: "networkidle" });
+    await page.reload();
     await openAll(page);
     await comment.fill("Well done");
     await page.locator('button[value="grade"]').first().click();

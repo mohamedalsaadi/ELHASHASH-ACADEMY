@@ -1,6 +1,6 @@
 // Native touches of the store apps: the More sheet (scrolls, drags closed), the app bar that hides while reading down and
 // returns on the way up, and the brand intro that plays once per install. Phone projects only: tablets show the rail.
-import { test, expect } from "./fixtures";
+import { test, expect, steady } from "./fixtures";
 
 const APP_UA = "Mozilla/5.0 (Linux; Android 15; Pixel 7 wv) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36 DhirwaApp/android";
 
@@ -107,7 +107,7 @@ test.describe("store app native touches", () => {
   test("the intro plays on the first launch only", async ({ browser, loc }) => {
     // A fresh context with motion allowed: the guard never plays under reduced motion.
     const ctx = await browser.newContext({ userAgent: APP_UA, reducedMotion: "no-preference", viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true });
-    const page = await ctx.newPage();
+    const page = await steady(await ctx.newPage());
     await page.goto(`/${loc}`);
     await expect(page.locator("html")).toHaveAttribute("data-intro", /play|run|skip/);
     await expect(page.locator("main h1")).toBeVisible({ timeout: 10_000 });

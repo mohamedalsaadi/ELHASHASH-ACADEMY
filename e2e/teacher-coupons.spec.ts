@@ -59,9 +59,12 @@ test("a teacher cannot make a code for a course that is not theirs", async ({ pa
     }, other.id);
     await form.locator("input[name=code]").fill(`STEAL${tag}`);
     await form.locator("input[name=percentOff]").fill("5");
+    const sent = page.waitForRequest((r) => r.method() === "POST" && r.url().includes("/teacher/coupons"));
     await form.locator("button").last().click();
-    await page.waitForTimeout(1500);
-    expect((await sql<{ n: number }>(`SELECT count(*)::int AS n FROM "Coupon" WHERE code = $1`, [`STEAL${tag}`]))[0].n).toBe(0);
+    // The other teacher's course really was sent, and the server has answered: otherwise "no code" would prove nothing.
+    expect((await sent).postData()).toContain(other.id);
+    await (await (await sent).response())!.finished();
+    expect(await sql(`SELECT "courseId" FROM "Coupon" WHERE code = $1`, [`STEAL${tag}`])).toEqual([]);
   } finally {
     await setFlag(false);
   }

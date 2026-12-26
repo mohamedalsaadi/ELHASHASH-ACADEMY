@@ -1,7 +1,7 @@
 // The apps' welcome for anyone signed out ("the climb"): three pages the visitor moves by swipe, Next or the dots,
 // never by itself; Create account and Sign in on every page; the scene reaches the peak on the last page; nothing
 // overflows from a small phone to an open fold and a tablet; reduced motion holds the landscape still.
-import { test, expect } from "./fixtures";
+import { test, expect, steady } from "./fixtures";
 
 const APP_UA = "Mozilla/5.0 (Linux; Android 15; Pixel 7 wv) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36 DhirwaApp/android";
 
@@ -59,7 +59,7 @@ test.describe("the apps' welcome", () => {
 
   test("reduced motion: the landscape stands still and every page's content is there", async ({ browser, loc }) => {
     const ctx = await browser.newContext({ userAgent: APP_UA, reducedMotion: "reduce", viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true });
-    const page = await ctx.newPage();
+    const page = await steady(await ctx.newPage());
     await page.goto(`/${loc}`);
     await expect(page.locator(".onboard")).toBeVisible();
     const anim = await page.locator(".ether-drift").first().evaluate((el) => getComputedStyle(el).animationName);
@@ -71,7 +71,7 @@ test.describe("the apps' welcome", () => {
 
   test("the first-launch intro lands on the welcome's mark and leaves it showing", async ({ browser, loc }) => {
     const ctx = await browser.newContext({ userAgent: APP_UA, reducedMotion: "no-preference", viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true });
-    const page = await ctx.newPage();
+    const page = await steady(await ctx.newPage());
     await page.goto(`/${loc}`);
     await expect(page.locator("html")).not.toHaveAttribute("data-intro", /.+/, { timeout: 10_000 });
     await expect(page.locator("[data-intro-target]")).toHaveCSS("opacity", "1");

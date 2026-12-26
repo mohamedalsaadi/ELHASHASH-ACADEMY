@@ -30,8 +30,7 @@ test("an upload saves its lesson by itself, even when another lesson is saved wh
   });
 
   await signInAs(page, loc, PERSONAS.teacherAe.phone);
-  // A file chosen before the page has loaded is not seen: the box has no handler yet.
-  await page.goto(`/${loc}/admin/courses/${course}`, { waitUntil: "networkidle" });
+  await page.goto(`/${loc}/admin/courses/${course}`);
   const formA = page.locator(`form:has(input[name="id"][value="${a}"])`);
   const formB = page.locator(`form:has(input[name="id"][value="${b}"])`);
   const sent = page.waitForRequest("https://e2e-vdo.s3.amazonaws.com/**");

@@ -6,7 +6,7 @@
 // owner's iPhone through TestFlight.
 import { chromium, devices, type Browser, type BrowserContextOptions } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { test } from "./fixtures";
+import { steady, test } from "./fixtures";
 import { lessonsOf } from "./db";
 import { PASSWORD, PERSONAS, type Persona } from "./personas";
 
@@ -63,7 +63,7 @@ test("app screenshot matrix", async ({ loc }) => {
           ctx = await browsers[d.os].newContext({ ...d.use, defaultBrowserType: undefined, userAgent: ua, baseURL: BASE, reducedMotion: "reduce", locale: loc } as BrowserContextOptions);
           byRole.set(s.role, ctx);
           if (s.role !== "guest") {
-            const p = await ctx.newPage();
+            const p = await steady(await ctx.newPage());
             await p.goto(`/${loc}/signin?password=1`);
             await p.locator('input[name="login"]').fill(PERSONAS[s.role as Persona].phone);
             await p.locator('input[name="password"]').fill(PASSWORD);
@@ -72,7 +72,7 @@ test("app screenshot matrix", async ({ loc }) => {
             await p.close();
           }
         }
-        const page = await ctx.newPage();
+        const page = await steady(await ctx.newPage());
         await page.goto(`/${loc}${s.path}`, { waitUntil: "networkidle" }).catch(() => {});
         if (s.sheet) {
           const more = page.locator(".app-tabs button[aria-haspopup='dialog']");

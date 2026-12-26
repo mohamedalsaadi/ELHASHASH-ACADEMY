@@ -36,7 +36,10 @@ test("uploading a lesson PDF saves its pages to the lesson without pressing Save
     await signIn("admin");
     await page.goto(`/${loc}/admin/courses/${courseId}`);
     const form = page.locator(`form:has(input[name="id"][value="${paid}"])`);
+    // Two waits, so a failure says which half broke: the page was drawn and sent, or it was saved to the lesson.
+    const sent = page.waitForRequest("https://vercel.com/api/blob/**", { timeout: 45_000 });
     await form.locator('input[type="file"][accept="application/pdf"]').setInputFiles({ name: "lesson.pdf", mimeType: "application/pdf", buffer: Buffer.from(PDF) });
+    await sent;
 
     await expect
       .poll(async () => (await sql<{ n: number }>(`SELECT cardinality("pdfPages") AS n FROM "Lesson" WHERE id = $1`, [paid]))[0].n, { timeout: 45_000 })

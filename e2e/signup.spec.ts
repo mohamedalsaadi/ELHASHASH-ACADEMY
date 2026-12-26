@@ -169,3 +169,16 @@ test("the server refuses a guardian number that is the student's own", async ({ 
   const rows = await sql<{ id: string }>(`SELECT id FROM "User" WHERE phone = $1`, [phone]);
   expect(rows).toHaveLength(0);
 });
+
+test("a parent signs up with a password: no birth date, no email", async ({ page, loc }) => {
+  await sql(`DELETE FROM "AuthAttempt" WHERE key LIKE 'signup:%'`);
+  const phone = `50${String(Date.now()).slice(-7)}`;
+  await page.goto(`/${loc}/signup?type=PARENT`);
+  await page.fill('input[name="name"]', "E2E Signup Parent");
+  await page.fill('input[type="tel"]', phone);
+  await page.fill('input[name="password"]', "e2e-pass-1234");
+  await page.check('input[name="acceptTerms"]');
+  await page.locator('form:has(input[name="acceptTerms"])').locator('button:not([type]), button[type="submit"]').last().click();
+  await page.waitForURL((u) => !u.pathname.endsWith("/signup"), { timeout: 30_000 });
+  expect(await sql(`SELECT role, email, "dateOfBirth", "gradeId" FROM "User" WHERE phone = $1`, [`+971${phone}`])).toEqual([{ role: "PARENT", email: null, dateOfBirth: null, gradeId: null }]);
+});

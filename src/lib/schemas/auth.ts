@@ -49,7 +49,7 @@ export const signUpSchema = z
     gradeId: z.string().optional(),
     countryId: z.string().optional(),
     /// Required for a student. The action decides whether the account is a minor.
-    dateOfBirth: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "invalid_birthdate").optional(),
+    dateOfBirth: blankToUndefined(z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "invalid_birthdate").optional()),
     /// Required for a minor: the consent link goes to this WhatsApp number.
     guardianPhone: blankToUndefined(phoneSchema.optional()),
     /// Only used when WhatsApp is off, so the link still reaches someone.
@@ -114,7 +114,7 @@ export const otpFinishSchema = z
     email: z.union([z.literal(""), z.email().trim().toLowerCase()]).optional(),
     gradeId: z.string().optional(),
     countryId: z.string().optional(),
-    dateOfBirth: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "invalid_birthdate").optional(),
+    dateOfBirth: blankToUndefined(z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "invalid_birthdate").optional()),
     guardianPhone: blankToUndefined(phoneSchema.optional()),
     guardianEmail: blankToUndefined(z.email().trim().toLowerCase().optional()),
     guardianName: blankToUndefined(z.string().trim().min(2).max(80).optional()),

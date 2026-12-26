@@ -112,6 +112,12 @@ describe("the phone sign-up finish step", () => {
     expect(otpFinishSchema.safeParse({ ...base, dateOfBirth: "2018-02-31" }).success).toBe(false);
     expect(otpFinishSchema.safeParse({ type: "PARENT", name: "ولي", acceptTerms: true }).success).toBe(true);
   });
+  it("lets a parent through with the blank birth date the form sends, and still refuses a student without one", () => {
+    const blank = { gradeId: "", countryId: "", dateOfBirth: "" };
+    expect(otpFinishSchema.safeParse({ ...blank, type: "PARENT", name: "ولي", acceptTerms: true }).success).toBe(true);
+    expect(otpFinishSchema.safeParse({ ...base, dateOfBirth: "" }).success).toBe(false);
+    expect(signUpSchema.safeParse({ ...base, phone: "0501234567", password: eight, dateOfBirth: "" }).success).toBe(false);
+  });
 });
 
 describe("the password sign-up: the phone is the account, the email is optional", () => {

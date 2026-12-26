@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import { courseIdOf, examOf, freshParent, freshStudent, grantCourse, parentLinkExists, setParentCode, sql } from "./db";
-import { expect, signInAs, test } from "./fixtures";
+import { expect, retryDevError, signInAs, test } from "./fixtures";
 import { PERSONAS } from "./personas";
 
 const COURSE = "ae-12-math-e2e";
@@ -17,7 +17,7 @@ test.afterEach(async () => {
 async function another(browser: Browser, loc: string, phone: string) {
   const context = await browser.newContext();
   others.push(context);
-  const page = await context.newPage();
+  const page = retryDevError(await context.newPage());
   await signInAs(page, loc, phone);
   return page;
 }

@@ -113,6 +113,8 @@ test("an empty course will not publish and says why; once it has content it publ
 });
 
 test("a teacher saves bank details, the owner marks a statement paid, the teacher sees it; nobody else sees the payouts page", async ({ page, loc }) => {
+  // Three sign-ins, and routes that compile here for the first time.
+  test.setTimeout(180_000);
   const w = words(loc);
   const tag = `${loc}-${test.info().project.name}`;
   const teacher = await idOf(PERSONAS.teacherAe.phone);

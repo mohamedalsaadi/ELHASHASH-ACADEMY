@@ -14,7 +14,7 @@ import { clientIp } from "@/lib/client-ip";
 import { Prisma } from "@/generated/prisma/client";
 import { appUrl, emailLayout, sendMail } from "@/lib/mail";
 import { PRIVACY_VERSION } from "@/lib/legal";
-import { isLimited, recordAttempt } from "@/lib/rate-limit";
+import { takeAttempt } from "@/lib/rate-limit";
 import { hashToken, newToken } from "@/lib/token-utils";
 import { issueToken, VERIFY_TTL } from "@/lib/tokens";
 import { safeNext } from "@/lib/safe-redirect";
@@ -111,11 +111,10 @@ export async function signUp(_: SignUpState, form: FormData): Promise<SignUpStat
   const guardianToken = minor ? newToken() : null;
   const guardianTokenHash = guardianToken ? hashToken(guardianToken) : null;
 
-  // 5 new accounts per hour per network address.
+  // 5 tries per hour per network address, whether or not they end in a new account.
   const ip = clientIp(await headers());
   if (!(await verifyTurnstile(String(form.get("cf-turnstile-response") ?? ""), ip))) return { error: "too_many", values };
-  const key = `signup:${ip}`;
-  if (await isLimited(key, 5, 60 * 60_000)) return { error: "too_many", values };
+  if (!(await takeAttempt(`signup:${ip}`, 5, 60 * 60_000))) return { error: "too_many", values };
 
   const locale = form.get("locale") === "en" ? "en" : "ar";
   let userId: string;
@@ -160,7 +159,8 @@ export async function signUp(_: SignUpState, form: FormData): Promise<SignUpStat
       // Never say which field was taken: that is an account-enumeration oracle. Tell the address
       // that was typed, and answer the form the same way a new signup would be answered.
       const ar = form.get("locale") === "en" ? false : true;
-      if (email) {
+      // Twice a day at most, so the form cannot be used to fill someone's inbox.
+      if (email && (await takeAttempt(`signup-mail:${email}`, 2, 86_400_000))) {
         await sendMail({
           to: email,
           subject: ar ? "لديك حساب في ذروة" : "You already have a Dhirwa account",
@@ -176,7 +176,6 @@ export async function signUp(_: SignUpState, form: FormData): Promise<SignUpStat
     }
     throw e;
   }
-  await recordAttempt(key);
   await logEvent({ name: "signup_completed", userId, props: { role: isParent ? "PARENT" : "STUDENT", method: "password", src: await currentSrc() } });
 
   const ar = locale === "ar";

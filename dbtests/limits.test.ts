@@ -35,30 +35,6 @@ beforeEach(() => {
   h.ip = `10.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
 });
 
-describe("a sign-in code", () => {
-  it("is compared five times at most, however the tries arrive", async () => {
-    const phone = `+97150${String(Date.now()).slice(-7)}`;
-    const code = await issueOtp(phone);
-    await together(30, (i) => checkOtp(phone, wrong(i)));
-    expect((await db.otpCode.findFirstOrThrow({ where: { phone } })).attempts).toBe(OTP_MAX_TRIES);
-    expect(await checkOtp(phone, code)).toBe(false);
-  });
-
-  it("works on the last allowed try, once", async () => {
-    const phone = `+97150${String(Date.now() + 1).slice(-7)}`;
-    const code = await issueOtp(phone);
-    for (let i = 0; i < OTP_MAX_TRIES - 1; i++) expect(await checkOtp(phone, wrong(i))).toBe(false);
-    expect(await checkOtp(phone, code)).toBe(true);
-    expect(await checkOtp(phone, code)).toBe(false);
-  });
-
-  it("opens one session when the right code is sent twice at once", async () => {
-    const phone = `+97150${String(Date.now() + 2).slice(-7)}`;
-    const code = await issueOtp(phone);
-    expect((await together(4, () => checkOtp(phone, code))).filter(Boolean)).toHaveLength(1);
-  });
-});
-
 describe("linking a child by code", () => {
   const withCode = async (code: string) => {
     const student = await person();
@@ -102,6 +78,30 @@ describe("linking a child by code", () => {
   });
 });
 
+describe("a sign-in code", () => {
+  it("is compared five times at most, however the tries arrive", async () => {
+    const phone = `+97150${String(Date.now()).slice(-7)}`;
+    const code = await issueOtp(phone);
+    await together(30, (i) => checkOtp(phone, wrong(i)));
+    expect((await db.otpCode.findFirstOrThrow({ where: { phone } })).attempts).toBe(OTP_MAX_TRIES);
+    expect(await checkOtp(phone, code)).toBe(false);
+  });
+
+  it("works on the last allowed try, once", async () => {
+    const phone = `+97150${String(Date.now() + 1).slice(-7)}`;
+    const code = await issueOtp(phone);
+    for (let i = 0; i < OTP_MAX_TRIES - 1; i++) expect(await checkOtp(phone, wrong(i))).toBe(false);
+    expect(await checkOtp(phone, code)).toBe(true);
+    expect(await checkOtp(phone, code)).toBe(false);
+  });
+
+  it("opens one session when the right code is sent twice at once", async () => {
+    const phone = `+97150${String(Date.now() + 2).slice(-7)}`;
+    const code = await issueOtp(phone);
+    expect((await together(4, () => checkOtp(phone, code))).filter(Boolean)).toHaveLength(1);
+  });
+});
+
 describe("a confirmation link", () => {
   const linkIn = (html: string) => /\/verify\/([^"]+)"/.exec(html)![1];
   it("confirms only the address it was sent to", async () => {
@@ -130,6 +130,24 @@ describe("a confirmation link", () => {
 describe("the sign-up form", () => {
   const parent = (o: Record<string, string> = {}) =>
     form({ type: "PARENT", locale: "en", name: "Test Parent", phone: `+97155${String(Math.floor(Math.random() * 1e7)).padStart(7, "0")}`, password: "long-enough-1", acceptTerms: "on", ...o });
+
+  it("counts every try from one network, also for a number that has an account", async () => {
+    const taken = await person();
+    const answers = await together(12, () => signUp(null, parent({ phone: taken.phone! })));
+    expect(answers.filter((a) => a?.error === "check_email")).toHaveLength(5);
+    expect(answers.filter((a) => a?.error === "too_many")).toHaveLength(7);
+  });
+
+  it("does not write to the same address again and again", async () => {
+    const taken = await person();
+    const email = `d-${randomUUID()}@example.test`;
+    for (let i = 0; i < 6; i++) {
+      h.ip = `10.9.${i}.${Math.floor(Math.random() * 250)}`;
+      expect((await signUp(null, parent({ phone: taken.phone!, email })))?.error).toBe("check_email");
+    }
+    expect(h.mail.length).toBeLessThanOrEqual(2);
+    expect(h.mail.length).toBeGreaterThan(0);
+  });
 
   it("still opens a new account without an email", async () => {
     const f = parent();

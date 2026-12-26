@@ -5,7 +5,8 @@ import { headers } from "next/headers";
 import { signIn } from "@/auth";
 import { currentSrc, logEvent } from "@/lib/analytics";
 import { needsGuardian, parseBirthDate, studentAgeError } from "@/lib/age";
-import { countryOfGrade, guardianViaWhatsApp, sendGuardianRequest } from "@/lib/guardian";
+import { countryOfGrade, guardianReachable, guardianViaWhatsApp, sendGuardianRequest } from "@/lib/guardian";
+import { withCountry } from "@/lib/phone";
 import { maskContacts } from "@/lib/contact-guard";
 import { gradeInCountry } from "@/lib/catalog";
 import { db } from "@/lib/db";
@@ -92,7 +93,7 @@ export async function signUp(_: SignUpState, form: FormData): Promise<SignUpStat
                   : "password_too_short";
     return { error, values };
   }
-  const { email = null, phone, password, gradeId, type, guardianName, guardianPhone, guardianEmail, dateOfBirth } = parsed.data;
+  const { email = null, phone, password, gradeId, type, guardianName, guardianEmail, dateOfBirth } = parsed.data;
   const isParent = type === "PARENT";
   const dob = dateOfBirth ? parseBirthDate(dateOfBirth) : null;
   const name = maskContacts(parsed.data.name).text;
@@ -103,8 +104,8 @@ export async function signUp(_: SignUpState, form: FormData): Promise<SignUpStat
   const ageError = isParent ? null : studentAgeError(dob, country, parsed.data);
   if (ageError) return { error: ageError, values };
   const minor = !isParent && needsGuardian(dob, country);
-  // The guardian must be someone else, and the link must have a way to reach them.
-  if (minor && (guardianPhone === phone || (!guardianViaWhatsApp() && !guardianEmail))) return { error: "guardian_required", values };
+  const guardianPhone = parsed.data.guardianPhone && withCountry(parsed.data.guardianPhone, country);
+  if (minor && !guardianReachable({ studentPhone: phone, guardianPhone: parsed.data.guardianPhone, guardianEmail })) return { error: "guardian_required", values };
 
   // The guardian token is generated before the transaction so the hash and the email share one value.
   const guardianToken = minor ? newToken() : null;

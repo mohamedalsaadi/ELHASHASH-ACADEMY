@@ -26,6 +26,18 @@ export function joinPhone(dial: string, national: string): string {
   return digits ? `+${dial}${digits}` : "";
 }
 
+/** The same number in two spellings: "0501234567" is "+971501234567", or the same digits in another picker country. */
+export function samePhone(a: string, b: string): boolean {
+  const other = phoneCandidates(b);
+  return a === b || phoneCandidates(a).some((n) => other.includes(n));
+}
+
+/** A number with its country code; one typed locally gets the code of `countryCode` (the student's grade). */
+export function withCountry(phone: string, countryCode: string | null | undefined): string {
+  const dial = DIAL_CODES.find((c) => c.region === countryCode)?.dial;
+  return phone.startsWith("+") || !dial ? phone : joinPhone(dial, phone);
+}
+
 /** Numbers saved before the picker are local ("0501234567"); the same person now has "+971501234567". Look for both. */
 export function phoneCandidates(login: string): string[] {
   if (login.startsWith("+")) return [login];

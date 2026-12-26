@@ -16,6 +16,7 @@ vi.mock("@/lib/mail", async (original) => ({ ...(await original<object>()), send
 
 import { linkChild } from "@/app/[locale]/parent/actions";
 import { updateProfile } from "@/app/[locale]/account/actions";
+import { signUp } from "@/app/[locale]/signup/actions";
 import { verifyEmail } from "@/app/[locale]/verify/[token]/actions";
 import { checkOtp, issueOtp, OTP_MAX_TRIES } from "@/lib/otp";
 import { hashToken } from "@/lib/token-utils";
@@ -123,5 +124,38 @@ describe("a confirmation link", () => {
     await updateProfile(null, form({ name: "Test Person", email }));
     await updateProfile(null, form({ name: "Another Name", email }));
     await expect(verifyEmail(null, form({ token: linkIn(h.mail[0].html) }))).rejects.toThrow("REDIRECT");
+  });
+});
+
+describe("the sign-up form", () => {
+  const parent = (o: Record<string, string> = {}) =>
+    form({ type: "PARENT", locale: "en", name: "Test Parent", phone: `+97155${String(Math.floor(Math.random() * 1e7)).padStart(7, "0")}`, password: "long-enough-1", acceptTerms: "on", ...o });
+
+  it("still opens a new account without an email", async () => {
+    const f = parent();
+    await signUp(null, f);
+    expect(await db.user.count({ where: { phone: String(f.get("phone")), role: "PARENT", email: null } })).toBe(1);
+  });
+
+  const teen = async (guardianPhone: string, phone: string) => {
+    const grade = await db.grade.findFirstOrThrow({ where: { active: true, country: { code: "EG" } } });
+    return signUp(null, form({
+      type: "STUDENT", locale: "en", name: "Test Teen", phone, password: "long-enough-1", acceptTerms: "on", countryId: grade.countryId, gradeId: grade.id,
+      dateOfBirth: `${new Date().getUTCFullYear() - 14}-01-01`, guardianName: "Test Guardian", guardianPhone, guardianEmail: `g-${randomUUID()}@example.test`, guardianConsent: "on",
+    }));
+  };
+  const local = () => `50${String(Math.floor(Math.random() * 1e7)).padStart(7, "0")}`;
+
+  it.each([["the same text", "+971"], ["the local form", "0"]])("asks for another guardian when the number is the student's own, in %s", async (_, prefix) => {
+    const n = local();
+    expect((await teen(`${prefix}${n}`, `+971${n}`))?.error).toBe("guardian_required");
+    expect(await db.user.count({ where: { phone: `+971${n}` } })).toBe(0);
+  });
+
+  it("accepts a guardian with a number of their own, and keeps it with its country code", async () => {
+    const [mine, theirs] = [local(), `010${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}`];
+    await teen(theirs, `+971${mine}`);
+    const saved = await db.guardianConsent.findFirstOrThrow({ where: { student: { phone: `+971${mine}` } } });
+    expect(saved.guardianPhone).toBe(`+2${theirs}`);
   });
 });

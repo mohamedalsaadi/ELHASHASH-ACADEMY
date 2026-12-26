@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { needsGuardian, parseBirthDate, studentAgeError } from "@/lib/age";
-import { countryOfGrade, guardianViaWhatsApp, sendGuardianRequest } from "@/lib/guardian";
+import { countryOfGrade, guardianReachable, guardianViaWhatsApp, sendGuardianRequest } from "@/lib/guardian";
+import { withCountry } from "@/lib/phone";
 import { gradeCoursesUrl, gradeInCountry } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { PRIVACY_VERSION } from "@/lib/legal";
@@ -68,9 +69,10 @@ export async function completeProfile(form: FormData) {
   const ageError = dob ? studentAgeError(dob, country, d) : null;
   if (ageError) return back(ageError);
   const minor = needsGuardian(dob, country);
-  if (minor && (d.guardianPhone === (d.phone ?? user.phone) || (!guardianViaWhatsApp() && !d.guardianEmail))) {
+  if (minor && !guardianReachable({ studentPhone: d.phone ?? user.phone, guardianPhone: d.guardianPhone, guardianEmail: d.guardianEmail })) {
     return back("guardian_required");
   }
+  const guardianPhone = d.guardianPhone && withCountry(d.guardianPhone, country);
   const token = minor ? newToken() : null;
   const tokenHash = token ? hashToken(token) : null;
   try {
@@ -91,7 +93,7 @@ export async function completeProfile(form: FormData) {
             studentId: user.id,
             parentId: null,
             guardianName: d.guardianName!,
-            guardianPhone: d.guardianPhone,
+            guardianPhone,
             guardianEmail: d.guardianEmail ?? null,
             viaWhatsApp: guardianViaWhatsApp(),
             rulesVersion: PRIVACY_VERSION,
@@ -100,7 +102,7 @@ export async function completeProfile(form: FormData) {
             verifyExpiresAt: new Date(Date.now() + 7 * 86_400_000),
           },
           // A retry gets a fresh verification link; the first guardian name and email still stand.
-          update: { guardianPhone: d.guardianPhone, viaWhatsApp: guardianViaWhatsApp(), verifyTokenHash: tokenHash, verifyExpiresAt: new Date(Date.now() + 7 * 86_400_000) },
+          update: { guardianPhone, viaWhatsApp: guardianViaWhatsApp(), verifyTokenHash: tokenHash, verifyExpiresAt: new Date(Date.now() + 7 * 86_400_000) },
         });
       }
     });
@@ -111,8 +113,8 @@ export async function completeProfile(form: FormData) {
     throw e;
   }
 
-  if (minor && d.guardianPhone && token) {
-    await sendGuardianRequest({ childName: user.name, guardianPhone: d.guardianPhone, guardianEmail: d.guardianEmail, token, locale });
+  if (minor && guardianPhone && token) {
+    await sendGuardianRequest({ childName: user.name, guardianPhone, guardianEmail: d.guardianEmail, token, locale });
   }
 
   revalidatePath("/[locale]/dashboard", "page");

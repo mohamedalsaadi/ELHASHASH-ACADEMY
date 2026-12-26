@@ -9,7 +9,8 @@ import { ChildAgeError, signIn } from "@/auth";
 import { Prisma } from "@/generated/prisma/client";
 import { currentSrc, logEvent } from "@/lib/analytics";
 import { needsGuardian, parseBirthDate, studentAgeError } from "@/lib/age";
-import { countryOfGrade, guardianViaWhatsApp, sendGuardianRequest } from "@/lib/guardian";
+import { countryOfGrade, guardianReachable, guardianViaWhatsApp, sendGuardianRequest } from "@/lib/guardian";
+import { withCountry } from "@/lib/phone";
 import { clientIp } from "@/lib/client-ip";
 import { maskContacts } from "@/lib/contact-guard";
 import { gradeInCountry } from "@/lib/catalog";
@@ -154,7 +155,8 @@ export async function otpStep(_: OtpState, form: FormData): Promise<OtpState> {
   const ageError = parent ? null : studentAgeError(dob, country, d);
   if (ageError) return { ...here, error: ageError };
   const minor = !parent && needsGuardian(dob, country);
-  if (minor && (d.guardianPhone === phone || (!guardianViaWhatsApp() && !d.guardianEmail))) return { ...here, error: "guardian_required" };
+  if (minor && !guardianReachable({ studentPhone: phone, guardianPhone: d.guardianPhone, guardianEmail: d.guardianEmail })) return { ...here, error: "guardian_required" };
+  const guardianPhone = d.guardianPhone && withCountry(d.guardianPhone, country);
   const guardianToken = minor ? newToken() : null;
   try {
     await db.$transaction(async (trx) => {
@@ -180,7 +182,7 @@ export async function otpStep(_: OtpState, form: FormData): Promise<OtpState> {
             studentId: created.id,
             parentId: null,
             guardianName: d.guardianName!,
-            guardianPhone: d.guardianPhone,
+            guardianPhone,
             guardianEmail: d.guardianEmail ?? null,
             viaWhatsApp: guardianViaWhatsApp(),
             rulesVersion: PRIVACY_VERSION,
@@ -198,7 +200,7 @@ export async function otpStep(_: OtpState, form: FormData): Promise<OtpState> {
   }
 
   if (minor && guardianToken) {
-    await sendGuardianRequest({ childName: name, guardianPhone: d.guardianPhone!, guardianEmail: d.guardianEmail, token: guardianToken, locale });
+    await sendGuardianRequest({ childName: name, guardianPhone: guardianPhone!, guardianEmail: d.guardianEmail, token: guardianToken, locale });
   }
   const failed = await openSession(phone, parent ? "PARENT" : "STUDENT", locale, next);
   return { ...here, error: failed ?? "taken" };

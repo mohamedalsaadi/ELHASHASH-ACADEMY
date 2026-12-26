@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { joinPhone, phoneCandidates, splitPhone } from "./phone";
+import { joinPhone, phoneCandidates, samePhone, withCountry, splitPhone } from "./phone";
 import { phoneSchema } from "./schemas/auth";
 
 describe("joinPhone", () => {
@@ -36,5 +36,18 @@ describe("phoneCandidates", () => {
     expect(phoneCandidates("0501234567")).toContain("+971501234567");
     expect(phoneCandidates("0501234567")).toContain("+966501234567");
     expect(phoneCandidates("+971501234567")).toEqual(["+971501234567"]);
+  });
+});
+
+describe("samePhone and withCountry", () => {
+  it("sees through the way a number was typed", () => {
+    for (const other of ["+971501234567", "0501234567", "501234567"]) expect(samePhone("+971501234567", other)).toBe(true);
+    expect(samePhone("+971501234567", "0501234568")).toBe(false);
+    expect(samePhone("+971501234567", "+966501234567")).toBe(false);
+  });
+  it("adds the country of the grade to a local number only", () => {
+    expect(withCountry("0501234567", "AE")).toBe("+971501234567");
+    expect(withCountry("+447911123456", "AE")).toBe("+447911123456");
+    expect(withCountry("0501234567", null)).toBe("0501234567");
   });
 });

@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { appUrl, emailLayout, sendMail } from "@/lib/mail";
+import { samePhone } from "@/lib/phone";
 import { sendWhatsAppGuardianLink, whatsappEnabled } from "@/lib/whatsapp";
 
 /** The country code of a grade, which decides a student's guardian age (`needsGuardian` in lib/age). */
@@ -10,6 +11,14 @@ export async function countryOfGrade(gradeId: string | null | undefined): Promis
 
 /** True when the consent link will go only to the guardian's WhatsApp, so opening it proves they hold that number. */
 export const guardianViaWhatsApp = () => whatsappEnabled();
+
+/**
+ * The guardian must be someone else, and the link must have a way to reach them. Every form that takes a guardian asks here.
+ */
+export function guardianReachable(a: { studentPhone: string | null | undefined; guardianPhone?: string; guardianEmail?: string }): boolean {
+  if (!a.guardianPhone || (a.studentPhone && samePhone(a.guardianPhone, a.studentPhone))) return false;
+  return guardianViaWhatsApp() || !!a.guardianEmail;
+}
 
 /**
  * Sends the consent link. With WhatsApp on it goes only to the guardian's number (an email would let the child

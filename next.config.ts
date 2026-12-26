@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -11,6 +12,11 @@ const nextConfig: NextConfig = {
   experimental: { staleTimes: { dynamic: 30, static: 60 } },
   // Covers are private blobs behind /api/covers; the optimizer resizes them to the card or page and caches the result.
   images: { localPatterns: [{ pathname: "/api/covers/**" }, { pathname: "/flags/**" }] },
+  // Pages that kept the old state after a saved form: see the loader.
+  webpack: (config) => {
+    config.module.rules.push({ test: /react-dom-client\.production\.js$/, loader: join(process.cwd(), "scripts/react-ping-fix.cjs") });
+    return config;
+  },
   async headers() {
     return [
       {

@@ -21,6 +21,7 @@ jobs:
       - run: npx tsc --noEmit
       - run: npm run lint
       - run: npm test
+      - run: npm run test:db
       - run: npm run build
   e2e:
     # Browser tests on a throwaway local Postgres (scripts/e2e.mjs); uses the Chrome already on the runner.

@@ -9,6 +9,7 @@
     "lint": "eslint",
     "postinstall": "prisma generate",
     "test": "vitest run",
+    "test:db": "node scripts/e2e.mjs --db",
     "e2e": "node scripts/e2e.mjs"
   },
   "dependencies": {

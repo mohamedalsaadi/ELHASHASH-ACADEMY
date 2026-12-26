@@ -2,7 +2,7 @@
 // the catalog and the test personas (e2e/seed.ts), runs Playwright on port 3200, then deletes it. Against `next dev`, or a
 // production build when CI=1, which is what the CI jobs do.
 // It never reads DATABASE_URL from .env.local: the production database is never touched.
-// Usage: node scripts/e2e.mjs [playwright args]
+// Usage: node scripts/e2e.mjs [playwright args], or node scripts/e2e.mjs --db for the database tests in dbtests/ (vitest).
 import EmbeddedPostgres from "embedded-postgres";
 import { execSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -64,7 +64,8 @@ try {
   run("npx prisma migrate deploy");
   run("npx tsx prisma/seed.ts");
   run("npx tsx e2e/seed.ts");
-  run(`npx playwright test ${process.argv.slice(2).join(" ")}`);
+  const args = process.argv.slice(2);
+  run(args[0] === "--db" ? `npx vitest run --config vitest.db.config.ts ${args.slice(1).join(" ")}` : `npx playwright test ${args.join(" ")}`);
 } catch (e) {
   console.error("[e2e] failed:", e?.message ?? e);
   code = typeof e?.status === "number" && e.status !== 0 ? e.status : 1;

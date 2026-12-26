@@ -30,7 +30,11 @@ describe("accountContext", () => {
 
 describe("mayDraft", () => {
   it("never sends a privacy request to the model", () => {
-    expect(mayDraft("privacy")).toBe(false);
-    for (const topic of ["general", "billing", "technical"]) expect(mayDraft(topic)).toBe(true);
+    expect(mayDraft("privacy", "Hello")).toBe(false);
+    for (const topic of ["general", "billing", "technical"]) expect(mayDraft(topic, "The video does not open")).toBe(true);
+  });
+  it("knows one by its words, whatever the topic", () => {
+    for (const text of ["Please delete my son's account", "I want a copy of my data", "أُريدُ حَذْفَ حسابي", "إلغاء حساب ابني", "ما سياسة الخصوصية؟"]) expect(mayDraft("general", text)).toBe(false);
+    for (const text of ["I cannot sign in to my account", "Remove the coupon from my order", "كيف أغيّر كلمة المرور؟", "أريد إلغاء الاشتراك"]) expect(mayDraft("general", text)).toBe(true);
   });
 });

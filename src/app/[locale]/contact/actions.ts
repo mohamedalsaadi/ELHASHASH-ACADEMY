@@ -44,7 +44,7 @@ export async function sendSupportMessage(_: unknown, form: FormData): Promise<"o
   if (ticket) {
     after(async () => {
       // Privacy requests go to a human unread: a model must never see "delete my child's data".
-      const flag = mayDraft(d.data.topic) ? await draftTicket(ticket.id) : null;
+      const flag = mayDraft(d.data.topic, d.data.message) ? await draftTicket(ticket.id) : null;
       const needsYou = !!flag && flag !== "none";
       await notifyAdmins({
         kind: "SYSTEM",

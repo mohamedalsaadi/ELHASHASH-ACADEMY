@@ -1,5 +1,5 @@
 // What has to be noticed and finished later: payments, credit notes, guardian links and privacy mail.
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db, fakeZiina, orderFor, person } from "./helpers";
 
@@ -25,6 +25,7 @@ import { applyPaymentOutcome, revokeOrder } from "@/lib/payments";
 import { GET as nightly } from "@/app/api/cron/retention/route";
 import { signUp } from "@/app/[locale]/signup/actions";
 import { resendGuardianLink } from "@/app/[locale]/account/actions";
+import { POST as inbound } from "@/app/api/webhooks/resend-inbound/route";
 
 const HOUR = 3_600_000;
 const ago = (ms: number) => new Date(Date.now() - ms);
@@ -145,5 +146,41 @@ describe("the guardian's link", () => {
     h.mail.length = 0;
     expect(await resendGuardianLink()).toBe("done");
     expect(h.mail).toHaveLength(0);
+  });
+});
+
+describe("mail to support", () => {
+  const send = async (subject: string, text: string) => {
+    const secret = Buffer.from("inbound-secret").toString("base64");
+    process.env.RESEND_INBOUND_SECRET = `whsec_${secret}`;
+    const id = `e_${randomUUID()}`;
+    const body = JSON.stringify({ type: "email.received", data: { email_id: id, from: "Someone <someone@example.test>", to: ["support@dhirwa.ae"], subject, text } });
+    const ts = String(Math.floor(Date.now() / 1000));
+    const signature = `v1,${createHmac("sha256", Buffer.from(secret, "base64")).update(`${id}.${ts}.${body}`).digest("base64")}`;
+    const res = await inbound(new Request("http://localhost", { method: "POST", body, headers: { "svix-id": id, "svix-timestamp": ts, "svix-signature": signature } }));
+    await Promise.all(h.later);
+    return db.supportTicket.findUniqueOrThrow({ where: { id: ((await res.json()) as { ticket: string }).ticket } });
+  };
+
+  it.each([
+    ["Please delete my child's data", "He no longer studies with you."],
+    ["Question", "Under the PDPL I want a copy of the personal data you hold."],
+    ["Account", "Close my account and remove everything."],
+    ["طلب", "أرجو حذف حساب ابنتي وكل معلوماتها."],
+    ["الخصوصية", "ما البيانات التي تحتفظون بها؟"],
+  ])("about privacy goes to a person, not to the AI: %s", async (subject, text) => {
+    const ticket = await send(subject, text);
+    expect(h.drafted).toEqual([]);
+    expect(ticket.topic).toBe("privacy");
+    expect(ticket.aiDraft).toBeNull();
+  });
+
+  it.each([
+    ["Price", "How much is the maths course for grade 12?"],
+    ["فيديو", "الفيديو لا يعمل على هاتفي منذ أمس."],
+  ])("about anything else still gets a draft: %s", async (subject, text) => {
+    const ticket = await send(subject, text);
+    expect(h.drafted).toHaveLength(1);
+    expect(ticket.topic).toBe("general");
   });
 });

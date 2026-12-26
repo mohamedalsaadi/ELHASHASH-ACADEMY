@@ -2,7 +2,7 @@ import { NextResponse, after } from "next/server";
 import { db } from "@/lib/db";
 import { htmlToText, parseFrom, shouldIgnore, ticketBody, verifySvix } from "@/lib/inbound-mail";
 import { notifyAdmins } from "@/lib/notify";
-import { draftTicket } from "@/lib/support";
+import { draftTicket, isPrivacyRequest } from "@/lib/support";
 
 export const dynamic = "force-dynamic";
 
@@ -44,15 +44,17 @@ export async function POST(req: Request) {
 
   const sender = parseFrom(data.from)!;
   const text = await bodyOf(data);
+  const message = ticketBody(subject, text) || subject || "(empty message)";
+  const topic = isPrivacyRequest(message) ? "privacy" : "general";
   const id = `inb_${data.email_id}`.slice(0, 60);
   const created = await db.supportTicket
-    .create({ data: { id, name: sender.name.slice(0, 80), email: sender.email, topic: "general", message: ticketBody(subject, text) || subject || "(empty message)" } })
+    .create({ data: { id, name: sender.name.slice(0, 80), email: sender.email, topic, message } })
     .catch((e: { code?: string }) => (e.code === "P2002" ? null : Promise.reject(e)));
   if (!created) return NextResponse.json({ ok: true, ignored: "duplicate" });
 
   after(async () => {
     const flag = await draftTicket(created.id);
-    const needsYou = !!flag && flag !== "none";
+    const needsYou = topic === "privacy" || (!!flag && flag !== "none");
     await notifyAdmins({
       kind: "SYSTEM",
       titleAr: `${needsYou ? "بريد دعم يحتاج قرارك" : "بريد دعم جديد"}: ${sender.name}`,

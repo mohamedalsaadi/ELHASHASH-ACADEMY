@@ -92,19 +92,28 @@ export async function draftSupportReply(ticket: { topic: string; message: string
   return result?.data ?? null;
 }
 
-/** Runs after the response is sent; a failure leaves the ticket without a draft, nothing more. */
-/**
- * A privacy or data-subject request ("delete my child's data") must reach a human before any model
- * sees it, so it is never sent to the drafting service.
- */
-export function mayDraft(topic: string): boolean {
-  return topic !== "privacy";
+const PRIVACY_EN =
+  /\b(gdpr|pdpl|privacy|personal (data|information|details)|right to be forgotten|data (protection|subject|request|deletion|export|breach)|(my|our|his|her|their|child'?s?|son'?s?|daughter'?s?) (data|information|records)|(delete|remove|erase|close|deactivate|cancel)\b.{0,40}\b(account|data|information|profile))\b/i;
+const PRIVACY_AR = /خصوصي|بيانات|معلومات(ي|نا|ه|ها|هم)|معلومات شخصي|(حذف|احذف|مسح|امسح|[إا]زال[ةه]|[أا]زيل|[إا]لغاء|[إا]غلاق|[أا]غلق).{0,30}(حساب|معلومات)/;
+
+/** A message about personal data, in Arabic or English. Wide on purpose: a wrong yes only means the owner answers without a draft. */
+export function isPrivacyRequest(text: string): boolean {
+  const plain = text.replace(/[\u064B-\u0652\u0640]/g, "").replace(/\s+/g, " ").replace(/\u2019/g, "'");
+  return PRIVACY_EN.test(plain) || PRIVACY_AR.test(plain);
 }
 
-/** Drafts and triages one ticket; returns the flag the model raised, or null when there was no draft. */
+/**
+ * A privacy or data-subject request ("delete my child's data") must reach a human before any model
+ * sees it, so it is never sent to the drafting service, whatever topic it came in under.
+ */
+export function mayDraft(topic: string, message: string): boolean {
+  return topic !== "privacy" && !isPrivacyRequest(message);
+}
+
+/** Drafts and triages one ticket, after the response is sent; returns the flag the model raised, or null when there was no draft. */
 export async function draftTicket(id: string): Promise<Flag | null> {
   const ticket = await db.supportTicket.findUnique({ where: { id }, select: { topic: true, message: true, name: true, email: true, aiDraft: true } });
-  if (!ticket || ticket.aiDraft) return null;
+  if (!ticket || ticket.aiDraft || !mayDraft(ticket.topic, ticket.message)) return null;
   const draft = await draftSupportReply(ticket).catch(() => null);
   if (!draft) return null;
   await db.supportTicket.update({

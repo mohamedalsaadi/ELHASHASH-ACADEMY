@@ -2,7 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
-import { courseIdOf, examOf, freshParent, freshStudent, grantCourse, parentLinkExists, setParentCode, sql } from "./db";
+import { courseIdOf, examOf, freshParent, freshStudent, grantCourse, handedIn, parentLinkExists, setParentCode, sql } from "./db";
 import { expect, retryDevError, signInAs, test } from "./fixtures";
 import { PERSONAS } from "./personas";
 
@@ -185,5 +185,31 @@ test("the code on a student's account page links a parent, who can add a second 
     await form.locator('input[name="code"]').fill(typed);
     await form.locator("button").last().click();
     await expect.poll(() => parentLinkExists(parent.id, child.id)).toBe(true);
+  }
+});
+
+test("a teacher returns homework with a comment, then marks it, and a refused mark keeps the comment", async ({ page, loc }) => {
+  const id = await handedIn((await freshStudent(`grade-${loc}`)).id, await courseIdOf(COURSE), "SUBMITTED");
+  const submission = async () => (await sql<{ status: string; score: number | null; feedback: string | null }>(`SELECT status, score, feedback FROM "Submission" WHERE "assignmentId" = $1`, [id]))[0];
+  try {
+    await signInAs(page, loc, PERSONAS.teacherAe.phone);
+    await page.goto(`/${loc}/teacher/assignments/${id}`, { waitUntil: "networkidle" });
+    await openAll(page);
+    const [comment, score] = [page.locator('textarea[name="feedback"]').first(), page.locator('input[name="score"]').first()];
+    await comment.fill("Please redo part two");
+    await page.locator('button[value="return"]').first().click();
+    await expect.poll(submission).toEqual({ status: "RETURNED", score: null, feedback: "Please redo part two" });
+
+    await page.reload({ waitUntil: "networkidle" });
+    await openAll(page);
+    await comment.fill("Well done");
+    await page.locator('button[value="grade"]').first().click();
+    await expect(page.locator('form:has(textarea[name="feedback"]) [role="alert"]')).toBeVisible();
+    await expect(comment).toHaveValue("Well done");
+    await score.fill("9");
+    await page.locator('button[value="grade"]').first().click();
+    await expect.poll(submission).toEqual({ status: "GRADED", score: 9, feedback: "Well done" });
+  } finally {
+    await sql(`DELETE FROM "Assignment" WHERE id = $1`, [id]);
   }
 });

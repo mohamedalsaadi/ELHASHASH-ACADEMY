@@ -248,7 +248,7 @@ export async function gradeSubmission(_prev: GradeError, form: FormData): Promis
   const me = await requireStaff();
   const parsed = z
     .object({
-      id: z.string().min(1),
+      submissionId: z.string().min(1),
       mode: z.enum(["grade", "return"]),
       score: z.string().optional(),
       feedback: z.string().trim().max(4000).optional(),
@@ -258,7 +258,7 @@ export async function gradeSubmission(_prev: GradeError, form: FormData): Promis
   const d = parsed.data;
 
   const sub = await db.submission.findUniqueOrThrow({
-    where: { id: d.id },
+    where: { id: d.submissionId },
     select: { id: true, revision: true, assignment: { select: { courseId: true, maxScore: true, course: { select: { slug: true, instructorId: true } } } } },
   });
   await assertCourse(me, sub.assignment.courseId);
@@ -267,14 +267,15 @@ export async function gradeSubmission(_prev: GradeError, form: FormData): Promis
 
   if (d.mode === "return") {
     if (!feedback) return "feedback_required";
-    await db.submission.update({ where: { id: d.id }, data: { status: "RETURNED", score: null, feedback, gradedAt: new Date(), gradedById: me.id } });
+    await db.submission.update({ where: { id: d.submissionId }, data: { status: "RETURNED", score: null, feedback, gradedAt: new Date(), gradedById: me.id } });
   } else {
-    const score = Number(d.score);
+    // An empty box is no mark, not a zero.
+    const score = d.score?.trim() ? Number(d.score) : NaN;
     if (!Number.isInteger(score) || score < 0 || score > sub.assignment.maxScore) return "invalid_score";
-    await db.submission.update({ where: { id: d.id }, data: { status: "GRADED", score, feedback, gradedAt: new Date(), gradedById: me.id } });
+    await db.submission.update({ where: { id: d.submissionId }, data: { status: "GRADED", score, feedback, gradedAt: new Date(), gradedById: me.id } });
   }
 
-  await notifyGraded(d.id, sub.revision);
+  await notifyGraded(d.submissionId, sub.revision);
   revalidatePath("/[locale]/teacher/assignments/[id]", "page");
   revalidatePath("/[locale]/courses/[slug]/assignments/[assignmentId]", "page");
   revalidatePath("/[locale]/dashboard", "page");

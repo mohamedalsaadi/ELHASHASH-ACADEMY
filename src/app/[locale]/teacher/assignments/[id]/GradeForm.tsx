@@ -4,6 +4,11 @@ import { useActionState } from "react";
 import { field, label } from "@/components/ui/form";
 import { gradeSubmission } from "../actions";
 
+// React empties a form after its action; a refused mark must not cost the teacher their comment. A native listener, because
+// React's own onReset does not fire for the reset it does itself.
+const stopReset = (e: Event) => e.preventDefault();
+const keepTyped = (form: HTMLFormElement | null) => form?.addEventListener("reset", stopReset);
+
 export function GradeForm({
   id,
   maxScore,
@@ -28,8 +33,9 @@ export function GradeForm({
 }) {
   const [state, action] = useActionState(gradeSubmission, null);
   return (
-    <form action={action} className="grid gap-2">
-      <input type="hidden" name="id" value={id} />
+    <form action={action} ref={keepTyped} className="grid gap-2">
+      {/* Not "id": a field of that name hides form.id, and React then drops which button was pressed. */}
+      <input type="hidden" name="submissionId" value={id} />
       <div className="flex flex-wrap items-end gap-3">
         <label className={label}>
           {labels.score}

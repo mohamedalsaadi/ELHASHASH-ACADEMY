@@ -24,17 +24,23 @@ Git history has the rest (`git log --oneline`).
   - The old plan ideas (monthly plan, "ways to learn") are hidden, not deleted.
   - Migrations stay additive. Keep the `2027-full-release` tag (`f0bf453`).
 
+## 2026-12-26: browser tests green, whole flows simulated, the 144 old findings checked
+
+- **Why:** the split CI run would have finished red, and the owner asked for every open issue to be found by simulation, reported first and fixed after he picks.
+- **Tests fixed:** `teacher-coupons` expects `TEACHER` funding. `app-onboarding` measures the page box: `scrollbar-gutter: stable` keeps 15px on desktop that `clientWidth` still counts. `fixtures.ts` retries the one 500 `next dev` causes when it reads its own half-written manifest ("Unexpected end of JSON input"); any other 500 still fails.
+- **Sentinel:** `summariseChecks` ignores a cancelled check only when another run of the same check replaced it, so a timed-out job no longer reads as green.
+- **New tests:** `e2e/flows.spec.ts` (payment to refund, failed and wrong amounts, written and timed exams, a second child, private downloads) with a stand-in for Ziina that runs only inside the test server (`e2e/ziina-stub.cjs`), and 22 more pages in `signed-in-ui.spec.ts`.
+- **Old findings:** all 144 unverified findings from 14 November now have a verdict: 137 real (108 of them small), 6 already fixed, 1 not a bug. The details are not in this public repository; the owner has the report.
+- **Checks:** `tsc`, lint, 793 unit tests and the build pass. All eight browser halves pass here, 20 to 26 minutes each. In the first full run one half failed and four needed a retry: `next dev`'s own 500 also hits reloads and second windows, and the payouts test ran out of time. After that fix (`03640f6`) those five passed first time; the other three were not run again.
+- **Open:** the owner picks what to fix from the report. The weekly restore drill stops at its missing-settings exit; the owner needs to add `NEON_API_KEY` and `NEON_PROJECT_ID` in GitHub. The proof for CI is a real run after an approved push.
+
 ## 2026-12-25: the CI browser tests finish again (split into eight jobs)
 
 - **Why:** the `e2e` job has given no pass or fail since 13 November. GitHub cancelled it at its 45-minute limit on every push, and a cancelled job skips the report upload.
 - **Cause:** too much serial work, not a hang. The suite grew from 100 tests (14.8 and 18.3 min, green, early November) to 629, all in one job with one worker. The last run that finished (12 November) took 36.4 min. At the green runs' 9 to 11 s per test, 629 tests need about 93 to 115 min. First compiles in `next dev` add to it (37 s for the first test on a cold start) but are not the main cost.
 - **What:** `.github/workflows/ci.yml` runs one job per Playwright project and half (`--project=X --shard=N/2`). Each job has its own machine, database and server; still one worker. No spec is skipped and the 45-minute limit is unchanged. The one `shots` test is on demand (`APP_SHOTS=1`) and always skipped in CI, so it has no job. To run one job by hand: `npm run e2e -- --project=ar-phone --shard=1/2`.
 - **Checks:** all eight halves run locally on fresh databases, two at a time: 12 to 18 min each. The halves of each project hold its 157 tests exactly once. `tsc`, lint, 792 unit tests and the build pass. Expected in CI: about 13 to 20 min per job, from the CI rate plus setup. The real proof is a CI run after the owner approves a push.
-- **Open, the next CI run will finish red:** two specs fail for reasons unrelated to time.
-  - `teacher-coupons.spec.ts:14` (all four projects): expects a teacher's code to be funded `STANDARD`; since ec057ef (19 November) the app sets `TEACHER` on purpose. The spec is out of date.
-  - `app-onboarding.spec.ts:46` (both desktop projects, four sizes): page width measures -15 instead of 0. Likely the `scrollbar-gutter: stable` rule in `globals.css`; not confirmed, and only seen on Windows so far.
-  - `live.spec.ts:49` failed once and passed on retry (ar-phone).
-- **Open, Sentinel:** `summariseChecks` in `src/lib/coworker/github.ts` ignores cancelled checks, so a timed-out `e2e` counted as green for its auto-merge.
+- **Then:** the two failing specs, the flaky one and the Sentinel rule were fixed on 26 December, see the entry above.
 
 ## 2026-12-24: `/teach` sells the platform, and applications keep their ad tag
 

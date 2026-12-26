@@ -255,7 +255,7 @@
       }
     },
     "errors": {
-      "profile_incomplete": "Finish your profile (grade, country and phone) before you buy.",
+      "profile_incomplete": "Finish your profile (grade, date of birth and phone) before you buy.",
       "unauthenticated": "Sign in first.",
       "sku_unavailable": "One of the packages is no longer available. Refresh the page.",
       "sku_not_on_sale": "The revision package isn't on sale right now.",
@@ -2663,6 +2663,7 @@
     "bought": "Purchased. The course is yours now.",
     "buyFailed": "The purchase did not go through. Nothing was charged; please try again.",
     "buyBlocked": "In-app purchases are not available for this account.",
+    "buyLimited": "Too many tries. Wait an hour, then try again.",
     "confirmLater": "Payment received. The course will appear within minutes.",
     "updateTitle": "Update Dhirwa",
     "updateBody": "This version of the app is no longer supported. Update it from the store to keep learning.",

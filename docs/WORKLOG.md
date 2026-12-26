@@ -24,6 +24,15 @@ Git history has the rest (`git log --oneline`).
   - The old plan ideas (monthly plan, "ways to learn") are hidden, not deleted.
   - Migrations stay additive. Keep the `2027-full-release` tag (`f0bf453`).
 
+## 2026-12-26: first full CI run was red, both causes fixed
+
+- **Why:** pull request 1 (run 51890349696) had six green halves. `en-desktop` 2/2 ran into the time limit and `ar-phone` 2/2 failed one test.
+- **Time limit:** `next dev` left one of its own JSON files broken for good, so every page answered 500. The browser tests now run on `next build` and `next start` in CI, which is also what visitors get. Local runs keep `next dev`; `CI=1 npm run e2e` gives the CI setup.
+- **Tests corrected for it:** `suggest.spec.ts` matched Next's own alert element; `reset.spec.ts` signed out while the page was still loading, which set the session cookie again.
+- **Question form on narrow phones:** a real fault. The answer boxes kept a text box's built-in width, so the page was 411px wide on a 360px phone (`w-full min-w-0` fixes it). In CI, with Linux fonts, the page was probably past 412px too, and the tap on a right-answer box missed. A text box in a flex row needs `w-full min-w-0`, not only `flex-1`. 58 signed-in pages were checked at 360px in Arabic: only the two with this form were too wide.
+- **Subscribers list:** a deleted account's link was 26px high, now 44px.
+- **Checks:** all eight halves pass on a production build, first try, 8 to 9 minutes each with the build. `tsc`, lint, 798 unit tests and the build pass. CI's Linux fonts can only be checked by the next CI run.
+
 ## 2026-12-26: five problems from the report fixed
 
 - **Why:** the owner approved fixing the first five problems found by the simulation. One commit each, on `claude/brave-haibt-32e5b6`, with `main` (`ed87278`) merged in first.

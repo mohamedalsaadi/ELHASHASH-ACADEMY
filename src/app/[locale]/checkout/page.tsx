@@ -17,6 +17,7 @@ import { getFinanceConfig } from "@/lib/platform-settings";
 import { formatRate } from "@/lib/fx";
 import { applyFundedCoupon, effectivePrice, PricingError } from "@/lib/pricing-engine";
 import { taxConfigFor, vatFor } from "@/lib/tax";
+import { GuardianLinkCard } from "@/components/GuardianLinkCard";
 import { PayForm } from "./PayForm";
 
 type CouponError =
@@ -261,6 +262,7 @@ export default async function CheckoutPage({
           </p>
         )}
       </section>
+      <GuardianLinkCard userId={user.id} />
       {gateway ? (
         <PayForm skuIds={skuIds} locale={locale} coupon={appliedCode ?? undefined} learners={children ?? undefined} {...gateway} />
       ) : (

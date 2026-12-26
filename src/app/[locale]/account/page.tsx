@@ -13,6 +13,7 @@ import { formatMoney } from "@/lib/format";
 import { appUrl } from "@/lib/mail";
 import { appPlatform } from "@/lib/app-platform";
 import { getOrCreateReferralCode } from "@/lib/referral";
+import { GuardianLinkCard } from "@/components/GuardianLinkCard";
 import { findReward } from "@/lib/referral-reward";
 import { whatsappEnabled } from "@/lib/whatsapp";
 import { DeleteAccountForm, ParentCodeForm, PasswordForm, ProfileForm, RequestDeletionForm } from "./AccountForms";
@@ -98,6 +99,7 @@ export default async function AccountPage({
           {t("verifiedNow")}
         </p>
       )}
+      <GuardianLinkCard userId={u.id} />
 
       <section className={panel}>
         <h2 className="font-display text-h3 font-semibold">{t("profileTitle")}</h2>

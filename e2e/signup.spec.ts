@@ -72,6 +72,13 @@ test("an Egyptian student under 15 gets an unverified consent record with the gu
   const accepted = await sql<{ termsAcceptedAt: string | null }>(`SELECT "termsAcceptedAt" FROM "User" WHERE phone = $1`, [phone]);
   expect(accepted[0].termsAcceptedAt).not.toBeNull();
 
+  // Until the guardian opens the link, the student can have it sent again. No mail service here, so the form says it failed.
+  await page.goto(`/${loc}/account`);
+  const card = page.locator("section[aria-labelledby=guardian-link]");
+  await expect(card).toContainText("gu...@example.com");
+  await card.getByRole("button").click();
+  await expect(card.getByRole("alert")).toBeVisible();
+
   // The account is stored as +971…, and the student can still sign in with the local number they know.
   await page.context().clearCookies();
   await signInAs(page, loc, `0${phone.slice(4)}`, "e2e-pass-1234");

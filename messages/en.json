@@ -1,4 +1,13 @@
 {
+  "guardianLink": {
+    "title": "Waiting for your guardian",
+    "body": "You can watch the free lessons now. To buy a course, your guardian opens the link we sent to <b>{to}</b>.",
+    "send": "Send the link again",
+    "sent": "Sent. Ask your guardian to open the newest link; earlier ones no longer work.",
+    "failed": "We couldn't send it. Try again in a while, or contact us.",
+    "limited": "You have sent it three times today. Try again tomorrow, or contact us.",
+    "done": "Your guardian has already agreed. Refresh the page."
+  },
   "errors": {
     "notFoundTitle": "This page could not be found",
     "notFoundBody": "The link may be old, or the page moved. Start from the home page or the courses.",

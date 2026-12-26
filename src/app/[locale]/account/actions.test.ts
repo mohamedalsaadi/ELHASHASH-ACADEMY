@@ -20,6 +20,7 @@ vi.mock("@/lib/db", () => ({ db: h.db }));
 vi.mock("@/lib/erasure", () => ({ eraseAccount: h.erase, PaymentOpenError: class extends Error {} }));
 vi.mock("@/lib/report", () => ({ openSiteTicket: h.ticket, ticketMessage: (lines: string[]) => lines.join(" ") }));
 vi.mock("@/lib/rate-limit", () => ({ isLimited: h.limited, recordAttempt: h.record }));
+vi.mock("@/lib/guardian", () => ({ resendGuardianRequest: vi.fn() }));
 vi.mock("@/lib/otp", () => ({ checkOtp: h.checkOtp, issueOtp: h.issueOtp }));
 vi.mock("@/lib/whatsapp", () => ({ sendWhatsAppCode: h.send, whatsappEnabled: h.whatsapp }));
 vi.mock("@/lib/client-ip", () => ({ clientIp: () => "1.2.3.4" }));

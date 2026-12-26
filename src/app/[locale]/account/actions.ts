@@ -14,6 +14,7 @@ import { maskContacts } from "@/lib/contact-guard";
 import { clientIp } from "@/lib/client-ip";
 import { db } from "@/lib/db";
 import { eraseAccount, PaymentOpenError } from "@/lib/erasure";
+import { resendGuardianRequest } from "@/lib/guardian";
 import { checkOtp, issueOtp } from "@/lib/otp";
 import { isLimited, recordAttempt } from "@/lib/rate-limit";
 import { openSiteTicket, ticketMessage } from "@/lib/report";
@@ -150,6 +151,13 @@ export async function sendVerification() {
   if (await isLimited(`verify:${user.id}`, 3, 3_600_000)) return;
   const row = await db.user.findUniqueOrThrow({ where: { id: user.id }, select: { email: true, emailVerifiedAt: true, locale: true } });
   if (row.email && !row.emailVerifiedAt) await sendVerify(user.id, row.email, row.locale);
+}
+
+/** Sends the student's guardian a new consent link, to the address or number given at sign-up. */
+export async function resendGuardianLink() {
+  const user = await me();
+  if (user.role !== "STUDENT") return "done" as const;
+  return resendGuardianRequest(user.id);
 }
 
 /** The raw six-digit code is returned once, to show on screen; only its hash is stored. */

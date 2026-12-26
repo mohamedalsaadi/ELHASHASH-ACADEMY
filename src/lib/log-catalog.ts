@@ -83,6 +83,17 @@ export const KNOWN_PROBLEMS: KnownProblem[] = [
     files: ["src/lib/reconcile.ts"],
   },
   {
+    code: "GUARDIAN_SEND",
+    match: /guardian\.send/i,
+    severity: "medium",
+    who: "owner",
+    titleEn: "A guardian's consent link could not be sent",
+    titleAr: "تعذّر إرسال رابط موافقة ولي الأمر",
+    fixEn: "The student can send it again from their account or the checkout page. If it repeats, check the email or WhatsApp service.",
+    fixAr: "يستطيع الطالب إرساله مجددًا من حسابه أو من صفحة الدفع. إن تكرر فتحقق من خدمة البريد أو واتساب.",
+    files: ["src/lib/guardian.ts"],
+  },
+  {
     code: "PAY_MISMATCH",
     match: /payment\.mismatch/i,
     severity: "high",

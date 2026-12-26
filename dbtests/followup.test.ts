@@ -23,6 +23,8 @@ vi.mock("@/lib/ai", async (original) => ({
 
 import { applyPaymentOutcome, revokeOrder } from "@/lib/payments";
 import { GET as nightly } from "@/app/api/cron/retention/route";
+import { signUp } from "@/app/[locale]/signup/actions";
+import { resendGuardianLink } from "@/app/[locale]/account/actions";
 
 const HOUR = 3_600_000;
 const ago = (ms: number) => new Date(Date.now() - ms);
@@ -95,5 +97,53 @@ describe("a credit note", () => {
     await run();
     const notes = await db.document.findMany({ where: { orderId: o.id, kind: "CREDIT_NOTE" } });
     expect(notes.map((n) => [n.creditsDocumentId, n.total])).toEqual([[invoice.id, -invoice.total]]);
+  });
+});
+
+describe("the guardian's link", () => {
+  const teen = async () => {
+    const grade = await db.grade.findFirstOrThrow({ where: { active: true, country: { code: "EG" } } });
+    const phone = `+97150${String(Math.floor(Math.random() * 1e7)).padStart(7, "0")}`;
+    await db.authAttempt.deleteMany({ where: { key: { startsWith: "signup:" } } });
+    await signUp(null, form({
+      type: "STUDENT", locale: "en", name: "Test Teen", phone, password: "long-enough-1", acceptTerms: "on", countryId: grade.countryId, gradeId: grade.id,
+      dateOfBirth: `${new Date().getUTCFullYear() - 14}-01-01`, guardianName: "Test Guardian", guardianPhone: "+201012345678", guardianEmail: "guardian@example.test", guardianConsent: "on",
+    }));
+    const u = await db.user.findUniqueOrThrow({ where: { phone }, include: { guardianConsent: true } });
+    h.user = { id: u.id, role: "STUDENT" };
+    return u;
+  };
+  const consent = (studentId: string) => db.guardianConsent.findUniqueOrThrow({ where: { studentId } });
+
+  it("is reported to the owner when it could not be sent", async () => {
+    const before = await db.siteLog.count({ where: { source: "guardian.send" } });
+    h.mailFails = true;
+    await teen();
+    expect(await db.siteLog.count({ where: { source: "guardian.send" } })).toBe(before + 1);
+  });
+
+  it("can be sent again by the student, three times a day", async () => {
+    const u = await teen();
+    h.mail.length = 0;
+    const first = u.guardianConsent!.verifyTokenHash;
+    expect(await resendGuardianLink()).toBe("sent");
+    expect(h.mail.map((m) => m.to)).toEqual(["guardian@example.test"]);
+    expect((await consent(u.id)).verifyTokenHash).not.toBe(first);
+    expect([await resendGuardianLink(), await resendGuardianLink(), await resendGuardianLink()]).toEqual(["sent", "sent", "limited"]);
+  });
+
+  it("keeps the earlier link working when sending again fails", async () => {
+    const u = await teen();
+    h.mailFails = true;
+    expect(await resendGuardianLink()).toBe("failed");
+    expect((await consent(u.id)).verifyTokenHash).toBe(u.guardianConsent!.verifyTokenHash);
+  });
+
+  it("is not sent again once the guardian has agreed", async () => {
+    const u = await teen();
+    await db.guardianConsent.update({ where: { studentId: u.id }, data: { verifiedAt: new Date() } });
+    h.mail.length = 0;
+    expect(await resendGuardianLink()).toBe("done");
+    expect(h.mail).toHaveLength(0);
   });
 });

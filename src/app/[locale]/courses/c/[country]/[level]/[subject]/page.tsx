@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/brand/Mark";
 import { CourseCard } from "@/components/CourseCard";
+import { NotifyMe } from "@/components/interest/NotifyMe";
 import { InstructorBlock } from "@/components/teachers/InstructorBlock";
 import { Link } from "@/i18n/navigation";
 import { courseRatings } from "@/lib/reviews";
@@ -98,6 +99,7 @@ export default async function SubjectPage({ params }: { params: Promise<Params> 
       {courses.length === 0 ? (
         <EmptyState>
           <p className="text-ink-muted">{t("subjectEmpty")}</p>
+          <NotifyMe gradeId={grade.id} subjectId={subject.id} path={`/${locale}/courses/c/${slug.toLowerCase()}/${level}/${subjectSlug}`} />
         </EmptyState>
       ) : (
         <>

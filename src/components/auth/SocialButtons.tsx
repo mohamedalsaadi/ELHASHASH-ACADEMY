@@ -15,7 +15,7 @@ const PROVIDERS = [
  * "Continue with Google / Microsoft" above a form, with the "or" rule. Renders nothing while no provider is configured,
  * and nothing in the store apps: Google refuses OAuth inside a WebView, and App Store 4.8 would then ask for Sign in with Apple.
  */
-export async function SocialButtons({ locale, next }: { locale: string; next?: string }) {
+export async function SocialButtons({ locale, next, parent, terms = true }: { locale: string; next?: string; parent?: boolean; terms?: boolean }) {
   if (await appPlatform()) return null;
   const shown = PROVIDERS.filter((p) => p.on());
   if (shown.length === 0) return null;
@@ -25,10 +25,10 @@ export async function SocialButtons({ locale, next }: { locale: string; next?: s
     "use server";
     const provider = PROVIDERS.find((p) => p.id === form.get("provider"));
     if (!provider?.on() || (await appPlatform())) return;
-    // A new account picks its grade and gives a birth date (a guardian under 13) before anything else; the phone waits
-    // for checkout. With no page to return to the dashboard asks; with one (a course, the cart) the profile page does.
+    // A new account gives its details before anything else (src/middleware.ts). An older one without a grade is asked for it:
+    // by the dashboard, or by the profile page when there is a page to return to.
     const next = safeNext(String(form.get("next") ?? ""), "");
-    await signIn(provider.id, { redirectTo: next ? completeProfileUrl(locale, next) : `/${locale}/dashboard` });
+    await signIn(provider.id, { redirectTo: next || parent ? completeProfileUrl(locale, next, false, parent) : `/${locale}/dashboard` });
   }
 
   return (
@@ -40,7 +40,7 @@ export async function SocialButtons({ locale, next }: { locale: string; next?: s
           <button className="btn btn-outline w-full">{t(p.label)}</button>
         </form>
       ))}
-      <p className="text-center text-label text-ink-muted">
+      {terms && <p className="text-center text-label text-ink-muted">
         {t.rich("socialTerms", {
           terms: (chunks) => (
             <Link href="/terms" className="text-ink underline underline-offset-4">
@@ -53,7 +53,7 @@ export async function SocialButtons({ locale, next }: { locale: string; next?: s
             </Link>
           ),
         })}
-      </p>
+      </p>}
       <p className="text-center text-small text-ink-muted">{t("or")}</p>
     </div>
   );

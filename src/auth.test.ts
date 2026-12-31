@@ -6,7 +6,7 @@ const h = vi.hoisted(() => ({
     providers: { id?: string; authorize: (raw: unknown, req?: unknown) => Promise<Record<string, unknown> | null> }[];
     callbacks: {
       signIn: (a: { user: Record<string, unknown>; account?: { provider: string }; profile?: Record<string, unknown> }) => Promise<boolean>;
-      jwt: (a: { token: Record<string, unknown>; user?: Record<string, unknown> }) => Promise<Record<string, unknown> | null>;
+      jwt: (a: { token: Record<string, unknown>; user?: Record<string, unknown>; trigger?: string }) => Promise<Record<string, unknown> | null>;
     };
   },
   db: {
@@ -153,11 +153,11 @@ describe("signIn callback", () => {
 
   it("creates a student row for a new Google address", async () => {
     h.db.user.findUnique.mockResolvedValue(null);
-    h.db.user.upsert.mockResolvedValue({ id: "new", role: "STUDENT", passwordChangedAt: null });
+    h.db.user.upsert.mockResolvedValue({ id: "new", role: "STUDENT", passwordChangedAt: null, profilePending: true });
     const user: Record<string, unknown> = { email: "New@Example.com", name: "New" };
     expect(await run(google, { email_verified: true }, user)).toBe(true);
-    expect(h.db.user.upsert.mock.calls[0][0].create).toMatchObject({ email: "new@example.com", role: "STUDENT" });
-    expect(user).toMatchObject({ id: "new", role: "STUDENT" });
+    expect(h.db.user.upsert.mock.calls[0][0].create).toMatchObject({ email: "new@example.com", role: "STUDENT", profilePending: true });
+    expect(user).toMatchObject({ id: "new", role: "STUDENT", pending: true });
   });
 
   it("opens a verified account without rewriting it", async () => {
@@ -189,6 +189,14 @@ describe("jwt callback", () => {
   it("stamps a new token from the signed-in user", async () => {
     const t = await jwt({}, { id: "u1", role: "STUDENT", pwdAt: 7 });
     expect(t).toMatchObject({ sub: "u1", role: "STUDENT", pwdAt: 7 });
+  });
+
+  it("carries the details-missing mark, and drops it with the new role as soon as the form renews the session", async () => {
+    const t = await jwt({}, { id: "u1", role: "STUDENT", pending: true });
+    expect(t).toMatchObject({ pending: true });
+    h.db.user.findUnique.mockResolvedValue({ role: "PARENT", passwordChangedAt: null, deletedAt: null, profilePending: false });
+    // Inside the re-check window: only the renewal reads the row.
+    expect(await cfg().callbacks.jwt({ token: { ...t! }, trigger: "update" })).toMatchObject({ role: "PARENT", pending: false });
   });
 
   it("does not read the database inside the re-check window", async () => {

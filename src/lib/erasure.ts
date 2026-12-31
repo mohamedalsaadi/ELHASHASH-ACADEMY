@@ -76,6 +76,7 @@ export async function eraseAccount(userId: string): Promise<ErasureCounts> {
     await count(trx.studentProgress.deleteMany({ where: { userId } }));
     await count(trx.liveAttendance.deleteMany({ where: { userId } }));
     await count(trx.notification.deleteMany({ where: { userId } }));
+    await count(trx.subjectInterest.deleteMany({ where: { userId } }));
     await count(trx.token.deleteMany({ where: { userId } }));
     await count(trx.deviceSession.deleteMany({ where: { userId } }));
     // The User row is kept (anonymised), so the cascade never fires: the phone's push token goes here.

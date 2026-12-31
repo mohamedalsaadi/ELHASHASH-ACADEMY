@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/brand/Mark";
 import { JsonLd } from "@/components/JsonLd";
 import { LiveRow } from "@/components/learning/LiveRow";
 import { LessonRow } from "@/components/learning/LessonRow";
+import { NotifyMe } from "@/components/interest/NotifyMe";
 import { Link } from "@/i18n/navigation";
 import { courseVisibleTo, grantsFor, isCourseStaff, onSale } from "@/lib/catalog";
 import { pick } from "@/lib/content";
@@ -819,6 +820,7 @@ export default async function CoursePage({
           <section className="grid gap-2">
             <h2 className="font-display text-h2 font-bold">{tp("title")}</h2>
             <p className="text-ink-muted">{t("noPackages")}</p>
+            {others.length === 0 && course.gradeId && course.subjectId && <NotifyMe gradeId={course.gradeId} subjectId={course.subjectId} path={`/${locale}/courses/${course.slug}`} />}
           </section>
         )
       )}

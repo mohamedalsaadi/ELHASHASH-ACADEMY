@@ -24,6 +24,20 @@ Git history has the rest (`git log --oneline`).
   - The old plan ideas (monthly plan, "ways to learn") are hidden, not deleted.
   - Migrations stay additive. Keep the `2027-full-release` tag (`f0bf453`).
 
+## 2026-12-31: sign-up in two steps, and "Tell me when it opens"
+
+- **Why:** the owner asked for an easy sign-up that collects the rest afterwards and does not let anyone continue without it. The old form had 10 fields. Subjects marked "coming soon" were dead ends.
+- **Step one (`/signup`):** Google, or a phone or an email with a password. **Step two (`/complete-profile`):** student or parent, name, phone, country and grade, birth date, the guardian where the country's age rule needs one, and the consent tick. An email is offered to someone who joined by phone. A parent gives a name and a phone.
+- **The block:** `User.profilePending` is true for new password and Google accounts only; older accounts are never stopped. The session token carries it and `src/middleware.ts` acts on it, in one place. What stays open is the list in `src/lib/pending.ts`. The form ends the block at once with `refreshSession()` (`src/auth.ts`). A browser whose session is older, because the form was finished on another device, renews itself through `Resume.tsx`.
+- **Under 13:** the details form turns the account into a parent account. A Google user under 13 used to be stuck there.
+- **Nothing is confirmed about other accounts:** step one gives the same kind of answer for a phone or an email in use. Step two does say that a number is taken, so one account gets 20 tries an hour.
+- **WhatsApp code sign-up (`OtpFlow.tsx`)** is unchanged and still off.
+- **No text or WhatsApp messages can be sent yet**, so nothing here depends on them. While `whatsappEnabled()` is false the guardian's email is mandatory and the form says the approval link goes there; it may not be the student's own address. An account with only a phone cannot reset its password by itself: the form says so, `/forgot` points to contact, and the owner can set a temporary password on the student's page in `/admin/subscribers`.
+- **"Tell me when it opens":** `SubjectInterest`, one row per student, grade and subject. The button is on a subject with no course and on a course with nothing to buy. `/admin/subscribers` lists how many wait for each. Nothing is sent automatically: the owner uses the invite tool on that page, which now leaves out accounts whose details are missing.
+- **Numbers to watch:** `profile_viewed` and `profile_completed`, on `/admin/funnel` and, with the drop between steps, `/admin/analytics`. If many stop at step two, shorten it.
+- **Migration:** `20261231150000_easy_signup`, additive.
+- **Not testable here:** a real Google sign-up. Try one by hand after it is live.
+
 ## 2026-12-26: payments, codes and accounts hold under simultaneous requests
 
 - **Why:** the owner approved the "money and accounts" part of the report. Twelve findings, one commit each, on `claude/money-accounts`. No migration, no new setting, no new scheduled job.

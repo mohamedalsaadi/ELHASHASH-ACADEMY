@@ -37,40 +37,23 @@ function studentRules(d: StudentFields, ctx: z.RefinementCtx) {
   if (!parseBirthDate(d.dateOfBirth)) ctx.addIssue({ code: "custom", path: ["dateOfBirth"], message: "invalid_birthdate" });
 }
 
-export const signUpSchema = z
-  .object({
-    type: z.enum(["STUDENT", "PARENT"]).default("STUDENT"),
-    /// Optional: the phone is the account. An address is kept for receipts and password reset.
-    email: blankToUndefined(z.email().trim().toLowerCase().optional()),
-    phone: phoneSchema,
-    password: passwordSchema,
-    name: z.string().trim().min(2).max(80),
-    /// Required for a student, absent for a parent. The country is chosen first; the grade must belong to it.
-    gradeId: z.string().optional(),
-    countryId: z.string().optional(),
-    /// Required for a student. The action decides whether the account is a minor.
-    dateOfBirth: blankToUndefined(z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "invalid_birthdate").optional()),
-    /// Required for a minor: the consent link goes to this WhatsApp number.
-    guardianPhone: blankToUndefined(phoneSchema.optional()),
-    /// Only used when WhatsApp is off, so the link still reaches someone.
-    guardianEmail: blankToUndefined(z.email().trim().toLowerCase().optional()),
-    /// A student joins with a guardian's consent; the model has no birth date, so every STUDENT is a minor.
-    guardianName: blankToUndefined(z.string().trim().min(2).max(80).optional()),
-    guardianConsent: z.coerce.boolean().default(false),
-    /// The terms and privacy policy, ticked by the person creating the account. Kept as a timestamp on the user.
-    acceptTerms: z.coerce.boolean().refine((v) => v, "terms_required"),
-  })
-  .refine((d) => d.type === "PARENT" || Boolean(d.gradeId && d.countryId), { path: ["gradeId"], message: "invalid_grade" })
-  .superRefine((d, ctx) => {
-    if (d.type === "PARENT") return;
-    studentRules(d, ctx);
-  });
+/**
+ * Step one of a sign-up: a phone or an email, and a password. Everything else (name, role, grade, birth date, consent) is
+ * asked right after by `completeProfileSchema`, and no other page opens until it is given.
+ */
+export const signUpSchema = z.discriminatedUnion("by", [
+  z.object({ by: z.literal("phone"), phone: phoneSchema, password: passwordSchema }),
+  z.object({ by: z.literal("email"), email: z.email().trim().toLowerCase(), password: passwordSchema }),
+]);
 
 export type SignInInput = z.infer<typeof signInSchema>;
 export type SignUpInput = z.infer<typeof signUpSchema>;
 
-export type ProfileNeed = { grade: boolean; dob: boolean; phone: boolean };
+/** `name` and `terms` are asked of a new account only; `email` is offered (never required) to one that has no address. */
+export type ProfileNeed = { grade: boolean; dob: boolean; phone: boolean; name?: boolean; email?: boolean; terms?: boolean };
 export type CompleteProfileInput = {
+  name?: string;
+  email?: string;
   phone?: string;
   gradeId?: string;
   countryId?: string;
@@ -84,13 +67,15 @@ export type CompleteProfileInput = {
 const ignored = z.unknown().transform(() => undefined).optional();
 
 /**
- * A Google sign-in creates the row; this fills what is still missing: grade (with its country) and birth date (with a
- * guardian under 13) right after sign-in, the phone at checkout. A field the student is not being asked for is ignored.
- * The terms are accepted on the sign-in button, not on this form.
+ * Fills what an account still lacks. A new account (password or Google) gives everything at once; an older one gives its
+ * grade and birth date after sign-in and its phone at checkout. A field the person is not being asked for is ignored.
  */
 export function completeProfileSchema(need: ProfileNeed) {
   return z
     .object({
+      name: need.name ? z.string().trim().min(2).max(80) : ignored,
+      email: need.email ? blankToUndefined(z.email().trim().toLowerCase().optional()) : ignored,
+      acceptTerms: need.terms ? z.coerce.boolean().refine((v) => v, "terms_required") : ignored,
       phone: need.phone ? phoneSchema : ignored,
       gradeId: need.grade ? z.string().min(1) : ignored,
       countryId: need.grade ? z.string().min(1) : ignored,

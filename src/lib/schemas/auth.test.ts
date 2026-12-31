@@ -10,17 +10,8 @@ describe("one password rule", () => {
     expect(passwordSchema.safeParse(eight).success).toBe(true);
     expect(passwordSchema.safeParse(seven).success).toBe(false);
 
-    const student = signUpSchema.safeParse({
-      email: "a@example.com",
-      phone: "0501234567",
-      password: seven,
-      name: "Mona Ali",
-      gradeId: "g1", countryId: "c1",
-      guardianName: "Guardian",
-      guardianConsent: true,
-      acceptTerms: true,
-    });
-    expect(student.success).toBe(false);
+    expect(signUpSchema.safeParse({ by: "phone", phone: "0501234567", password: seven }).success).toBe(false);
+    expect(signUpSchema.safeParse({ by: "phone", phone: "0501234567", password: eight }).success).toBe(true);
 
     expect(
       teacherApplicationInput.safeParse({
@@ -94,7 +85,6 @@ describe("finishing a Google account", () => {
     // The form posts the guardian inputs, empty when left alone; "" must read as absent, not as a too-short name.
     const blank = { gradeId: "g1", countryId: "c1", dateOfBirth: yearsAgo(17), guardianName: "", guardianPhone: "", guardianEmail: "" };
     expect(first.safeParse(blank).success).toBe(true);
-    expect(signUpSchema.safeParse({ ...blank, phone: "0501234567", acceptTerms: true, email: "a@example.com", password: "12345678", name: "Mona Ali" }).success).toBe(true);
     expect(otpFinishSchema.safeParse({ type: "STUDENT", name: "Mona Ali", gradeId: "g1", countryId: "c1", dateOfBirth: yearsAgo(17), acceptTerms: true, guardianName: "" }).success).toBe(true);
   });
 });
@@ -116,19 +106,33 @@ describe("the phone sign-up finish step", () => {
     const blank = { gradeId: "", countryId: "", dateOfBirth: "" };
     expect(otpFinishSchema.safeParse({ ...blank, type: "PARENT", name: "ولي", acceptTerms: true }).success).toBe(true);
     expect(otpFinishSchema.safeParse({ ...base, dateOfBirth: "" }).success).toBe(false);
-    expect(signUpSchema.safeParse({ ...base, phone: "0501234567", password: eight, dateOfBirth: "" }).success).toBe(false);
   });
 });
 
-describe("the password sign-up: the phone is the account, the email is optional", () => {
-  const base = { phone: "0501234567", password: eight, name: "Mona Ali", gradeId: "g1", countryId: "c1", dateOfBirth: "1990-01-01", acceptTerms: true };
-  it("accepts no email, or a blank one, but not a bad one", () => {
-    expect(signUpSchema.safeParse(base).success).toBe(true);
-    expect(signUpSchema.safeParse({ ...base, email: "" }).success).toBe(true);
-    expect(signUpSchema.safeParse({ ...base, email: "nope" }).success).toBe(false);
+describe("step one of a sign-up: a phone or an email, and a password", () => {
+  it("takes either one, and needs the one that was chosen", () => {
+    expect(signUpSchema.safeParse({ by: "phone", phone: "+971501234567", password: eight }).success).toBe(true);
+    expect(signUpSchema.safeParse({ by: "email", email: "Mona@Example.COM", password: eight })).toMatchObject({ success: true, data: { email: "mona@example.com" } });
+    expect(signUpSchema.safeParse({ by: "phone", phone: "", email: "a@example.com", password: eight }).success).toBe(false);
+    expect(signUpSchema.safeParse({ by: "email", email: "nope", phone: "+971501234567", password: eight }).success).toBe(false);
+    expect(signUpSchema.safeParse({ phone: "+971501234567", password: eight }).success).toBe(false);
   });
-  it("still needs the phone and the terms", () => {
-    expect(signUpSchema.safeParse({ ...base, phone: "" }).success).toBe(false);
-    expect(signUpSchema.safeParse({ ...base, acceptTerms: false }).success).toBe(false);
+});
+
+describe("step two for a new account", () => {
+  const need = { name: true, email: true, terms: true, phone: true, grade: true, dob: true };
+  const full = { name: "Mona Ali", phone: "+971501234567", gradeId: "g1", countryId: "c1", dateOfBirth: "2008-01-01", acceptTerms: "on", email: "", guardianName: "", guardianPhone: "", guardianEmail: "" };
+  it("needs everything but the email", () => {
+    const schema = completeProfileSchema(need);
+    expect(schema.safeParse(full).success).toBe(true);
+    expect(schema.safeParse({ ...full, email: "nope" }).success).toBe(false);
+    for (const k of ["name", "phone", "gradeId", "countryId", "dateOfBirth", "acceptTerms"]) {
+      expect(schema.safeParse(Object.fromEntries(Object.entries(full).filter(([key]) => key !== k))).success, k).toBe(false);
+    }
+  });
+  it("asks a parent for no grade and no birth date", () => {
+    const parent = completeProfileSchema({ ...need, grade: false, dob: false });
+    expect(parent.safeParse({ name: "ولي", phone: "+971501234567", acceptTerms: "on", email: "" }).success).toBe(true);
+    expect(parent.safeParse({ name: "ولي", phone: "+971501234567", email: "" }).success).toBe(false);
   });
 });

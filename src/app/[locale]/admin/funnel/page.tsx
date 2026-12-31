@@ -9,8 +9,8 @@ import { AdminNav, panel, table } from "../AdminNav";
 
 export const dynamic = "force-dynamic";
 
-/** The five steps a visitor takes, in order. Each person is counted once per day per step (see `dedupeKey`). */
-const STEPS = ["course_viewed", "checkout_started", "order_paid", "signup_completed"] as const;
+/** The steps a visitor takes, then the sign-up steps: the account made, the details form opened, the details given. Each person is counted once per day per step (see `dedupeKey`). */
+const STEPS = ["course_viewed", "checkout_started", "order_paid", "signup_completed", "profile_viewed", "profile_completed"] as const;
 
 export function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   return pageMetadata(params, "/admin/funnel", "office", { key: "nav.funnel", noindex: true });

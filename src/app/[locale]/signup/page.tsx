@@ -6,7 +6,6 @@ import { whatsappEnabled } from "@/lib/whatsapp";
 import { SocialButtons } from "@/components/auth/SocialButtons";
 import { Link } from "@/i18n/navigation";
 import { logEventLater } from "@/lib/analytics";
-import { gradeGroups } from "@/lib/catalog";
 import { SignUpForm } from "./SignUpForm";
 
 export const dynamic = "force-dynamic";
@@ -28,15 +27,15 @@ export default async function SignUpPage({
   // One front door: with WhatsApp set up, sign-in and sign-up are the same screen.
   if (whatsappEnabled()) redirect(`/${locale}/signin?${new URLSearchParams({ ...(next ? { next } : {}), ...(type ? { type } : {}) })}`);
   const t = await getTranslations("signup");
-  const groups = await gradeGroups(locale);
 
   void logEventLater({ name: "signup_viewed", dedupeScope: "signup" });
 
   return (
     <AuthShell>
       <h1 className="font-display text-h1 font-semibold">{t("title")}</h1>
-      <SocialButtons locale={locale} next={next} />
-      <SignUpForm groups={groups} locale={locale} next={next ?? ""} parent={type === "PARENT"} />
+      <p className="auth-lede text-ink-muted">{t("lede")}</p>
+      <SocialButtons locale={locale} next={next} parent={type === "PARENT"} terms={false} />
+      <SignUpForm locale={locale} next={next ?? ""} parent={type === "PARENT"} />
       <p className="text-small text-ink-muted">
         {t("haveAccount")}{" "}
         <Link href={{ pathname: "/signin", query: next ? { next } : {} }} className="text-ink underline underline-offset-4">

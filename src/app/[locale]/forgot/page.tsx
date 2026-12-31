@@ -17,6 +17,12 @@ export default async function ForgotPage({ params }: { params: Promise<{ locale:
       <h1 className="font-display text-h1 font-semibold">{t("title")}</h1>
       <p className="text-small text-ink-muted">{t("lede")}</p>
       <ForgotForm />
+      <p className="text-small text-ink-muted">
+        {t("noEmail")}{" "}
+        <Link href="/contact" className="text-ink underline underline-offset-4">
+          {t("contact")}
+        </Link>
+      </p>
       <Link href="/signin" className="text-small text-pen underline-offset-4 hover:underline">
         {t("back")}
       </Link>

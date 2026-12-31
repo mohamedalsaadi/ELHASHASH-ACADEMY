@@ -9,9 +9,9 @@ import { notifyMany } from "@/lib/notify";
 
 /**
  * Students a course has not reached: no entitlement to it at all. A student who bought it and let it lapse is not
- * "unregistered", so they are left out.
+ * "unregistered", so they are left out. An account whose details are missing has not agreed to messages yet, so it is left out too.
  */
-export const notInvitedWhere = (courseId: string) => ({ role: "STUDENT" as const, deletedAt: null, entitlements: { none: { courseId } } });
+export const notInvitedWhere = (courseId: string) => ({ role: "STUDENT" as const, deletedAt: null, profilePending: false, entitlements: { none: { courseId } } });
 
 const prefix = (courseId: string) => `invite:${courseId}:`;
 

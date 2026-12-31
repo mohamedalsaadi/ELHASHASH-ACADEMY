@@ -35,9 +35,10 @@ const REQUIRED_COLUMNS: [string, string][] = [
   ["User", "termsAcceptedAt"],
   ["User", "emailOptOutAt"],
   ["User", "gradePromotedYear"],
+  ["User", "profilePending"],
   ["SupportTicket", "aiFlag"],
 ];
-const REQUIRED_TABLES = ["GuardianConsent", "AiRun", "Referral", "ReferralCode", "Document", "TeacherStatement", "FxRate", "CourseReview", "PremiereSeen"];
+const REQUIRED_TABLES = ["GuardianConsent", "AiRun", "Referral", "ReferralCode", "Document", "TeacherStatement", "FxRate", "CourseReview", "PremiereSeen", "SubjectInterest"];
 
 // Monitors poll this; the schema does not change between deploys, so a short cache is enough.
 const TTL_MS = 30_000;

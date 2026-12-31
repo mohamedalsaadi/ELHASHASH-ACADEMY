@@ -54,5 +54,18 @@ export function findSubscribers(f: SubscriberFilter, opts: { all?: boolean } = {
   });
 }
 
+/** Students waiting for a subject to open ("Tell me when it opens"), the longest list first: which teacher to look for next. */
+export async function waitingBySubject() {
+  const rows = await db.subjectInterest.groupBy({ by: ["gradeId", "subjectId"], where: { user: { deletedAt: null } }, _count: { _all: true } });
+  if (rows.length === 0) return [];
+  const [grades, subjects] = await Promise.all([
+    db.grade.findMany({ where: { id: { in: rows.map((r) => r.gradeId) } }, select: { id: true, nameAr: true, nameEn: true, country: { select: { nameAr: true, nameEn: true } } } }),
+    db.subject.findMany({ where: { id: { in: rows.map((r) => r.subjectId) } }, select: { id: true, nameAr: true, nameEn: true } }),
+  ]);
+  return rows
+    .map((r) => ({ grade: grades.find((g) => g.id === r.gradeId)!, subject: subjects.find((s) => s.id === r.subjectId)!, count: r._count._all }))
+    .sort((a, b) => b.count - a.count);
+}
+
 /** True while an entitlement is open at `now`. */
 export const isCurrent = (e: { startsAt: Date; endsAt: Date | null }, now = new Date()) => e.startsAt <= now && (!e.endsAt || e.endsAt > now);

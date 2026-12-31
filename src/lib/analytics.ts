@@ -13,6 +13,8 @@ import { SRC_COOKIE, srcTag, withSrc } from "@/lib/src-tag";
 export type EventName =
   | "signup_viewed"
   | "signup_completed"
+  | "profile_viewed"
+  | "profile_completed"
   | "course_viewed"
   | "lesson_opened"
   | "checkout_started"

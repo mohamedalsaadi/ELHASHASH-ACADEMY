@@ -38,7 +38,7 @@ export default async function AnalyticsPage({ params }: { params: Promise<{ loca
   });
 
   const funnels = [
-    { key: "signup", steps: ["signup_viewed", "signup_completed"] },
+    { key: "signup", steps: ["signup_viewed", "signup_completed", "profile_viewed", "profile_completed"] },
     { key: "purchase", steps: ["course_viewed", "checkout_started", "order_paid"] },
     { key: "teacher", steps: ["invite_accepted", "course_created", "course_published"] },
     { key: "engagement", steps: ["course_viewed", "lesson_opened"] },

@@ -116,6 +116,9 @@ model User {
   termsAcceptedAt DateTime?
   /// Set when the person used an unsubscribe link. Receipts, security and consent mail still go out.
   emailOptOutAt   DateTime?
+  /// The account exists but its details (name, phone, grade, birth date, consent) are not given yet. While true, src/middleware.ts
+  /// leads every page back to /complete-profile. Only accounts made since 2026-12-31 start as true.
+  profilePending  Boolean   @default(false)
   /// The user turned on AI features (lesson assistant, suggested marks), knowing their text goes to Google Gemini. Null = off.
   aiConsentAt     DateTime?
   gradeId         String?
@@ -174,6 +177,7 @@ model User {
   payoutTransfers     PayoutTransfer[]
   attendance          LiveAttendance[]
   premiereRsvps       PremiereRsvp[]
+  subjectInterests    SubjectInterest[]
   /// Guardian consent for live lectures. Every STUDENT account is treated as a minor.
   guardianConsent     GuardianConsent? @relation("ConsentStudent")
   /// Consents this account recorded for its linked children.
@@ -259,6 +263,7 @@ model Grade {
   inviteSlots  TeacherInviteSlot[]
 
   @@unique([countryId, curriculum, level, track])
+  interests    SubjectInterest[]
 }
 
 enum GradeTrack {
@@ -281,6 +286,7 @@ model Subject {
   bundles      BundleRule[]
   teacherSlots TeacherSlot[]
   inviteSlots  TeacherInviteSlot[]
+  interests    SubjectInterest[]
 }
 
 /// Which subjects a grade teaches, shown as tiles even before a course exists. Edited by the owner.
@@ -293,6 +299,22 @@ model GradeSubject {
   subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
 
   @@id([gradeId, subjectId])
+}
+
+/// A student waiting for a course in a subject of a grade ("Tell me when it opens"). The admin sends the notice with the
+/// course invite tool; nothing is sent from here.
+model SubjectInterest {
+  userId    String
+  gradeId   String
+  subjectId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  grade   Grade   @relation(fields: [gradeId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@id([userId, gradeId, subjectId])
+  @@index([gradeId, subjectId])
 }
 
 model Course {

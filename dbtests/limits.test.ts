@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db, person, together } from "./helpers";
 
 const h = vi.hoisted(() => ({ user: null as null | { id: string; role: string }, mail: [] as { to: string; html: string }[], ip: "10.0.0.1", mailFails: false }));
-vi.mock("@/auth", () => ({ auth: async () => (h.user ? { user: h.user } : null), signIn: vi.fn(), signOut: vi.fn(), ChildAgeError: class extends Error {} }));
+vi.mock("@/auth", () => ({ auth: async () => (h.user ? { user: h.user } : null), signIn: vi.fn(), refreshSession: vi.fn(), signOut: vi.fn(), ChildAgeError: class extends Error {} }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Headers({ "x-forwarded-for": h.ip, "x-real-ip": h.ip }) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({
@@ -16,6 +16,7 @@ vi.mock("@/lib/mail", async (original) => ({ ...(await original<object>()), send
 
 import { linkChild } from "@/app/[locale]/parent/actions";
 import { updateProfile } from "@/app/[locale]/account/actions";
+import { completeProfile } from "@/app/[locale]/complete-profile/actions";
 import { signUp } from "@/app/[locale]/signup/actions";
 import { verifyEmail } from "@/app/[locale]/verify/[token]/actions";
 import { checkOtp, issueOtp, OTP_MAX_TRIES } from "@/lib/otp";
@@ -128,52 +129,84 @@ describe("a confirmation link", () => {
 });
 
 describe("the sign-up form", () => {
-  const parent = (o: Record<string, string> = {}) =>
-    form({ type: "PARENT", locale: "en", name: "Test Parent", phone: `+97155${String(Math.floor(Math.random() * 1e7)).padStart(7, "0")}`, password: "long-enough-1", acceptTerms: "on", ...o });
+  const byPhone = (phone: string) => form({ by: "phone", locale: "en", phone, password: "long-enough-1" });
+  const byEmail = (email: string) => form({ by: "email", locale: "en", email, password: "long-enough-1" });
+  const local = () => `50${String(Math.floor(Math.random() * 1e7)).padStart(7, "0")}`;
 
   it("counts every try from one network, also for a number that has an account", async () => {
     const taken = await person();
-    const answers = await together(12, () => signUp(null, parent({ phone: taken.phone! })));
-    expect(answers.filter((a) => a?.error === "check_email")).toHaveLength(5);
+    const answers = await together(12, () => signUp(null, byPhone(taken.phone!)));
+    expect(answers.filter((a) => a?.error === "check_phone")).toHaveLength(5);
     expect(answers.filter((a) => a?.error === "too_many")).toHaveLength(7);
   });
 
   it("does not write to the same address again and again", async () => {
-    const taken = await person();
     const email = `d-${randomUUID()}@example.test`;
+    await signUp(null, byEmail(email));
+    h.mail.length = 0;
     for (let i = 0; i < 6; i++) {
       h.ip = `10.9.${i}.${Math.floor(Math.random() * 250)}`;
-      expect((await signUp(null, parent({ phone: taken.phone!, email })))?.error).toBe("check_email");
+      expect((await signUp(null, byEmail(email)))?.error).toBe("check_email");
     }
     expect(h.mail.length).toBeLessThanOrEqual(2);
     expect(h.mail.length).toBeGreaterThan(0);
   });
 
-  it("still opens a new account without an email", async () => {
-    const f = parent();
-    await signUp(null, f);
-    expect(await db.user.count({ where: { phone: String(f.get("phone")), role: "PARENT", email: null } })).toBe(1);
+  /** Step one by phone; the details are then given as this new user. */
+  const joined = async (phone: string) => {
+    await signUp(null, byPhone(phone));
+    const { id } = await db.user.findUniqueOrThrow({ where: { phone } });
+    h.user = { id, role: "STUDENT" };
+    return id;
+  };
+
+  it("opens an account with a number alone, waiting for the rest, and a parent finishes with a name", async () => {
+    const id = await joined(`+971${local()}`);
+    expect(await db.user.findUniqueOrThrow({ where: { id } })).toMatchObject({ profilePending: true, name: "", email: null, aiConsentAt: null });
+    expect((await completeProfile(null, form({ type: "PARENT", locale: "en", name: "Test Parent" })))?.error).toBe("terms_required");
+    await expect(completeProfile(null, form({ type: "PARENT", locale: "en", name: "Test Parent", acceptTerms: "on" }))).rejects.toThrow("REDIRECT /en/parent");
+    expect(await db.user.findUniqueOrThrow({ where: { id } })).toMatchObject({ profilePending: false, role: "PARENT", name: "Test Parent", gradeId: null });
   });
 
-  const teen = async (guardianPhone: string, phone: string) => {
+  it("lets one new account ask about twenty numbers an hour, no more", async () => {
+    const taken = await person();
+    const email = `n-${randomUUID()}@example.test`;
+    await signUp(null, byEmail(email));
+    const { id } = await db.user.findUniqueOrThrow({ where: { email } });
+    h.user = { id, role: "STUDENT" };
+    const answers = await together(23, () => completeProfile(null, form({ type: "PARENT", locale: "en", name: "Test Parent", phone: taken.phone!, acceptTerms: "on" })));
+    expect(answers.filter((a) => a?.error === "phone_taken")).toHaveLength(20);
+    expect(answers.filter((a) => a?.error === "too_many_tries")).toHaveLength(3);
+  });
+
+  const teen = async (guardianPhone: string, o: Record<string, string> = {}) => {
     const grade = await db.grade.findFirstOrThrow({ where: { active: true, country: { code: "EG" } } });
-    return signUp(null, form({
-      type: "STUDENT", locale: "en", name: "Test Teen", phone, password: "long-enough-1", acceptTerms: "on", countryId: grade.countryId, gradeId: grade.id,
-      dateOfBirth: `${new Date().getUTCFullYear() - 14}-01-01`, guardianName: "Test Guardian", guardianPhone, guardianEmail: `g-${randomUUID()}@example.test`, guardianConsent: "on",
+    return completeProfile(null, form({
+      type: "STUDENT", locale: "en", name: "Test Teen", acceptTerms: "on", countryId: grade.countryId, gradeId: grade.id,
+      dateOfBirth: `${new Date().getUTCFullYear() - 14}-01-01`, guardianName: "Test Guardian", guardianPhone, guardianEmail: `g-${randomUUID()}@example.test`, guardianConsent: "on", ...o,
     }));
   };
-  const local = () => `50${String(Math.floor(Math.random() * 1e7)).padStart(7, "0")}`;
 
   it.each([["the same text", "+971"], ["the local form", "0"]])("asks for another guardian when the number is the student's own, in %s", async (_, prefix) => {
     const n = local();
-    expect((await teen(`${prefix}${n}`, `+971${n}`))?.error).toBe("guardian_required");
-    expect(await db.user.count({ where: { phone: `+971${n}` } })).toBe(0);
+    const id = await joined(`+971${n}`);
+    expect((await teen(`${prefix}${n}`))?.error).toBe("guardian_required");
+    expect(await db.user.findUniqueOrThrow({ where: { id } })).toMatchObject({ profilePending: true, gradeId: null });
+  });
+
+  it("does not send the approval link to the student's own address", async () => {
+    const email = `t-${randomUUID()}@example.test`;
+    await signUp(null, byEmail(email));
+    const { id } = await db.user.findUniqueOrThrow({ where: { email } });
+    h.user = { id, role: "STUDENT" };
+    expect((await teen("+201012345678", { phone: `+971${local()}`, guardianEmail: email.toUpperCase() }))?.error).toBe("guardian_required");
+    expect(await db.user.findUniqueOrThrow({ where: { id } })).toMatchObject({ profilePending: true });
   });
 
   it("accepts a guardian with a number of their own, and keeps it with its country code", async () => {
-    const [mine, theirs] = [local(), `010${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}`];
-    await teen(theirs, `+971${mine}`);
-    const saved = await db.guardianConsent.findFirstOrThrow({ where: { student: { phone: `+971${mine}` } } });
-    expect(saved.guardianPhone).toBe(`+2${theirs}`);
+    const theirs = `010${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}`;
+    const id = await joined(`+971${local()}`);
+    await expect(teen(theirs)).rejects.toThrow("REDIRECT");
+    expect((await db.guardianConsent.findUniqueOrThrow({ where: { studentId: id } })).guardianPhone).toBe(`+2${theirs}`);
   });
 });

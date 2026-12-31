@@ -138,11 +138,15 @@ export default async function GradePage({ params }: { params: Promise<{ locale: 
                   </span>
                 </Link>
               ) : (
-                <div className={`${card} rounded-lg border-2 border-dashed border-field`}>
+                // Not open yet, but not a dead end: the subject page takes "tell me when it opens".
+                <Link href={`/courses/c/${slug.toLowerCase()}/${level}/${subject.slug}`} className={`${card} rounded-lg border-2 border-dashed border-field transition-colors duration-(--dur-fast) hover:bg-raised`}>
                   <SubjectIcon icon={subject.icon} size={44} muted />
                   {label}
-                  <span className="mt-auto border-t border-hairline pt-2 text-small text-ink-muted">{t("soon")}</span>
-                </div>
+                  <span className="mt-auto flex flex-wrap items-baseline justify-between gap-x-2 border-t border-hairline pt-2 text-small text-ink-muted">
+                    {t("soon")}
+                    <span className="text-pen">{t("notifyShort")}</span>
+                  </span>
+                </Link>
               )}
             </li>
           );

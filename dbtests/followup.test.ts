@@ -10,7 +10,7 @@ const h = vi.hoisted(() => ({
   drafted: [] as string[],
   later: [] as Promise<unknown>[],
 }));
-vi.mock("@/auth", () => ({ auth: async () => (h.user ? { user: h.user } : null), signIn: vi.fn(), signOut: vi.fn() }));
+vi.mock("@/auth", () => ({ auth: async () => (h.user ? { user: h.user } : null), signIn: vi.fn(), refreshSession: vi.fn(), signOut: vi.fn() }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Headers() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next-intl/server", () => ({ getLocale: async () => "en" }));
@@ -23,6 +23,7 @@ vi.mock("@/lib/ai", async (original) => ({
 
 import { applyPaymentOutcome, revokeOrder } from "@/lib/payments";
 import { GET as nightly } from "@/app/api/cron/retention/route";
+import { completeProfile } from "@/app/[locale]/complete-profile/actions";
 import { signUp } from "@/app/[locale]/signup/actions";
 import { resendGuardianLink } from "@/app/[locale]/account/actions";
 import { POST as inbound } from "@/app/api/webhooks/resend-inbound/route";
@@ -106,12 +107,14 @@ describe("the guardian's link", () => {
     const grade = await db.grade.findFirstOrThrow({ where: { active: true, country: { code: "EG" } } });
     const phone = `+97150${String(Math.floor(Math.random() * 1e7)).padStart(7, "0")}`;
     await db.authAttempt.deleteMany({ where: { key: { startsWith: "signup:" } } });
-    await signUp(null, form({
-      type: "STUDENT", locale: "en", name: "Test Teen", phone, password: "long-enough-1", acceptTerms: "on", countryId: grade.countryId, gradeId: grade.id,
+    await signUp(null, form({ by: "phone", locale: "en", phone, password: "long-enough-1" }));
+    const { id } = await db.user.findUniqueOrThrow({ where: { phone } });
+    h.user = { id, role: "STUDENT" };
+    await expect(completeProfile(null, form({
+      type: "STUDENT", locale: "en", name: "Test Teen", acceptTerms: "on", countryId: grade.countryId, gradeId: grade.id,
       dateOfBirth: `${new Date().getUTCFullYear() - 14}-01-01`, guardianName: "Test Guardian", guardianPhone: "+201012345678", guardianEmail: "guardian@example.test", guardianConsent: "on",
-    }));
-    const u = await db.user.findUniqueOrThrow({ where: { phone }, include: { guardianConsent: true } });
-    h.user = { id: u.id, role: "STUDENT" };
+    }))).rejects.toThrow("REDIRECT");
+    const u = await db.user.findUniqueOrThrow({ where: { id }, include: { guardianConsent: true } });
     return u;
   };
   const consent = (studentId: string) => db.guardianConsent.findUniqueOrThrow({ where: { studentId } });

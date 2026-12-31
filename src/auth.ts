@@ -22,6 +22,8 @@ declare module "@auth/core/jwt" {
     checkedAt?: number;
     /// The user's passwordChangedAt when this token was issued, in ms. A different value now means the password changed.
     pwdAt?: number;
+    /// The account's details are not given yet; src/middleware.ts reads this and leads every page to /complete-profile.
+    pending?: boolean;
   }
 }
 
@@ -29,6 +31,7 @@ declare module "next-auth" {
   interface User {
     role: Role;
     pwdAt?: number;
+    pending?: boolean;
   }
   interface Session {
     user: { id: string; name: string; role: Role };
@@ -51,7 +54,7 @@ export class ChildAgeError extends CredentialsSignin {
   code = "child_age";
 }
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+export const { handlers, auth, signIn, signOut, unstable_update: refreshSession } = NextAuth({
   session: { strategy: "jwt", maxAge: SEVEN_DAYS },
   pages: { signIn: "/signin" },
   // Auth.js sends any unexpected sign-in failure to its own "Server error" page and only prints the reason to the host log.
@@ -100,7 +103,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
         // Checked after the password, so a wrong guess never learns that an account belongs to a child.
         if (user.role === "STUDENT" && isChild(user.dateOfBirth)) throw new ChildAgeError();
-        return { id: user.id, name: user.name, role: user.role, pwdAt: user.passwordChangedAt?.getTime() ?? 0 };
+        return { id: user.id, name: user.name, role: user.role, pwdAt: user.passwordChangedAt?.getTime() ?? 0, pending: user.profilePending };
       },
     }),
     // Phone sign-in: a server action has already checked the WhatsApp code and hands over a signed proof.
@@ -117,7 +120,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
         if (!user || user.deletedAt || (user.role !== "STUDENT" && user.role !== "PARENT")) return null;
         if (user.role === "STUDENT" && isChild(user.dateOfBirth)) throw new ChildAgeError();
-        return { id: user.id, name: user.name, role: user.role, pwdAt: user.passwordChangedAt?.getTime() ?? 0 };
+        return { id: user.id, name: user.name, role: user.role, pwdAt: user.passwordChangedAt?.getTime() ?? 0, pending: user.profilePending };
       },
     }),
     // Google is added only when its OAuth client is configured. Existing accounts match by email;
@@ -142,7 +145,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       }
       const existing = await db.user.findUnique({
         where: { email },
-        select: { id: true, role: true, deletedAt: true, emailVerifiedAt: true, passwordChangedAt: true },
+        select: { id: true, role: true, deletedAt: true, emailVerifiedAt: true, passwordChangedAt: true, profilePending: true },
       });
       if (existing) {
         if (existing.deletedAt) {
@@ -162,6 +165,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         user.id = existing.id;
         user.role = existing.role;
         user.pwdAt = existing.passwordChangedAt?.getTime() ?? 0;
+        user.pending = existing.profilePending;
         // Google proved the address, so an earlier unverified signup is now verified. Password signup never proved it, though,
         // so whoever made that row may be a squatter: drop their password, phone and guardian link. The new passwordChangedAt
         // ends their sessions at the next re-check and is this session's pwdAt too, or the owner's own token would die there.
@@ -192,6 +196,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           locale,
           passwordHash: await bcrypt.hash(randomUUID(), BCRYPT_COST),
           emailVerifiedAt: google ? new Date() : null,
+          profilePending: true,
         },
         update: {},
       });
@@ -199,22 +204,26 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       user.id = created.id;
       user.role = created.role;
       user.pwdAt = created.passwordChangedAt?.getTime() ?? 0;
+      user.pending = created.profilePending;
       return true;
     },
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger }) {
       if (user) {
         token.sub = user.id;
         token.role = user.role;
         token.pwdAt = user.pwdAt ?? 0;
+        token.pending = user.pending;
         token.checkedAt = Date.now();
         return token;
       }
-      if (typeof token.checkedAt === "number" && Date.now() - token.checkedAt < RECHECK_MS) return token;
-      const row = await db.user.findUnique({ where: { id: token.sub! }, select: { role: true, passwordChangedAt: true, deletedAt: true } });
+      // "update" is refreshSession(): the profile form has just changed the row, so the token takes it now.
+      if (trigger !== "update" && typeof token.checkedAt === "number" && Date.now() - token.checkedAt < RECHECK_MS) return token;
+      const row = await db.user.findUnique({ where: { id: token.sub! }, select: { role: true, passwordChangedAt: true, deletedAt: true, profilePending: true } });
       if (!row || row.deletedAt) return null;
       // A reset or password change after this token was issued ends the session, at the next re-check.
       if ((row.passwordChangedAt?.getTime() ?? 0) !== (token.pwdAt ?? 0)) return null;
       token.role = row.role;
+      token.pending = row.profilePending;
       token.checkedAt = Date.now();
       return token;
     },

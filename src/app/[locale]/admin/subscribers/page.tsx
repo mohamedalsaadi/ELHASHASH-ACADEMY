@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { db } from "@/lib/db";
 import { courseZone } from "@/lib/format";
 import { requireAdmin } from "@/lib/staff";
-import { findSubscribers, isCurrent, PAGE_SIZE, subscriberWhere, type SubscriberFilter } from "@/lib/subscribers";
+import { findSubscribers, isCurrent, PAGE_SIZE, subscriberWhere, waitingBySubject, type SubscriberFilter } from "@/lib/subscribers";
 import { inviteCounts, inviteStatus } from "@/lib/course-invite";
 import { inviteWhatsAppEnabled } from "@/lib/whatsapp";
 import { AdminNav, panel, table } from "../AdminNav";
@@ -38,12 +38,13 @@ export default async function SubscribersPage({ params, searchParams }: { params
   const now = new Date();
   const page = Math.max(1, Number(f.page) || 1);
 
-  const [countries, courses, published, rows, total] = await Promise.all([
+  const [countries, courses, published, rows, total, waiting] = await Promise.all([
     db.country.findMany({ orderBy: { order: "asc" }, include: { grades: { orderBy: { level: "asc" } } } }),
     db.course.findMany({ orderBy: { slug: "asc" }, select: { id: true, titleAr: true, titleEn: true } }),
     db.course.findMany({ where: { published: true }, orderBy: { slug: "asc" }, select: { id: true, titleAr: true, titleEn: true } }),
     findSubscribers(f),
     db.user.count({ where: subscriberWhere(f, now) }),
+    waitingBySubject(),
   ]);
   const target = published.find((c) => c.id === f.inviteCourse);
   const [counts, status] = target ? await Promise.all([inviteCounts(target.id), inviteStatus(target.id)]) : [null, null];
@@ -135,7 +136,7 @@ export default async function SubscribersPage({ params, searchParams }: { params
                   <tr key={u.id}>
                     <td>
                       <Link href={`/admin/subscribers/${u.id}`} className="grid min-h-11 content-center">
-                        <span className="font-medium text-pen underline-offset-4 hover:underline">{u.name}</span>
+                        <span className="font-medium text-pen underline-offset-4 hover:underline">{u.name || t("unfinished")}</span>
                         <span className="num text-label text-ink-muted" dir="ltr">
                           {u.phone ?? u.email}
                         </span>
@@ -166,6 +167,31 @@ export default async function SubscribersPage({ params, searchParams }: { params
           {page * PAGE_SIZE < total && <Link href={`/admin/subscribers?${query({ page: String(page + 1) })}`} className="text-pen">{t("next")}</Link>}
         </p>
       </section>
+
+      {waiting.length > 0 && (
+        <section className={`${panel} overflow-x-auto`} aria-labelledby="waiting">
+          <h2 id="waiting" className="font-display text-h3 font-semibold">{t("waitingTitle")}</h2>
+          <p className="text-small text-ink-muted">{t("waitingHint")}</p>
+          <table className={table}>
+            <thead>
+              <tr>
+                <th scope="col">{t("waitingSubject")}</th>
+                <th scope="col">{t("grade")}</th>
+                <th scope="col">{t("waitingCount")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {waiting.map((w) => (
+                <tr key={`${w.grade.id}:${w.subject.id}`}>
+                  <td className="font-medium">{pick(ar, w.subject.nameAr, w.subject.nameEn)}</td>
+                  <td>{`${pick(ar, w.grade.country.nameAr, w.grade.country.nameEn)} · ${pick(ar, w.grade.nameAr, w.grade.nameEn)}`}</td>
+                  <td className="num">{w.count}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
 
       <section className={`${panel} grid gap-4`}>
         <div className="grid gap-1">

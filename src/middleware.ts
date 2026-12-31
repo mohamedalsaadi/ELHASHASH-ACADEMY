@@ -2,6 +2,7 @@ import createMiddleware from "next-intl/middleware";
 import { NextRequest, NextResponse } from "next/server";
 import { routing } from "./i18n/routing";
 import { DEVICE_COOKIE } from "./lib/device";
+import { cookiePending, pendingRedirect } from "./lib/pending";
 import { SRC_COOKIE, SRC_COOKIE_DAYS, srcTag } from "./lib/src-tag";
 
 const intl = createMiddleware(routing);
@@ -36,7 +37,7 @@ function policy(nonce: string) {
   ].join("; ");
 }
 
-export default function middleware(req: NextRequest) {
+export default async function middleware(req: NextRequest) {
   // Pre-launch gate: when SITE_PASSWORD is set, every page asks for it (any username).
   // API routes are outside the matcher, so payment webhooks still get through.
   const password = process.env.SITE_PASSWORD;
@@ -65,6 +66,11 @@ export default function middleware(req: NextRequest) {
   // shows the public home to anyone else, so a stale cookie only costs a dynamic render.
   const home = /^\/(ar|en)\/?$/.exec(req.nextUrl.pathname);
   const signedIn = req.cookies.has("authjs.session-token") || req.cookies.has("__Secure-authjs.session-token");
+
+  // A new account gives its details (name, phone, grade, birth date, consent) before any other page opens. The one place
+  // this is enforced; checkout and the paid APIs keep their own checks.
+  const details = signedIn ? pendingRedirect(req.nextUrl.pathname, req.nextUrl.search) : null;
+  if (details && (await cookiePending(req.headers))) return NextResponse.redirect(new URL(details, req.url));
 
   // One nonce per document. It is put on the request so Next stamps its own inline scripts with it,
   // and on the response so the browser enforces the same policy.

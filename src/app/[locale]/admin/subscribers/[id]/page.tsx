@@ -67,7 +67,7 @@ export default async function SubscriberPage({ params }: { params: Promise<{ loc
 
   return (
     <main className="mx-auto grid max-w-5xl gap-6 px-4 py-12">
-      <AdminNav current="subscribers" title={u.name} />
+      <AdminNav current="subscribers" title={u.name || t("unfinished")} />
 
       <section className={`${panel} sm:grid-cols-2`}>
         <dl className="grid gap-2 text-small [&_dt]:text-label [&_dt]:text-ink-muted">

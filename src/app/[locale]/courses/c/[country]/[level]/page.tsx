@@ -9,7 +9,7 @@ import { Link } from "@/i18n/navigation";
 import { AppBuy } from "@/components/AppBuy";
 import { appOffers } from "@/lib/app-offer";
 import { appPlatform } from "@/lib/app-platform";
-import { cardInclude } from "@/lib/catalog";
+import { cardInclude, notOnSale } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/format";
 import { canCharge } from "@/lib/gateway";
@@ -71,9 +71,12 @@ export default async function GradePage({ params }: { params: Promise<{ locale: 
     const courses = grade.courses.filter((c) => c.subjectId === subject.id);
     // Every teacher's course of this subject lives on the subject page; the tile shows how many and the lowest price.
     const from = cheapestSku(courses.flatMap((c) => c.skus), now);
-    return { subject, count: courses.length, from, aed: from ? aedPriceOf(from, now) : null };
+    const open = courses.filter((c) => !notOnSale(c)).length;
+    return { subject, count: courses.length, open, from, aed: from ? aedPriceOf(from, now) : null };
   });
-  const live = tiles.filter((x) => x.count > 0).length;
+  // What can be bought comes first, then a course that is not on sale, then "coming soon"; the owner's order inside each.
+  tiles.sort((a, b) => Number(b.open > 0) - Number(a.open > 0) || Number(b.count > 0) - Number(a.count > 0));
+  const live = tiles.filter((x) => x.open > 0).length;
   const card = "flex h-full min-h-44 flex-col gap-3 p-4";
 
   return (
@@ -103,7 +106,7 @@ export default async function GradePage({ params }: { params: Promise<{ locale: 
             </EmptyState>
           </li>
         )}
-        {tiles.map(({ subject, count, from, aed }) => {
+        {tiles.map(({ subject, count, open, from, aed }) => {
           const label = (
             <span className="grid">
               <span className="font-display font-bold">{pick(ar, subject.nameAr, subject.nameEn)}</span>
@@ -121,8 +124,15 @@ export default async function GradePage({ params }: { params: Promise<{ locale: 
                 >
                   <SubjectIcon icon={subject.icon} size={44} />
                   {label}
-                  <span className="mt-auto flex items-baseline justify-between gap-2 border-t border-hairline pt-2 text-small">
-                    <span className="text-pen">{t("available", { count })}</span>
+                  <span className="mt-auto flex flex-wrap items-baseline justify-between gap-x-2 border-t border-hairline pt-2 text-small">
+                    {open > 0 ? (
+                      <span className="text-pen">{t("available", { count: open })}</span>
+                    ) : (
+                      <>
+                        <span className="text-ink-muted">{t("notOnSale")}</span>
+                        <span className="text-pen">{t("notifyShort")}</span>
+                      </>
+                    )}
                     {from && inApp ? (
                       <AppBuy variant="price" offers={appOffers([from], now)} />
                     ) : from && (

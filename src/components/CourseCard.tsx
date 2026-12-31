@@ -5,7 +5,7 @@ import type { Rating } from "@/lib/reviews";
 import { pick } from "@/lib/content";
 import { SubjectIcon } from "@/components/brand/SubjectIcon";
 import { Link } from "@/i18n/navigation";
-import type { cardInclude } from "@/lib/catalog";
+import { notOnSale, type cardInclude } from "@/lib/catalog";
 import { AppBuy } from "@/components/AppBuy";
 import { appOffers } from "@/lib/app-offer";
 import { appPlatform } from "@/lib/app-platform";
@@ -96,6 +96,7 @@ export async function CourseCard({ course: c, locale, owned, rating }: { course:
           )}
         </span>
       )}
+      {notOnSale(c) && !owned && <span className="mx-5 mb-5 border-t border-hairline pt-3 text-small text-ink-muted">{t("notOnSale")}</span>}
     </Link>
   );
 }

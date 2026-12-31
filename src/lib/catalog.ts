@@ -113,9 +113,14 @@ export async function gradeGroups(locale: string) {
   return countries.map((c) => ({ countryId: c.id, code: c.code, label: pick(ar, c.nameAr, c.nameEn), grades: c.grades.map((g) => ({ id: g.id, name: pick(ar, g.nameAr, g.nameEn) })) }));
 }
 
+/** A published course with nothing to buy today and something locked in it. The site must not call it available. */
+export const notOnSale = (c: { _count: { skus: number }; units: { isFree: boolean }[] }) => c._count.skus === 0 && !(c.units.length > 0 && c.units.every((u) => u.isFree));
+
 export function cardInclude(now: Date) {
   return {
     skus: { where: { ...onSale(now), ...wholeCourse }, orderBy: { price: "asc" as const }, take: 10 },
+    // Everything on sale, a single lesson or a live seat too, so notOnSale() can tell.
+    _count: { select: { skus: { where: onSale(now) } } },
     // Every unit, for the session count and the free-unit badge.
     units: { select: { isFree: true, _count: { select: { lessons: true } } } },
     grade: { include: { country: { select: { code: true } } } },

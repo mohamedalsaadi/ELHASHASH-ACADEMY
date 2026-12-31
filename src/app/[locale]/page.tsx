@@ -6,7 +6,6 @@ import { EmptyState } from "@/components/brand/Mark";
 import { Intro } from "@/components/brand/Intro";
 import { CountryTile } from "@/components/CountryTile";
 import { CourseCard } from "@/components/CourseCard";
-import { ReferralPopup } from "@/components/home/ReferralPopup";
 import { JsonLd } from "@/components/JsonLd";
 import { Motion } from "@/components/motion/Motion";
 import { ExamPanel, LessonPanel, ProgressPanel } from "@/components/marketing/ProductPanels";
@@ -16,6 +15,7 @@ import { AppWelcome } from "@/components/app/AppWelcome";
 import { appPlatform } from "@/lib/app-platform";
 import { cardInclude } from "@/lib/catalog";
 import { db } from "@/lib/db";
+import { pick } from "@/lib/content";
 import { loadHomeCounts } from "@/lib/home-stats";
 import { alternates, siteUrl } from "@/lib/seo";
 
@@ -51,8 +51,11 @@ function loadHome() {
   ]);
 }
 
+/** The home page shows its numbers from this many published courses on. */
+const STATS_FROM = 10;
+
 // Production only: in dev a five-minute cache hides edits you are trying to see.
-const getHome = process.env.NODE_ENV === "production" ? unstable_cache(loadHome, ["home-catalogue"], { revalidate: 300 }) : loadHome;
+const getHome = process.env.NODE_ENV === "production" ? unstable_cache(loadHome, ["home-catalogue-2"], { revalidate: 300 }) : loadHome;
 
 // unstable_cache JSON-parses every hit, so the dates arrive as strings; pricing compares them with a Date.
 const revive = (d: Date | null) => (d ? new Date(d) : d);
@@ -83,13 +86,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const ar = locale === "ar";
   const Arrow = ar ? ArrowLeft : ArrowRight;
 
-  // Real counts only; zeros are left out rather than shown.
+  // Real counts only, and only once they say something good: small numbers put a new visitor off.
   const stats = [
     { key: "courses", value: courseCount },
     { key: "lessons", value: lessonCount },
     { key: "subjects", value: subjectCount },
     { key: "teachers", value: teacherCount },
-  ].filter((s) => s.value > 0);
+  ].filter((s) => s.value > 0 && courseCount >= STATS_FROM);
 
   const jsonLd = [
     { "@context": "https://schema.org", "@type": "Organization", name: "Dhirwa", url: siteUrl, logo: `${siteUrl}/icon.svg` },
@@ -106,13 +109,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     <main className="overflow-x-clip">
       <JsonLd data={jsonLd} />
       <Intro skipLabel={t("skipIntro")} rtl={ar} />
-      <ReferralPopup />
       <Motion />
 
       <section className="mx-auto grid max-w-(--container-page) justify-items-center px-4 pt-20 pb-16 text-center md:pt-32">
         <div className="as-hero-copy grid justify-items-center gap-6">
           <span className="text-small font-medium text-ink-muted" style={{ "--i": 0 } as React.CSSProperties}>
-            {t("eyebrow")}
+            {t("eyebrow", { countries: new Intl.ListFormat(locale).format(countries.map((c) => pick(ar, c.nameAr, c.nameEn))) })}
           </span>
           <h1 className="max-w-[16ch] font-display text-hero leading-[1.08] font-bold" style={{ "--i": 1 } as React.CSSProperties}>
             {t("headline")}

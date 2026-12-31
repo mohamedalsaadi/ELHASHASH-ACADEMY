@@ -24,6 +24,15 @@ Git history has the rest (`git log --oneline`).
   - The old plan ideas (monthly plan, "ways to learn") are hidden, not deleted.
   - Migrations stay additive. Keep the `2027-full-release` tag (`f0bf453`).
 
+## 2026-12-31: the shelf and the home page say what is true today
+
+- **Why:** the owner approved six small fixes. Both UAE courses had nothing on sale, yet the site called them "available" and "new".
+- **Not on sale:** `notOnSale()` in `src/lib/catalog.ts` is the one rule (no SKU of any kind on sale, and something locked). It is used by the course card, the subject tiles, the grade tiles and the subject page, which then offers "Tell me when it opens".
+- **Order of subjects on a grade page:** on sale, then not on sale, then "coming soon". The owner's order holds inside each.
+- **Top bar (`NewsBanner.tsx`):** a course is news for 45 days and only while it can be bought. With no news it says Term 2 courses are coming, until 1 April 2027 (`TERM_2_UNTIL`).
+- **Invite-a-friend window:** only for people with an account. It moved from the public home to `/me`, and never shows in the store apps. The admin switch still rules it.
+- **Home page:** names the active countries from the database instead of "Egypt and the Gulf", and shows its numbers from 10 published courses on (`STATS_FROM`).
+
 ## 2026-12-31: sign-up in two steps, and "Tell me when it opens"
 
 - **Why:** the owner asked for an easy sign-up that collects the rest afterwards and does not let anyone continue without it. The old form had 10 fields. Subjects marked "coming soon" were dead ends.

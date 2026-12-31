@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { appPlatform } from "@/lib/app-platform";
+import { onSale } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/format";
 import type { Currency } from "@/lib/pricing-engine";
@@ -21,14 +22,19 @@ const inWindow = (from: string, to: string, now: Date) => ({
   AND: [{ OR: [{ [from]: null }, { [from]: { lte: now } }] }, { OR: [{ [to]: null }, { [to]: { gt: now } }] }],
 });
 
-/** The five newest things in the catalogue: published courses, running discounts and owner offers, newest first. */
+/** A course is news for this long, as on the student home. */
+const NEW_FOR = 45 * 86_400_000;
+// ponytail: one fixed line for one term. For the next one, change the date and the words, or add an owner offer (placement BAR).
+const TERM_2_UNTIL = Date.UTC(2027, 3, 1);
+
+/** The five newest things in the catalogue: new courses that can be bought, running discounts and owner offers, newest first. */
 const latest = unstable_cache(
   async (): Promise<Item[]> => {
     const now = new Date();
     const [courses, skus, promos] = await Promise.all([
-      db.course.findMany({ where: { published: true }, orderBy: { createdAt: "desc" }, take: 5, select: { id: true, slug: true, titleAr: true, titleEn: true, createdAt: true } }),
+      db.course.findMany({ where: { published: true, createdAt: { gt: new Date(now.getTime() - NEW_FOR) }, skus: { some: onSale(now) } }, orderBy: { createdAt: "desc" }, take: 5, select: { id: true, slug: true, titleAr: true, titleEn: true, createdAt: true } }),
       db.sku.findMany({
-        where: { active: true, discountPrice: { not: null }, course: { published: true }, ...inWindow("discountFrom", "discountTo", now) },
+        where: { discountPrice: { not: null }, course: { published: true }, AND: [onSale(now), inWindow("discountFrom", "discountTo", now)] },
         orderBy: { discountFrom: "desc" },
         take: 20,
         select: { id: true, price: true, discountPrice: true, currency: true, discountFrom: true, course: { select: { id: true, slug: true, titleAr: true, titleEn: true, createdAt: true } } },
@@ -69,7 +75,9 @@ export async function NewsBanner() {
   // The store apps show no prices and no offers, only new courses.
   const inApp = Boolean(await appPlatform());
   const items = (await latest()).filter((it) => !inApp || it.kind === "course");
-  if (!items.length) return null;
+  // Nothing new to buy: say what is coming instead.
+  const soon = !items.length && Date.now() < TERM_2_UNTIL;
+  if (!items.length && !soon) return null;
   const [t, locale] = await Promise.all([getTranslations("news"), getLocale()]);
   const ar = locale === "ar";
   return (
@@ -77,6 +85,13 @@ export async function NewsBanner() {
       <div className="mx-auto flex max-w-(--container-page) items-center gap-4 px-4">
         <span className="shrink-0 text-label font-semibold">{t("label")}</span>
         <ul className="flex snap-x gap-6 overflow-x-auto text-small [scrollbar-width:none]">
+          {soon && (
+            <li className="shrink-0">
+              <Link href="/courses" className="flex min-h-11 items-center whitespace-nowrap font-medium underline-offset-4 hover:underline">
+                {t("term2")}
+              </Link>
+            </li>
+          )}
           {items.map((it) => {
             const body = (
               <>

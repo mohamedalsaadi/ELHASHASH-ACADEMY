@@ -7,7 +7,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { auth } from "@/auth";
 import { EmptyState } from "@/components/brand/Mark";
 import { Link } from "@/i18n/navigation";
-import { groupByStage } from "@/lib/catalog";
+import { groupByStage, notOnSale, onSale } from "@/lib/catalog";
 import { KNOWN_COUNTRIES } from "@/lib/countries";
 import { db } from "@/lib/db";
 import { alternates } from "@/lib/seo";
@@ -57,7 +57,7 @@ export default async function CountryPage({
           where: { active: true },
           orderBy: [{ order: "asc" }, { level: "asc" }],
           include: {
-            _count: { select: { courses: { where: { published: true } } } },
+            courses: { where: { published: true }, select: { units: { select: { isFree: true } }, _count: { select: { skus: { where: onSale(new Date()) } } } } },
           },
         },
       },
@@ -116,7 +116,8 @@ export default async function CountryPage({
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {grades.map((g) => {
               const isMine = g.id === mine;
-              const open = g._count.courses > 0;
+              const open = g.courses.length > 0;
+              const available = g.courses.filter((c) => !notOnSale(c)).length;
               const body = (
                 <>
                   <span className="flex items-start justify-between gap-3">
@@ -132,7 +133,7 @@ export default async function CountryPage({
                   <span className="font-medium">{pick(ar, g.nameAr.replace(/^الصف /, ""), g.nameEn)}</span>
                   <span className="flex flex-wrap items-center gap-x-3 text-small text-ink-muted">
                     {g.isTerminal && <span>{t("terminal")}</span>}
-                    <span>{open ? t("available", { count: g._count.courses }) : t("comingSoon")}</span>
+                    <span>{available > 0 ? t("available", { count: available }) : t(open ? "notOnSale" : "comingSoon")}</span>
                   </span>
                 </>
               );

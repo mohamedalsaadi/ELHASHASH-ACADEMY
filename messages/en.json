@@ -22,7 +22,7 @@
   },
   "meta": {
     "title": "Dhirwa",
-    "description": "Grade 10–12 lessons for students across the GCC and Egypt, with your real scores in front of you."
+    "description": "Grade 10–12 lessons for students in the UAE and the Gulf, with your real scores in front of you."
   },
   "pwa": {
     "install": "Install the app",
@@ -128,7 +128,7 @@
     "parent": {
       "faq": "Questions and answers"
     },
-    "eyebrow": "Egypt and the Gulf · Grades 10 to 12",
+    "eyebrow": "{countries} · Grades 10 to 12",
     "roles": {
       "title": "For students, parents and teachers.",
       "student": {
@@ -355,6 +355,8 @@
     }
   },
   "catalog": {
+    "subjectClosed": "Nothing in this subject is on sale right now. Leave your request and we will tell you when it opens.",
+    "notOnSale": "Not on sale right now",
     "notifyMe": "Tell me when it opens",
     "notifyShort": "Tell me",
     "notifyDone": "Saved. We will tell you when a course in this subject opens.",
@@ -1352,8 +1354,6 @@
     "linkLabel": "Your link",
     "share": "Share",
     "shareText": "Try Dhirwa, online revision courses for secondary students with real teachers: {link}",
-    "guestLine": "Create your account to get your own link.",
-    "signup": "Create your account",
     "close": "Close",
     "what": "Online revision courses for secondary students, with real teachers.",
     "tagline": "Every lesson is a step toward the peak.",
@@ -2409,6 +2409,7 @@
     "attemptsUsed": "Attempts: {used} of {max}"
   },
   "news": {
+    "term2": "Term 2 courses are coming soon",
     "label": "New",
     "course": "New course",
     "discount": "Discount",

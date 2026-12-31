@@ -7,10 +7,11 @@ import { auth } from "@/auth";
 import { CourseCard } from "@/components/CourseCard";
 import { GradePicker } from "@/components/GradePicker";
 import { NewRoller } from "@/components/home/NewRoller";
+import { ReferralPopup } from "@/components/home/ReferralPopup";
 import { Ride, type RideSubject } from "@/components/three/Ride";
 import { Link } from "@/i18n/navigation";
 import { appPlatform } from "@/lib/app-platform";
-import { gradeGroups } from "@/lib/catalog";
+import { gradeGroups, notOnSale } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { formatMoney, formatWhen } from "@/lib/format";
 import { courseRatings } from "@/lib/reviews";
@@ -32,7 +33,16 @@ export default async function StudentHome({ params }: { params: Promise<{ locale
   setRequestLocale(locale);
   const session = await auth();
   // Parents, teachers, admins and a stale cookie all get the public home.
-  if (session?.user?.role !== "STUDENT") return <PublicHome params={params} />;
+  // The invite-a-friend window is for people with an account and never in the store apps, which show no discounts.
+  const inApp = Boolean(await appPlatform());
+  const invite = session?.user && !inApp ? <ReferralPopup /> : null;
+  if (session?.user?.role !== "STUDENT")
+    return (
+      <>
+        {invite}
+        <PublicHome params={params} />
+      </>
+    );
 
   const now = new Date();
   const t = await getTranslations("me");
@@ -95,7 +105,6 @@ export default async function StudentHome({ params }: { params: Promise<{ locale
 
   const { grade, subjects, owned, live } = home;
   // The store apps show no prices and no bundle offer.
-  const inApp = Boolean(await appPlatform());
   const bundle = inApp ? null : home.bundle;
   const gradeName = pickText(ar, grade.nameAr, grade.nameEn);
   const countryName = pickText(ar, grade.country.nameAr, grade.country.nameEn);
@@ -108,7 +117,7 @@ export default async function StudentHome({ params }: { params: Promise<{ locale
   // What the student already has comes first, then what they can still join; empty subjects only get a "coming soon" line.
   const ready = [...subjects.filter((s) => s.courses.length && s.owned), ...subjects.filter((s) => s.courses.length && !s.owned)];
   // New courses of this grade (so this country) the student has not joined, newest first, one card per course.
-  const fresh = [...new Map(subjects.flatMap((s) => s.courses).filter((c) => !ownedIds.has(c.id) && now.getTime() - c.createdAt.getTime() < 45 * 86_400_000).map((c) => [c.id, c])).values()].sort(
+  const fresh = [...new Map(subjects.flatMap((s) => s.courses).filter((c) => !ownedIds.has(c.id) && !notOnSale(c) && now.getTime() - c.createdAt.getTime() < 45 * 86_400_000).map((c) => [c.id, c])).values()].sort(
     (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
   );
   const empty = subjects.filter((s) => s.courses.length === 0);
@@ -126,6 +135,7 @@ export default async function StudentHome({ params }: { params: Promise<{ locale
 
   return (
     <main>
+      {invite}
       <section>
         <div className="relative mx-auto grid max-w-(--container-page) gap-8 px-4 pt-14 pb-12 md:pt-20">
           <div className="grid max-w-[40rem] gap-4">

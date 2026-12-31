@@ -5,11 +5,10 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { Mark } from "@/components/brand/Mark";
 import { CopyButton } from "@/components/ui/CopyButton";
-import { Link } from "@/i18n/navigation";
 
-type Ad = { percent: number; link: string | null };
+type Ad = { percent: number; link: string };
 
-/** Once per visit (browser tab session). `?referral=1` on the home page shows it again, for previews. */
+/** Once per visit (browser tab session). `?referral=1` on the home page shows it again (signed in), for previews. */
 const SEEN = "dh-referral-ad";
 
 /**
@@ -49,7 +48,7 @@ export function ReferralPopup() {
 
     fetch(`/api/referral-ad?locale=${locale === "en" ? "en" : "ar"}`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { enabled: boolean; percent: number; link: string | null } | null) => {
+      .then((d: { enabled: boolean; percent: number; link: string } | null) => {
         if (stopped || !d?.enabled) return;
         setAd({ percent: d.percent, link: d.link });
         if (!html.dataset.intro) return show();
@@ -70,8 +69,8 @@ export function ReferralPopup() {
   }, [locale]);
 
   const pct = ad?.percent ?? 0;
-  const link = ad?.link ?? null;
-  const shareText = link ? t("shareText", { link }) : "";
+  const link = ad?.link ?? "";
+  const shareText = t("shareText", { link });
 
   return (
     <dialog
@@ -112,40 +111,31 @@ export function ReferralPopup() {
             ))}
           </ul>
 
-          {link ? (
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
-              <div className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
-                <span className="text-label text-ink-muted">{t("linkLabel")}</span>
-                <div className="flex items-center justify-between gap-2 rounded-md border border-hairline bg-ground px-3 py-1.5">
-                  <span dir="ltr" className="min-w-0 truncate text-small">
-                    {link}
-                  </span>
-                  <CopyButton value={link} />
-                </div>
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
+              <span className="text-label text-ink-muted">{t("linkLabel")}</span>
+              <div className="flex items-center justify-between gap-2 rounded-md border border-hairline bg-ground px-3 py-1.5">
+                <span dir="ltr" className="min-w-0 truncate text-small">
+                  {link}
+                </span>
+                <CopyButton value={link} />
               </div>
-              <a
-                href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => {
-                  // The phone's own share sheet when there is one; the WhatsApp link above is the fallback.
-                  if (typeof navigator.share !== "function") return;
-                  e.preventDefault();
-                  navigator.share({ text: shareText }).catch(() => {});
-                }}
-                className="btn btn-primary w-full"
-              >
-                {t("share")}
-              </a>
             </div>
-          ) : (
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
-              <p className="text-small text-ink-muted">{t("guestLine")}</p>
-              <Link href="/signup" className="btn btn-primary w-full" onClick={() => dialog.current?.close()}>
-                {t("signup")}
-              </Link>
-            </div>
-          )}
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => {
+                // The phone's own share sheet when there is one; the WhatsApp link above is the fallback.
+                if (typeof navigator.share !== "function") return;
+                e.preventDefault();
+                navigator.share({ text: shareText }).catch(() => {});
+              }}
+              className="btn btn-primary w-full"
+            >
+              {t("share")}
+            </a>
+          </div>
         </div>
       )}
     </dialog>

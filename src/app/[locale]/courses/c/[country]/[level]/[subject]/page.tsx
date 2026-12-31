@@ -8,7 +8,7 @@ import { NotifyMe } from "@/components/interest/NotifyMe";
 import { InstructorBlock } from "@/components/teachers/InstructorBlock";
 import { Link } from "@/i18n/navigation";
 import { courseRatings } from "@/lib/reviews";
-import { cardInclude } from "@/lib/catalog";
+import { cardInclude, notOnSale } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { alternates } from "@/lib/seo";
 
@@ -76,6 +76,8 @@ export default async function SubjectPage({ params }: { params: Promise<Params> 
   }
   const instructors = [...byInstructor.values()].sort((a, b) => a.instructor.name.localeCompare(b.instructor.name, locale));
 
+  const notify = <NotifyMe gradeId={grade.id} subjectId={subject.id} path={`/${locale}/courses/c/${slug.toLowerCase()}/${level}/${subjectSlug}`} />;
+
   return (
     <main className="mx-auto grid max-w-5xl gap-8 px-4 py-10">
       <header className="grid gap-1 border-b-(length:--line) pb-6" style={{ borderColor: line }}>
@@ -99,7 +101,7 @@ export default async function SubjectPage({ params }: { params: Promise<Params> 
       {courses.length === 0 ? (
         <EmptyState>
           <p className="text-ink-muted">{t("subjectEmpty")}</p>
-          <NotifyMe gradeId={grade.id} subjectId={subject.id} path={`/${locale}/courses/c/${slug.toLowerCase()}/${level}/${subjectSlug}`} />
+          {notify}
         </EmptyState>
       ) : (
         <>
@@ -111,6 +113,12 @@ export default async function SubjectPage({ params }: { params: Promise<Params> 
               </li>
             ))}
           </ul>
+          {courses.every(notOnSale) && (
+            <section className="grid justify-items-start gap-3">
+              <p className="text-ink-muted">{t("subjectClosed")}</p>
+              {notify}
+            </section>
+          )}
         </>
       )}
     </main>

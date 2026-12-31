@@ -114,7 +114,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <section className="mx-auto grid max-w-(--container-page) justify-items-center px-4 pt-20 pb-16 text-center md:pt-32">
         <div className="as-hero-copy grid justify-items-center gap-6">
           <span className="text-small font-medium text-ink-muted" style={{ "--i": 0 } as React.CSSProperties}>
-            {t("eyebrow", { countries: new Intl.ListFormat(locale).format(countries.map((c) => pick(ar, c.nameAr, c.nameEn))) })}
+            {t("eyebrow", { countries: new Intl.ListFormat(ar ? "ar" : "en").format(countries.map((c) => pick(ar, c.nameAr, c.nameEn))) })}
           </span>
           <h1 className="max-w-[16ch] font-display text-hero leading-[1.08] font-bold" style={{ "--i": 1 } as React.CSSProperties}>
             {t("headline")}
